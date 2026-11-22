@@ -2,11 +2,13 @@ const express = require("express");
 const usersRouter = express.Router();
 
 const {
-    getMe
+    getUserById,
+    getFriendById,
 } = require("../controllers/auth.controller")
 
 const {requireAuth} = require("../middlewares/requireAuth");
 
-usersRouter.get("/me", requireAuth, getMe);
+usersRouter.get("/user/:id", requireAuth, getUserById);
+usersRouter.get("/user/friend/:id", requireAuth, getFriendById);
 
 module.exports = usersRouter;

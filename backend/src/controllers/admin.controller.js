@@ -110,4 +110,4 @@ async function removeCourse(req, res, next) {
     }
 }
 
-module.exports = { getOverview, getUsers, setUserStatus, removeUser, getCourses, setCourseStatus, removeUser };
+module.exports = { getOverview, getUsers, setUserStatus, removeUser, getCourses, setCourseStatus, removeCourse };

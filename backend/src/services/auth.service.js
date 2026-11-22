@@ -56,4 +56,13 @@ async function getUserProfile(userId) {
     return user ? toPublicUser(user) : undefined;
 }
 
-module.exports = { registerUser, loginUser, getUserProfile };
+async function getUserFriend(friendId) {
+    const friend = await prisma.user.findUnique({
+        where: { id: Number(friendId) },
+        select: { firstName: true, lastName: true},
+    });
+
+    return friend ? toPublicUser(friend) : undefined;
+}
+
+module.exports = { registerUser, loginUser, getUserProfile, getUserFriend };

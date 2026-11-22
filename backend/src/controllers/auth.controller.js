@@ -1,4 +1,4 @@
-const { registerUser, loginUser, getUserProfile} = require("../services/auth.service");
+const { registerUser, loginUser, getUserProfile, getUserFriend} = require("../services/auth.service");
 const { signToken } = require("../lib/jwt");
 
 async function register(req, res, next) {
@@ -39,7 +39,7 @@ async function login(req, res, next)
 
 }
 
-async function getMe(req, res) {
+async function getUserById(req, res) {
     if (!req.user) {
         return res.status(401).json({
             error: "Unauthorized"
@@ -66,4 +66,32 @@ async function getMe(req, res) {
     }
 }
 
-module.exports = { register, login, getMe };
+async function getFriendById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid friend id"
+        });
+    }
+
+    try {
+        const friend = await getUserFriend(userId);
+
+        if (friend === undefined) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(friend);
+    }
+    catch (error) {
+        console.error("Get friend profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = { register, login, getUserById, getFriendById };
