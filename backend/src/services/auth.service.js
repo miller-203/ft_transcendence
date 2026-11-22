@@ -73,4 +73,46 @@ async function getUserFriend(friendId) {
     return user ? user.friends.map(f => toPublicUser(f.friend)) : undefined;
 }
 
-module.exports = { registerUser, loginUser, getUserProfile, getUserFriend };
+async function addFriend(userId, friendId) {
+    const user = await prisma.user.findUnique({
+        where: { id: Number(userId) }
+    });
+    if (!user) return undefined;
+
+    const friend = await prisma.user.findUnique({
+        where: { id: Number(friendId) }
+    });
+    if (!friend) return undefined;
+
+    await prisma.friend.create({
+        data: {
+            userId: Number(userId),
+            friendId: Number(friendId)
+        }
+    });
+
+    return toPublicUser(user);
+}
+
+async function removeFriend(userId, friendId) {
+    const user = await prisma.user.findUnique({
+        where: { id: Number(userId) }
+    });
+    if (!user) return undefined;
+
+    const friend = await prisma.user.findUnique({
+        where: { id: Number(friendId) }
+    });
+    if (!friend) return undefined;
+
+    await prisma.friend.deleteMany({
+        where: {
+            userId: Number(userId),
+            friendId: Number(friendId)
+        }
+    });
+
+    return toPublicUser(user);
+}
+
+module.exports = { registerUser, loginUser, getUserProfile, getUserFriend, addFriend, removeFriend};

@@ -1,4 +1,4 @@
-const { registerUser, loginUser, getUserProfile, getUserFriend} = require("../services/auth.service");
+const { registerUser, loginUser, getUserProfile, getUserFriend, addFriend, removeFriend} = require("../services/auth.service");
 const { signToken } = require("../lib/jwt");
 
 async function register(req, res, next) {
@@ -94,4 +94,60 @@ async function getFriendById(req, res) {
     }
 }
 
-module.exports = { register, login, getUserById, getFriendById };
+async function addFriendById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+
+    try {
+        const user = await addFriend(userId, req.user.id);
+
+        if (user === undefined) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(user);
+    }
+    catch (error) {
+        console.error("Get add friend profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function removeFriendById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+
+    try {
+        const user = await removeFriend(userId, req.user.id);
+
+        if (user === undefined) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(user);
+    }
+    catch (error) {
+        console.error("Get remove friend profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = { register, login, getUserById, getFriendById, addFriendById, removeFriendById };
