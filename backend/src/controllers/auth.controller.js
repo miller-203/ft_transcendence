@@ -47,7 +47,7 @@ async function getUserById(req, res) {
     }
 
     try {
-        const user = await getUserProfile(req.user.id);
+        const user = await getUserProfile(req.params.id);
 
         if (user === undefined) {
             return res.status(404).json({
