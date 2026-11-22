@@ -70,7 +70,7 @@ async function getFriendById(req, res) {
     const userId = parseInt(req.params.id, 10);
     if (isNaN(userId) || userId <= 0) {
         return res.status(400).json({
-            error: "Invalid friend id"
+            error: "Invalid user id"
         });
     }
 
