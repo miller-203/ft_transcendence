@@ -57,8 +57,32 @@ async function updateUserStatus(userId, status) {
     });
 }
 
+async function updateCourseStatus(courseId, status) {
+    return prisma.course.updateMany({
+        where: { id: courseId },
+        data: { status },
+    });
+}
+
 async function deleteUser(userId) {
     return prisma.user.deleteMany({ where: { id: userId, role: "USER" } });
 }
 
-module.exports = { getAdminOverview, listUsers, updateUserStatus, deleteUser };
+async function listCourses() {
+    return prisma.course.findMany({
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            createdAt: true,
+            updatedAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+    });
+}
+
+async function deleteCourse(courseId) {
+    return prisma.course.deleteMany({ where: { id: courseId } });
+}
+
+module.exports = { getAdminOverview, listUsers, updateUserStatus, deleteUser, listCourses, updateCourseStatus, deleteCourse };

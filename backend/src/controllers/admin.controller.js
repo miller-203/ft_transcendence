@@ -3,6 +3,9 @@ const {
     listUsers,
     updateUserStatus,
     deleteUser,
+    listCourses,
+    updateCourseStatus,
+    deleteCourse,
 } = require("../services/admin.service");
 
 function parseUserId(value) {
@@ -66,4 +69,45 @@ async function removeUser(req, res, next) {
     }
 }
 
-module.exports = { getOverview, getUsers, setUserStatus, removeUser };
+async function getCourses(req, res, next) {
+    try {
+        return res.json(await listCourses());
+    } catch (error) {
+        return next(error);
+    }
+}
+
+async function parseCourseId(value) {
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+async function setCourseStatus(req, res, next) {
+    const courseId = parseCourseId(req.params.id);
+    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
+    const { status } = req.body ?? {};
+    if (!["ACTIVE", "BANNED"].includes(status)) {
+        return res.status(400).json({ error: "Status must be ACTIVE or BANNED" });
+    }
+    try {
+        const result = await updateCourseStatus(courseId, status);
+        if (!result.count) return res.status(404).json({ error: "Course not found or cannot be managed" });
+        return res.json({ message: `Course ${status === "BANNED" ? "banned" : "unbanned"}` });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+async function removeCourse(req, res, next) {
+    const courseId = parseCourseId(req.params.id);
+    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
+    try {
+        const result = await deleteCourse(courseId);
+        if (!result.count) return res.status(404).json({ error: "Course not found or cannot be managed" });
+        return res.json({ message: "Course deleted" });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = { getOverview, getUsers, setUserStatus, removeUser, getCourses, setCourseStatus, removeUser };
