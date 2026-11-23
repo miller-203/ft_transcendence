@@ -61,11 +61,10 @@ async function getUserFriend(friendId) {
         where: {
             id: Number(friendId),
         },
-        include: {
+        select: {
+            id: true,
             friends: {
-                include: {
-                    friend: true
-                }
+                select: { friend: { select: publicUserSelect } },
             }
         }
     });
@@ -84,14 +83,20 @@ async function addFriend(userId, friendId) {
     });
     if (!friend) return undefined;
 
-    await prisma.friend.create({
-        data: {
+    await prisma.friend.upsert({
+        where: { userId_friendId: { userId: Number(userId), friendId: Number(friendId) } },
+        create: {
             userId: Number(userId),
             friendId: Number(friendId)
-        }
+        },
+        update: {},
     });
 
-    return toPublicUser(user);
+    return toPublicUser({
+        id: user.id, firstName: user.firstName, lastName: user.lastName,
+        username: user.username, email: user.email, status: user.status,
+        type: user.type, role: user.role,
+    });
 }
 
 async function removeFriend(userId, friendId) {
@@ -112,7 +117,11 @@ async function removeFriend(userId, friendId) {
         }
     });
 
-    return toPublicUser(user);
+    return toPublicUser({
+        id: user.id, firstName: user.firstName, lastName: user.lastName,
+        username: user.username, email: user.email, status: user.status,
+        type: user.type, role: user.role,
+    });
 }
 
 module.exports = { registerUser, loginUser, getUserProfile, getUserFriend, addFriend, removeFriend};

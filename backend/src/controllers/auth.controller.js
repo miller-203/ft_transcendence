@@ -67,8 +67,8 @@ async function getUserById(req, res) {
 }
 
 async function getFriendById(req, res) {
-    const userId = parseInt(req.params.id, 10);
-    if (isNaN(userId) || userId <= 0) {
+    const userId = Number(req.user?.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
         return res.status(400).json({
             error: "Invalid user id"
         });
@@ -95,15 +95,15 @@ async function getFriendById(req, res) {
 }
 
 async function addFriendById(req, res) {
-    const userId = parseInt(req.params.id, 10);
-    if (isNaN(userId) || userId <= 0) {
+    const friendId = parseInt(req.params.id, 10);
+    if (isNaN(friendId) || friendId <= 0) {
         return res.status(400).json({
             error: "Invalid user id"
         });
     }
 
     try {
-        const user = await addFriend(userId, req.user.id);
+        const user = await addFriend(req.user.id, friendId);
 
         if (user === undefined) {
             return res.status(404).json({
@@ -123,15 +123,15 @@ async function addFriendById(req, res) {
 }
 
 async function removeFriendById(req, res) {
-    const userId = parseInt(req.params.id, 10);
-    if (isNaN(userId) || userId <= 0) {
+    const friendId = parseInt(req.params.id, 10);
+    if (isNaN(friendId) || friendId <= 0) {
         return res.status(400).json({
             error: "Invalid user id"
         });
     }
 
     try {
-        const user = await removeFriend(userId, req.user.id);
+        const user = await removeFriend(req.user.id, friendId);
 
         if (user === undefined) {
             return res.status(404).json({
