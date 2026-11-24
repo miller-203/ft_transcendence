@@ -1,4 +1,4 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsers } = require("../services/users.services");
+const { getUserProfile, getUserFriend, addFriend, removeFriend } = require("../services/users.services");
 
 async function getUserById(req, res) {
     if (!req.user) {

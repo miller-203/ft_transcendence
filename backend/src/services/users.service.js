@@ -1,0 +1,80 @@
+const { prisma } = require("../config/prisma");
+
+async function getUserProfile(userId) {
+    const user = await prisma.user.findUnique({
+        where: { id: Number(userId) },
+        select: { ...publicUserSelect, createdAt: true },
+    });
+
+    return user ? toPublicUser(user) : undefined;
+}
+
+async function getUserFriend(friendId) {
+    const user = await prisma.user.findUnique({
+        where: {
+            id: Number(friendId),
+        },
+        select: {
+            id: true,
+            friends: {
+                select: { friend: { select: publicUserSelect } },
+            }
+        }
+    });
+
+    return user ? user.friends.map(f => toPublicUser(f.friend)) : undefined;
+}
+
+async function addFriend(userId, friendId) {
+    const user = await prisma.user.findUnique({
+        where: { id: Number(userId) }
+    });
+    if (!user) return undefined;
+
+    const friend = await prisma.user.findUnique({
+        where: { id: Number(friendId) }
+    });
+    if (!friend) return undefined;
+
+    await prisma.friend.upsert({
+        where: { userId_friendId: { userId: Number(userId), friendId: Number(friendId) } },
+        create: {
+            userId: Number(userId),
+            friendId: Number(friendId)
+        },
+        update: {},
+    });
+
+    return toPublicUser({
+        id: user.id, firstName: user.firstName, lastName: user.lastName,
+        username: user.username, email: user.email, status: user.status,
+        type: user.type, role: user.role,
+    });
+}
+
+async function removeFriend(userId, friendId) {
+    const user = await prisma.user.findUnique({
+        where: { id: Number(userId) }
+    });
+    if (!user) return undefined;
+
+    const friend = await prisma.user.findUnique({
+        where: { id: Number(friendId) }
+    });
+    if (!friend) return undefined;
+
+    await prisma.friend.deleteMany({
+        where: {
+            userId: Number(userId),
+            friendId: Number(friendId)
+        }
+    });
+
+    return toPublicUser({
+        id: user.id, firstName: user.firstName, lastName: user.lastName,
+        username: user.username, email: user.email, status: user.status,
+        type: user.type, role: user.role,
+    });
+}
+
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend};
