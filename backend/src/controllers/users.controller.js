@@ -1,6 +1,6 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount } = require("../services/users.service");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile } = require("../services/users.service");
 
-async function getUserById(req, res) {
+async function getProfileById(req, res) {
     if (!req.user) {
         return res.status(401).json({
             error: "Unauthorized"
@@ -188,4 +188,38 @@ async function deleteAccountById(req, res) {
     }
 }
 
-module.exports = {getUserById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById};
+async function editProfileById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+    const requestingUserId = req.user.id;
+    if (requestingUserId !== userId) {
+        return res.status(403).json({
+            error: "Forbidden"
+        });
+    }
+
+    try {
+        const updatedUser = await editProfile(userId, req.body);
+
+        if (!updatedUser) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(updatedUser);
+    }
+    catch (error) {
+        console.error("Edit profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById, editProfileById};

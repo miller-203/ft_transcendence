@@ -128,4 +128,18 @@ async function deleteAccount(userId) {
     });
 }
 
-module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount};
+async function editProfile(userId, profileData) {
+    const user = await prisma.user.findUnique({
+        where: { id: Number(userId) }
+    });
+    if (!user) return undefined;
+
+    const updatedUser = await prisma.user.update({
+        where: { id: Number(userId) },
+        data: profileData
+    });
+
+    return toPublicUser(updatedUser);
+}
+
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile};
