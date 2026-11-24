@@ -7,15 +7,17 @@ const {
     addFriendById,
     removeFriendById,
     getAllUsers,
+    changeRoleById,
 } = require("../controllers/users.controller");
 
 const {requireAuth} = require("../middlewares/requireAuth");
 
 usersRouter.get("/profile/:id", requireAuth, getUserById);
-usersRouter.get("/user/friends", requireAuth, getFriendById);
+usersRouter.get("/users/friends", requireAuth, getFriendById);
 usersRouter.get("/users", requireAuth, getAllUsers);
-usersRouter.post("/user/:id", requireAuth, addFriendById);
-usersRouter.delete("/user/:id", requireAuth, removeFriendById);
+usersRouter.post("/users/:id", requireAuth, addFriendById);
+usersRouter.delete("/users/:id", requireAuth, removeFriendById);
+usersRouter.patch("/users/:id", requireAuth, changeRoleById);
 
 
 module.exports = usersRouter;

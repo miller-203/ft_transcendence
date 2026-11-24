@@ -1,4 +1,4 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService } = require("../services/users.service");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole } = require("../services/users.service");
 
 async function getUserById(req, res) {
     if (!req.user) {
@@ -132,4 +132,32 @@ async function getAllUsers(req, res) {
     }
 }
 
-module.exports = {getUserById, getFriendById, addFriendById, removeFriendById, getAllUsers };
+async function changeRoleById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+    
+    const { role } = req.body;
+    if (!role || (role !== "user" && role !== "admin")) {
+        return res.status(400).json({
+            error: "Invalid role"
+        });
+    }
+    try {
+        await changeRole(userId, role);
+
+        return res.status(200).json({ message: "Role updated successfully" });
+    }
+    catch (error) {
+        console.error("Get change role profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = {getUserById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById};

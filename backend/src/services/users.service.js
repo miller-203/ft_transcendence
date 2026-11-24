@@ -105,4 +105,16 @@ async function getAllUsersService({ page, limit }) {
     return users.map(user => toPublicUser(user));
 }
 
-module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService};
+async function changeRole(userId, newRole) {
+    const user = await prisma.user.findUnique({
+        where: { id: Number(userId) }
+    });
+    if (!user) return undefined;
+
+    const updatedUser = await prisma.user.update({
+        where: { id: Number(userId) },
+        data: { role: newRole }
+    });
+}
+
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole};
