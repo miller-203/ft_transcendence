@@ -23,8 +23,8 @@ model User {
   firstName String
   lastName  String
   username  String    @unique
-  email     String    @unique
   Boi       String
+  email     String    @unique
   password  String
   status    Status    @default(ACTIVE)
   role      UserRole  @default(STUDENT)
