@@ -27,7 +27,7 @@ model User {
   Boi       String
   password  String
   status    Status    @default(ACTIVE)
-  role      UserRole  @default(USER)
+  role      UserRole  @default(STUDENT)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   courses Course[] 
