@@ -35,6 +35,8 @@ model User {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   courses Course[] 
+  friends  Friend[] @relation("UserFriends")
+  friendOf Friend[] @relation("FriendUsers")
 }
 
 model Course{
@@ -52,4 +54,17 @@ model Lesson{
   content String
   courseId Int
   course Course @relation(fields:[courseId], references:[id])
+}
+model Friend {
+  id        Int      @id @default(autoincrement())
+
+  userId    Int
+  friendId  Int
+
+  user      User     @relation("UserFriends", fields: [userId], references: [id])
+  friend    User     @relation("FriendUsers", fields: [friendId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, friendId])
 }
