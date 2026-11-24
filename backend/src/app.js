@@ -1,5 +1,13 @@
-
 const express = require("express");
+const helmet = require("helmet");
+const cors = require("cors");
+
+const authRouter = require("./routes/auth.routes");
+const usersRouter = require("./routes/users.routes");
+const coursesRouter = require("./routes/courses.routes");
+const courseLessonsRouter = require("./routes/lessons.routes");
+
+const { errorHandler } = require("./middlewares/errorHandler");
 
 const app = express();
 
@@ -7,32 +15,39 @@ if (process.env.TRUST_PROXY === "1") {
     app.set("trust proxy", 1);
 }
 
-const helmet = require("helmet");
-const cors = require("cors");
-
-const authRouter = require("./routes/auth.routes");
-const usersRouter = require("./routes/users.routes");
-const { errorHandler } = require("./middlewares/errorHandler");
-
+// Security middleware
 app.use(helmet());
 
 app.use(cors({
     origin: process.env.FRONTEND_URL || "https://localhost:3000",
 }));
 
+// Parse JSON requests
 app.use(express.json({ limit: "10kb" }));
 
+// Health check
 app.get("/", (req, res) => {
-    res.status(200).json({ status: "success", message: "API is running" });
+    return res.status(200).json({
+        status: "success",
+        message: "API is running"
+    });
 });
 
+// API routes
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/courses", coursesRouter);
+app.use("/api/courses", courseLessonsRouter);
 
-app.use(errorHandler);
-
+// Handle unknown routes
 app.use((req, res) => {
-    res.status(404).json({ status: "error", message: "Page not found" });
+    return res.status(404).json({
+        status: "error",
+        message: "Page not found"
+    });
 });
+
+// Handle unexpected errors
+app.use(errorHandler);
 
 module.exports = app;
