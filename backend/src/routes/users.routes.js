@@ -7,7 +7,7 @@ const {
     addFriendById,
     removeFriendById,
     getAllUsers,
-} = require("../controllers/users.controller")
+} = require("../controllers/users.controller");
 
 const {requireAuth} = require("../middlewares/requireAuth");
 

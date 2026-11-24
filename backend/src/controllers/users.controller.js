@@ -1,4 +1,4 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend } = require("../services/users.services");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService } = require("../services/users.service");
 
 async function getUserById(req, res) {
     if (!req.user) {
@@ -111,4 +111,25 @@ async function removeFriendById(req, res) {
     }
 }
 
-module.exports = {getUserById, getFriendById, addFriendById, removeFriendById };
+async function getAllUsers(req, res) {
+    try {
+        const users = await getAllUsersService({ page: req.query.page, limit: req.query.limit });
+
+        if (!users) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(users);
+    }
+    catch (error) {
+        console.error("Get all users error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = {getUserById, getFriendById, addFriendById, removeFriendById, getAllUsers };

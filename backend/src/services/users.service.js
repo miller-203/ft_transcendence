@@ -1,5 +1,23 @@
 const { prisma } = require("../config/prisma");
 
+const publicUserSelect = {
+    id: true,
+    firstName: true,
+    lastName: true,
+    username: true,
+    email: true,
+    status: true,
+    type: true,
+    role: true,
+};
+
+function toPublicUser(user) {
+    return {
+        ...user,
+        name: `${user.firstName} ${user.lastName}`,
+    };
+}
+
 async function getUserProfile(userId) {
     const user = await prisma.user.findUnique({
         where: { id: Number(userId) },
@@ -77,4 +95,14 @@ async function removeFriend(userId, friendId) {
     });
 }
 
-module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend};
+async function getAllUsersService({ page, limit }) {
+    const users = await prisma.user.findMany({
+        select: { ...publicUserSelect, createdAt: true },
+        skip: (page - 1) * limit,
+        take: limit,
+    });
+
+    return users.map(user => toPublicUser(user));
+}
+
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService};
