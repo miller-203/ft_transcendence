@@ -146,6 +146,19 @@ async function changeRoleById(req, res) {
             error: "Invalid role"
         });
     }
+
+    if (role === "ADMIN") {
+        return res.status(403).json({
+            error: "cannot change role to ADMIN"
+        });
+    }
+
+    if (req.user.id !== userId) {
+        return res.status(400).json({
+            error: "You cannot change your own role"
+        });
+    }
+
     try {
         await changeRole(userId, role);
 
