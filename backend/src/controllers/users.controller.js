@@ -1,0 +1,225 @@
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile } = require("../services/users.service");
+
+async function getProfileById(req, res) {
+    if (!req.user) {
+        return res.status(401).json({
+            error: "Unauthorized"
+        });
+    }
+
+    try {
+        const user = await getUserProfile(req.params.id);
+
+        if (user === undefined) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(user);
+    }
+    catch (error) {
+        console.error("Get profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function getFriendById(req, res) {
+    const userId = Number(req.user?.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+
+    try {
+        const friend = await getUserFriend(userId);
+
+        if (friend === undefined) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(friend);
+    }
+    catch (error) {
+        console.error("Get friend profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function addFriendById(req, res) {
+    const friendId = parseInt(req.params.id, 10);
+    if (isNaN(friendId) || friendId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+
+    try {
+        const user = await addFriend(req.user.id, friendId);
+
+        if (user === undefined) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(user);
+    }
+    catch (error) {
+        console.error("Get add friend profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function removeFriendById(req, res) {
+    const friendId = parseInt(req.params.id, 10);
+    if (isNaN(friendId) || friendId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+
+    try {
+        const user = await removeFriend(req.user.id, friendId);
+
+        if (user === undefined) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(user);
+    }
+    catch (error) {
+        console.error("Get remove friend profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function getAllUsers(req, res) {
+    try {
+        const users = await getAllUsersService({ page: req.query.page, limit: req.query.limit });
+
+        if (!users) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(users);
+    }
+    catch (error) {
+        console.error("Get all users error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function changeRoleById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+    
+    const { role } = req.body;
+    if (!role || (role !== "user" && role !== "admin")) {
+        return res.status(400).json({
+            error: "Invalid role"
+        });
+    }
+    try {
+        await changeRole(userId, role);
+
+        return res.status(200).json({ message: "Role updated successfully" });
+    }
+    catch (error) {
+        console.error("Get change role profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function deleteAccountById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+    const requestingUserId = req.user.id;
+    if (requestingUserId !== userId) {
+        return res.status(403).json({
+            error: "Forbidden"
+        });
+    }
+
+    try {
+        await deleteAccount(userId);
+
+        return res.status(200).json({ message: "Account deleted successfully" });
+    }
+    catch (error) {
+        console.error("Delete account error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function editProfileById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+    const requestingUserId = req.user.id;
+    if (requestingUserId !== userId) {
+        return res.status(403).json({
+            error: "Forbidden"
+        });
+    }
+
+    try {
+        const updatedUser = await editProfile(userId, req.body);
+
+        if (!updatedUser) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(updatedUser);
+    }
+    catch (error) {
+        console.error("Edit profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById, editProfileById};
