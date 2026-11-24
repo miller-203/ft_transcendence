@@ -1,4 +1,4 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole } = require("../services/users.service");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount } = require("../services/users.service");
 
 async function getUserById(req, res) {
     if (!req.user) {
@@ -160,4 +160,32 @@ async function changeRoleById(req, res) {
     }
 }
 
-module.exports = {getUserById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById};
+async function deleteAccountById(req, res) {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+    const requestingUserId = req.user.id;
+    if (requestingUserId !== userId) {
+        return res.status(403).json({
+            error: "Forbidden"
+        });
+    }
+
+    try {
+        await deleteAccount(userId);
+
+        return res.status(200).json({ message: "Account deleted successfully" });
+    }
+    catch (error) {
+        console.error("Delete account error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = {getUserById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById};

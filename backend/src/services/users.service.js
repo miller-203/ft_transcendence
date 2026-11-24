@@ -117,4 +117,15 @@ async function changeRole(userId, newRole) {
     });
 }
 
-module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole};
+async function deleteAccount(userId) {
+    const user = await prisma.user.findUnique({
+        where: { id: Number(userId) }
+    });
+    if (!user) return undefined;
+
+    await prisma.user.delete({
+        where: { id: Number(userId) }
+    });
+}
+
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount};
