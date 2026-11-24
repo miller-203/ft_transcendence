@@ -6,12 +6,14 @@ const {
     getFriendById,
     addFriendById,
     removeFriendById,
-} = require("../controllers/auth.controller")
+    getAllUsers,
+} = require("../controllers/users.controller")
 
 const {requireAuth} = require("../middlewares/requireAuth");
 
 usersRouter.get("/profile/:id", requireAuth, getUserById);
 usersRouter.get("/user/friends", requireAuth, getFriendById);
+usersRouter.get("/users", requireAuth, getAllUsers);
 usersRouter.post("/user/:id", requireAuth, addFriendById);
 usersRouter.delete("/user/:id", requireAuth, removeFriendById);
 
