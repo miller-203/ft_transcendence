@@ -23,10 +23,16 @@ const createAdmin = async () => {
 
         await prisma.user.create({
             data: {
+                id: uuid(),
+                firstName: "miller",
+                lastName: "vance",
+                username: "admin",
+                Bio: "Admin user for managing the application",
                 email: adminEmail,
                 password: hashedPassword,
-                name: "Admin",
-                role: "ADMIN"
+                status: "ACTIVE",
+                role: "ADMIN",
+                name: "Admin"
             }
         });
 
