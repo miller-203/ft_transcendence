@@ -7,13 +7,9 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserType {
+enum UserRole {
   STUDENT
   TEACHER
-}
-
-enum UserRole {
-  USER
   ADMIN
 }
 
@@ -23,15 +19,15 @@ enum Status {
 }
 
 model User {
-  id        Int       @id @default(autoincrement())
+  id        Int       @id @default(uuid()) @db.Uuid
   firstName String
   lastName  String
   username  String    @unique
+  Boi       String
   email     String    @unique
   password  String
   status    Status    @default(ACTIVE)
-  type      UserType  @default(STUDENT)
-  role      UserRole  @default(USER)
+  role      UserRole  @default(STUDENT)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   courses Course[] 
@@ -55,8 +51,9 @@ model Lesson{
   courseId Int
   course Course @relation(fields:[courseId], references:[id])
 }
+
 model Friend {
-  id        Int      @id @default(autoincrement())
+  id        Int      @id @default(uuid()) @db.Uuid
 
   userId    Int
   friendId  Int

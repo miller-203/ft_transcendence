@@ -21,6 +21,7 @@
     "prisma": "^6.19.3",
     "cors": "^2.8.6",
     "express-rate-limit": "^8.7.3",
-    "helmet": "^8.3.0"
+    "helmet": "^8.3.0",
+    "uuid": "^9.0.0"
   }
 }

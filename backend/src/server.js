@@ -1,8 +1,16 @@
 const app = require("./app");
+const { createAdmin } = require("./config/Set.admin");
 
 // Start the backend server on the configured port.
 const PORT = process.env.PORT || 8000;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port http://localhost:${PORT}`);
-});
+try {
+    await createAdmin();
+
+    app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+    });
+} catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+}
