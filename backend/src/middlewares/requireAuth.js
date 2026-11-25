@@ -12,14 +12,15 @@ async function requireAuth(req, res, next) {
     let userId;
     try {
         ({ userId } = verifyToken(token));
+        console.log("Decoded userId:", userId);
     } catch {
-        return res.status(401).json({ error: "Unauthorized" });
+        return res.status(401).json({ error: "Unauthorized gg" });
     }
 
     try {
         const user = await prisma.user.findUnique({
             where: { id: userId },
-            select: { id: true, status: true, type: true, role: true },
+            select: { id: true, status: true, role: true },
         });
         if (!user)
         {

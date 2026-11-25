@@ -37,8 +37,9 @@ function    verifyToken(token) {
     } catch {
         throw new Error("Invalid token");
     }
-    const userId = Number(payload.sub);
-    if (!Number.isSafeInteger(userId) || userId < 1 || !Number.isFinite(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) {
+    const userId = payload.sub;
+    console.log("Decoded payload:", payload);
+    if (!Number.isFinite(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) {
         throw new Error("Invalid token");
     }
     return { userId };
