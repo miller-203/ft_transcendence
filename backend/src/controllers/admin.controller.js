@@ -9,7 +9,7 @@ const {
 } = require("../services/admin.service");
 
 function parseUserId(value) {
-    const id = Number(value);
+    const id = value;
     return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
@@ -22,18 +22,18 @@ async function getOverview(req, res, next) {
 }
 
 async function getUsers(req, res, next) {
-    const { search = "", status, type } = req.query;
+    const { search = "", status, role } = req.query;
     const page = Number(req.query.page ?? 1);
     const pageSize = Number(req.query.pageSize ?? 10);
     if (typeof search !== "string" || search.length > 100 ||
         (status && !["ACTIVE", "BANNED"].includes(status)) ||
-        (type && !["STUDENT", "TEACHER"].includes(type)) ||
+        (role && !["STUDENT", "TEACHER", "ADMIN"].includes(role)) ||
         !Number.isSafeInteger(page) || page < 1 ||
         !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100) {
         return res.status(400).json({ error: "Invalid query parameters" });
     }
     try {
-        return res.json(await listUsers({ search: search.trim(), status, type, page, pageSize }));
+        return res.json(await listUsers({ search: search.trim(), status, role, page, pageSize }));
     } catch (error) {
         return next(error);
     }
@@ -57,7 +57,7 @@ async function setUserStatus(req, res, next) {
 }
 
 async function removeUser(req, res, next) {
-    const userId = parseUserId(req.params.id);
+    const userId = req.params.id;
     if (!userId) return res.status(400).json({ error: "Invalid user id" });
     if (userId === req.user.id) return res.status(400).json({ error: "You cannot delete your own account" });
     try {

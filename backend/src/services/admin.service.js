@@ -7,7 +7,6 @@ const userFields = {
     username: true,
     email: true,
     status: true,
-    type: true,
     role: true,
     createdAt: true,
 };
@@ -17,17 +16,17 @@ async function getAdminOverview() {
         prisma.user.count(),
         prisma.user.count({ where: { status: "ACTIVE" } }),
         prisma.user.count({ where: { status: "BANNED" } }),
-        prisma.user.count({ where: { type: "STUDENT" } }),
-        prisma.user.count({ where: { type: "TEACHER" } }),
+        prisma.user.count({ where: { role: "STUDENT" } }),
+        prisma.user.count({ where: { role: "TEACHER" } }),
         prisma.user.count({ where: { role: "ADMIN" } }),
     ]);
     return { totalUsers, activeUsers, bannedUsers, students, teachers, admins };
 }
 
-async function listUsers({ search, status, type, page, pageSize }) {
+async function listUsers({ search, status, role, page, pageSize }) {
     const where = {
         ...(status ? { status } : {}),
-        ...(type ? { type } : {}),
+        ...(role ? { role } : {}),
         ...(search ? {
             OR: [
                 { firstName: { contains: search, mode: "insensitive" } },
@@ -65,7 +64,7 @@ async function updateCourseStatus(courseId, status) {
 }
 
 async function deleteUser(userId) {
-    return prisma.user.deleteMany({ where: { id: userId, role: "USER" } });
+    return prisma.user.deleteMany({ where: { id: userId } });
 }
 
 async function listCourses() {
