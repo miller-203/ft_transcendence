@@ -6,6 +6,7 @@ const publicUserSelect = {
     firstName: true,
     lastName: true,
     username: true,
+    bio: true,
     email: true,
     status: true,
     role: true,
@@ -18,10 +19,10 @@ function toPublicUser(user) {
     };
 }
 
-async function registerUser({ firstName, lastName, username, Bio, email, password }) {
+async function registerUser({ firstName, lastName, username, bio="", email, password, status, role }) {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await prisma.user.create({
-        data: { firstName, lastName, username, Bio, email, password: passwordHash, status: "ACTIVE", role: "USER" },
+        data: { firstName, lastName, username, bio, email, password: passwordHash, status: status || "ACTIVE", role: role || "STUDENT" },
         select: publicUserSelect,
     });
 

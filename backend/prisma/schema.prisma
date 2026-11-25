@@ -19,15 +19,15 @@ enum Status {
 }
 
 model User {
-  id        Int       @id @default(uuid()) @db.Uuid
+  id        String    @id @default(uuid()) @db.Uuid
   firstName String
   lastName  String
   username  String    @unique
-  Boi       String
+  bio       String
   email     String    @unique
   password  String
   status    Status    @default(ACTIVE)
-  role      UserRole  @default(STUDENT)
+  role      UserRole
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   courses Course[] 
@@ -39,7 +39,7 @@ model Course{
   id Int @id @default(autoincrement())
   title String 
   level String
-  teacherId Int
+  teacherId String  @db.Uuid
   teacher User @relation(fields: [teacherId], references: [id])
   lessons Lesson[]
 }
@@ -53,10 +53,10 @@ model Lesson{
 }
 
 model Friend {
-  id        Int      @id @default(uuid()) @db.Uuid
+  id        String      @id @default(uuid()) @db.Uuid
 
-  userId    Int
-  friendId  Int
+  userId    String      @db.Uuid
+  friendId  String      @db.Uuid
 
   user      User     @relation("UserFriends", fields: [userId], references: [id])
   friend    User     @relation("FriendUsers", fields: [friendId], references: [id])

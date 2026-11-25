@@ -1,17 +1,19 @@
 const bcrypt = require("bcrypt");
-const prisma = require("./prisma");
+const { prisma } = require("./prisma");
 
-const createAdmin = async () => {
+async function createAdmin() {
     try {
-        const adminEmail = process.env.ADMIN_EMAIL;
-        const adminPassword = process.env.ADMIN_PASSWORD;
+        const adminEmail = process.env.adminEmail;
+        const adminPassword = process.env.adminPassword;
 
         if (!adminEmail || !adminPassword) {
             throw new Error("Admin credentials are missing from environment variables");
         }
 
-        const existingAdmin = await prisma.user.findUnique({
-            where: { role: "ADMIN" },
+        const existingAdmin = await prisma.user.findFirst({
+            where: {
+                role: "ADMIN"
+            }
         });
 
         if (existingAdmin) {
@@ -23,16 +25,14 @@ const createAdmin = async () => {
 
         await prisma.user.create({
             data: {
-                id: uuid(),
                 firstName: "miller",
                 lastName: "vance",
                 username: "admin",
-                Bio: "Admin user for managing the application",
+                bio: "Admin user for managing the application",
                 email: adminEmail,
                 password: hashedPassword,
                 status: "ACTIVE",
                 role: "ADMIN",
-                name: "Admin"
             }
         });
 
@@ -45,4 +45,4 @@ const createAdmin = async () => {
     }
 };
 
-module.exports = createAdmin;
+module.exports = { createAdmin };

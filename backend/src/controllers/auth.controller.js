@@ -1,4 +1,4 @@
-const { registerUser, loginUser, getUserProfile, getUserFriend, addFriend, removeFriend} = require("../services/auth.service");
+const { registerUser, loginUser } = require("../services/auth.service");
 const { signToken } = require("../lib/jwt");
 
 async function register(req, res, next) {
