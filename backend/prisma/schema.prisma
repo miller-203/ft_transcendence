@@ -39,7 +39,7 @@ model Course{
   id Int @id @default(autoincrement())
   title String 
   level String
-  teacherId Int
+  teacherId String  @db.Uuid
   teacher User @relation(fields: [teacherId], references: [id])
   lessons Lesson[]
 }
@@ -55,8 +55,8 @@ model Lesson{
 model Friend {
   id        String      @id @default(uuid()) @db.Uuid
 
-  userId    String
-  friendId  String
+  userId    String      @db.Uuid
+  friendId  String      @db.Uuid
 
   user      User     @relation("UserFriends", fields: [userId], references: [id])
   friend    User     @relation("FriendUsers", fields: [friendId], references: [id])

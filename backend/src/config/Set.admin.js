@@ -1,10 +1,10 @@
 const bcrypt = require("bcrypt");
 const prisma = require("./prisma");
 
-const createAdmin = async () => {
+async function createAdmin() {
     try {
-        const adminEmail = process.env.ADMIN_EMAIL;
-        const adminPassword = process.env.ADMIN_PASSWORD;
+        const adminEmail = process.env.adminEmail;
+        const adminPassword = process.env.adminPassword;
 
         if (!adminEmail || !adminPassword) {
             throw new Error("Admin credentials are missing from environment variables");
@@ -45,4 +45,4 @@ const createAdmin = async () => {
     }
 };
 
-module.exports = createAdmin;
+module.exports = {createAdmin};
