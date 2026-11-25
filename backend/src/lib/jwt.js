@@ -17,7 +17,7 @@ function signToken(userId) {
     return `${input}.${signature}`;
 }
 
-function verifyToken(token) {
+function    verifyToken(token) {
     const parts = token.split(".");
     if (parts.length !== 3 || parts[0] !== encodedHeader) throw new Error("Invalid token");
 
