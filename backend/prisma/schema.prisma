@@ -73,3 +73,8 @@ model Friend {
 
   @@unique([userId, friendId])
 }
+
+model reports {
+  id      Int @id @default(autoincrement())
+  
+}

@@ -5,10 +5,30 @@ const userFields = {
     firstName: true,
     lastName: true,
     username: true,
+    bio: true,
+    avatar: true,
     email: true,
     status: true,
     role: true,
+    type: true,
     createdAt: true,
+    friends: {
+        select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+            avatar: true,
+        },
+    },
+    courses: {
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            status: true,
+        },
+    },
 };
 
 async function getAdminOverview() {
@@ -53,6 +73,13 @@ async function listUsers({ search, status, role, page, pageSize }) {
     return { users, total, page, pageSize };
 }
 
+async function getUserById(userId) {
+    return prisma.user.findUnique({
+        where: { id: userId },
+        select: userFields,
+    });
+}
+
 async function updateUserStatus(userId, status) {
     return prisma.user.updateMany({
         where: { id: userId, role: "USER" },
@@ -84,8 +111,22 @@ async function listCourses() {
     });
 }
 
+async function getCourseById(courseId) {
+    return prisma.course.findUnique({
+        where: { id: courseId },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            status: true,
+            createdAt: true,
+            updatedAt: true,
+        },
+    });
+}
+
 async function deleteCourse(courseId) {
     return prisma.course.deleteMany({ where: { id: courseId } });
 }
 
-module.exports = { getAdminOverview, listUsers, updateUserStatus, deleteUser, listCourses, updateCourseStatus, deleteCourse };
+module.exports = { getAdminOverview, listUsers, getUserById, updateUserStatus, deleteUser, listCourses, getCourseById, editCourse, updateCourseStatus, deleteCourse };

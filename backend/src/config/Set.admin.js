@@ -29,6 +29,7 @@ async function createAdmin() {
                 lastName: "vance",
                 username: "admin",
                 bio: "Admin user for managing the application",
+                avatar: "../assets/avatars/admin-avatar.png",
                 email: adminEmail,
                 password: hashedPassword,
                 status: "ACTIVE",

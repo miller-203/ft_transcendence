@@ -1,15 +1,17 @@
 const {
     getAdminOverview,
     listUsers,
+    getUserById,
     updateUserStatus,
     deleteUser,
     listCourses,
+    getCourseById,
     updateCourseStatus,
     deleteCourse,
 } = require("../services/admin.service");
 
-function parseUserId(value) {
-    const id = value;
+async function parseCourseId(value) {
+    const id = Number(value);
     return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
@@ -27,7 +29,7 @@ async function getUsers(req, res, next) {
     const pageSize = Number(req.query.pageSize ?? 10);
     if (typeof search !== "string" || search.length > 100 ||
         (status && !["ACTIVE", "BANNED"].includes(status)) ||
-        (role && !["STUDENT", "TEACHER", "ADMIN"].includes(role)) ||
+        (role && !["MODERATOR", "USER", "ADMIN"].includes(role)) ||
         !Number.isSafeInteger(page) || page < 1 ||
         !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100) {
         return res.status(400).json({ error: "Invalid query parameters" });
@@ -39,7 +41,24 @@ async function getUsers(req, res, next) {
     }
 }
 
-async function setUserStatus(req, res, next) {
+async function addUser(req, res, next) {
+
+}
+
+async function getUser(req, res, next) {
+    const userId = req.params.id;
+    if (!userId) return res.status(400).json({ error: "Invalid user id" });
+    try {
+        const user = await getUserById(userId);
+        if (!user) return res.status(404).json({ error: "User not found" });
+        return res.json(user);
+    } catch (error) {
+        return next(error);
+    }
+}
+
+//////???????????????????????????????????????????
+async function editUser(req, res, next) {
     const userId = parseUserId(req.params.id);
     if (!userId) return res.status(400).json({ error: "Invalid user id" });
     if (userId === req.user.id) return res.status(400).json({ error: "You cannot change your own account status" });
@@ -77,16 +96,23 @@ async function getCourses(req, res, next) {
     }
 }
 
-async function parseCourseId(value) {
-    const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 ? id : null;
-}
-
-async function setCourseStatus(req, res, next) {
+async function getCourse(req, res, next) {
     const courseId = parseCourseId(req.params.id);
     if (!courseId) return res.status(400).json({ error: "Invalid course id" });
-    const { status } = req.body ?? {};
-    if (!["ACTIVE", "BANNED"].includes(status)) {
+    try {
+        const course = await getCourseById(courseId);
+        if (!course) return res.status(404).json({ error: "Course not found" });
+        return res.json(course);
+    } catch (error) {
+        return next(error);
+    }
+}
+
+async function editCourse(req, res, next) {
+    const courseId = parseCourseId(req.params.id);
+    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
+    const status = req.body?.status;
+    if (status !== "ACTIVE" && status !== "BANNED") {
         return res.status(400).json({ error: "Status must be ACTIVE or BANNED" });
     }
     try {
@@ -110,4 +136,4 @@ async function removeCourse(req, res, next) {
     }
 }
 
-module.exports = { getOverview, getUsers, setUserStatus, removeUser, getCourses, setCourseStatus, removeCourse };
+module.exports = { getOverview, getUsers, addUser, getUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse };
