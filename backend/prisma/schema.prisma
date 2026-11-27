@@ -8,9 +8,14 @@ datasource db {
 }
 
 enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum UserType {
   STUDENT
   TEACHER
-  ADMIN
 }
 
 enum Status {
@@ -23,16 +28,18 @@ model User {
   firstName String
   lastName  String
   username  String    @unique
-  bio       String
+  bio       String    @default("")
   email     String    @unique
   password  String
   status    Status    @default(ACTIVE)
-  role      UserRole
+  role      UserRole  @default(USER)
+  type      UserType?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
-  courses Course[] 
-  friends  Friend[] @relation("UserFriends")
-  friendOf Friend[] @relation("FriendUsers")
+
+  courses   Course[]
+  friends   Friend[]  @relation("UserFriends")
+  friendOf  Friend[]  @relation("FriendUsers")
 }
 
 model Course{
