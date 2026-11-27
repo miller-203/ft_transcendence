@@ -20,7 +20,7 @@ async function requireAuth(req, res, next) {
     try {
         const user = await prisma.user.findUnique({
             where: { id: userId },
-            select: { id: true, status: true, role: true },
+            select: { id: true, status: true, role: true, type: true },
         });
         if (!user)
         {
