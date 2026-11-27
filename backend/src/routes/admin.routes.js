@@ -1,11 +1,12 @@
 const express = require("express");
 const { requireAuth, requireAdmin } = require("../middlewares/requireAuth");
-const { getOverview, getUsers, getUser, addUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse } = require("../controllers/admin.controller");
+const { getOverview, getReports, getUsers, getUser, addUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse } = require("../controllers/admin.controller");
 
 const adminRouter = express.Router();
 
 adminRouter.use(requireAuth, requireAdmin);
 adminRouter.get("/overview", getOverview);
+adminRouter.get("/reports", getReports);
 adminRouter.get("/users", getUsers);
 adminRouter.post("/users", addUser);
 adminRouter.get("/users/:id", getUser);

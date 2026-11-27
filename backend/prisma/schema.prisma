@@ -23,6 +23,12 @@ enum Status {
   BANNED
 }
 
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
 model User {
   id        String    @id @default(uuid()) @db.Uuid
   firstName String
@@ -41,6 +47,8 @@ model User {
   courses   Course[]
   friends   Friend[]  @relation("UserFriends")
   friendOf  Friend[]  @relation("FriendUsers")
+  reportsMade     Report[] @relation("ReportReporter")
+  reportsReceived Report[] @relation("ReportedUser")
 }
 
 model Course{
@@ -74,7 +82,18 @@ model Friend {
   @@unique([userId, friendId])
 }
 
-model reports {
-  id      Int @id @default(autoincrement())
-  
+model Report {
+  id             String       @id @default(uuid()) @db.Uuid
+  reporterId     String       @db.Uuid
+  reportedUserId String       @db.Uuid
+  reason         String
+  details        String?
+  status         ReportStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  reporter     User @relation("ReportReporter", fields: [reporterId], references: [id])
+  reportedUser User @relation("ReportedUser", fields: [reportedUserId], references: [id])
+
+  @@index([reportedUserId, status])
 }

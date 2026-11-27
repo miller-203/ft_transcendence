@@ -31,10 +31,37 @@ const userFields = {
     },
 };
 
+const reportsFields = {
+    id: true,
+    reporter: {
+        select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+            avatar: true,
+        },
+    },
+    reportedUser: {
+        select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+            avatar: true,
+        },
+    },
+    reason: true,
+    details: true,
+    status: true,
+    createdAt: true,
+};
+
 async function getAdminOverview() {
-    const [totalUsers, totalCourses, admins, moderators, teachers, students, activeUsers, bannedUsers, activeCourses, bannedCourses] = await Promise.all([
+    const [totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers, activeCourses, bannedCourses] = await Promise.all([
         prisma.user.count(),
         prisma.course.count(),
+        prisma.report.count(),
         prisma.user.count({ where: { role: "ADMIN" } }),
         prisma.user.count({ where: { role: "MODERATOR" } }),
         prisma.user.count({ where: { role: "TEACHER" } }),
@@ -44,7 +71,15 @@ async function getAdminOverview() {
         prisma.course.count({ where: { status: "ACTIVE" } }),
         prisma.course.count({ where: { status: "BANNED" } }),
     ]);
-    return { totalUsers, totalCourses, admins, moderators, teachers, students, activeUsers, bannedUsers, activeCourses, bannedCourses };
+    return { totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers, activeCourses, bannedCourses };
+}
+
+async function getAdminReports() {
+    const reports = await prisma.report.findMany({
+        select: reportsFields,
+        orderBy: { createdAt: "desc" },
+    });
+    return reports;
 }
 
 async function listUsers({ search, status, role, page, pageSize }) {
@@ -129,4 +164,4 @@ async function deleteCourse(courseId) {
     return prisma.course.deleteMany({ where: { id: courseId } });
 }
 
-module.exports = { getAdminOverview, listUsers, getUserById, updateUserStatus, deleteUser, listCourses, getCourseById, editCourse, updateCourseStatus, deleteCourse };
+module.exports = { getAdminOverview, getAdminReports, listUsers, getUserById, updateUserStatus, deleteUser, listCourses, getCourseById, editCourse, updateCourseStatus, deleteCourse };
