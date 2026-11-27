@@ -59,20 +59,20 @@ const reportsFields = {
 };
 
 async function getAdminOverview() {
-    const [totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers, activeCourses, bannedCourses] = await Promise.all([
+    const [totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/] = await Promise.all([
         prisma.user.count(),
         prisma.course.count(),
         prisma.report.count(),
         prisma.user.count({ where: { role: "ADMIN" } }),
         prisma.user.count({ where: { role: "MODERATOR" } }),
-        prisma.user.count({ where: { role: "TEACHER" } }),
-        prisma.user.count({ where: { role: "STUDENT" } }),
+        prisma.user.count({ where: { type: "TEACHER" } }),
+        prisma.user.count({ where: { type: "STUDENT" } }),
         prisma.user.count({ where: { status: "ACTIVE" } }),
         prisma.user.count({ where: { status: "BANNED" } }),
-        prisma.course.count({ where: { status: "ACTIVE" } }),
-        prisma.course.count({ where: { status: "BANNED" } }),
+        // prisma.course.count({ where: { status: "ACTIVE" } }),
+        // prisma.course.count({ where: { status: "BANNED" } }),
     ]);
-    return { totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers, activeCourses, bannedCourses };
+    return { totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/ };
 }
 
 async function getAdminReports({ page, pageSize }) {
@@ -104,32 +104,27 @@ async function getUserById(userId) {
 
 async function updateUser(userId, status, role) {
     return prisma.user.updateMany({
-        where: { id: userId, role: "USER" },
+        where: { id: userId},
         data: { status, role },
     });
 }
 
-async function updateCourseStatus(courseId, status) {
-    return prisma.course.updateMany({
-        where: { id: courseId },
-        data: { status },
-    });
-}
 
 async function deleteUser(userId) {
     return prisma.user.deleteMany({ where: { id: userId } });
 }
 
-async function listCourses() {
+async function listCourses({ page, pageSize }) {
     return prisma.course.findMany({
         select: {
             id: true,
             name: true,
             description: true,
             createdAt: true,
-            updatedAt: true,
         },
         orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
     });
 }
 
@@ -147,8 +142,15 @@ async function getCourseById(courseId) {
     });
 }
 
+async function updateCourseStatus(courseId, status) {
+    return prisma.course.updateMany({
+        where: { id: courseId },
+        data: { status },
+    });
+}
+
 async function deleteCourse(courseId) {
     return prisma.course.deleteMany({ where: { id: courseId } });
 }
 
-module.exports = { getAdminOverview, getAdminReports, listUsers, getUserById, updateUser, deleteUser, listCourses, getCourseById, editCourse, updateCourseStatus, deleteCourse };
+module.exports = { getAdminOverview, getAdminReports, listUsers, getUserById, updateUser, deleteUser, listCourses, getCourseById, updateCourseStatus, deleteCourse };

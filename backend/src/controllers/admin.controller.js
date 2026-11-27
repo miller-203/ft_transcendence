@@ -11,6 +11,9 @@ const {
     deleteCourse,
 } = require("../services/admin.service");
 
+const { register } = require("../services/auth.service");
+
+
 async function parseCourseId(value) {
     const id = Number(value);
     return Number.isSafeInteger(id) && id > 0 ? id : null;
@@ -53,7 +56,12 @@ async function getUsers(req, res, next) {
 }
 
 async function addUser(req, res, next) {
-
+    try {
+        const user = await register(req);
+        return res.status(201).json(user);
+    } catch (error) {
+        return next(error);
+    }
 }
 
 async function getUser(req, res, next) {
@@ -68,7 +76,7 @@ async function getUser(req, res, next) {
     }
 }
 
-//////???????????????????????????????????????????
+
 async function editUser(req, res, next) {
     const userId = req.params.id;
     if (!userId) return res.status(400).json({ error: "Invalid user id" });
@@ -81,10 +89,13 @@ async function editUser(req, res, next) {
     if (role !== "MODERATOR" && role !== "USER") {
         return res.status(400).json({ error: "Role must be MODERATOR or USER" });
     }
+    if (status === req.user.status && role === req.user.role) {
+        return res.status(400).json({ error: "No changes detected except for status or role" });
+    }
     try {
         const result = await updateUser(userId, status, role);
         if (!result.count) return res.status(404).json({ error: "User not found or cannot be managed" });
-        return res.json({ message: `User ${status === "BANNED" ? "banned" : "unbanned"}` });
+        return res.json({ message: "User updated successfully" });
     } catch (error) {
         return next(error);
     }
@@ -104,8 +115,14 @@ async function removeUser(req, res, next) {
 }
 
 async function getCourses(req, res, next) {
+    const page = Number(req.query.page ?? 1);
+    const pageSize = Number(req.query.pageSize ?? 10);
+    if (!Number.isSafeInteger(page) || page < 1 ||
+        !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 20) {
+        return res.status(400).json({ error: "Invalid query parameters" });
+    }
     try {
-        return res.json(await listCourses());
+        return res.json(await listCourses({ page, pageSize }));
     } catch (error) {
         return next(error);
     }
@@ -129,6 +146,9 @@ async function editCourse(req, res, next) {
     const status = req.body?.status;
     if (status !== "ACTIVE" && status !== "BANNED") {
         return res.status(400).json({ error: "Status must be ACTIVE or BANNED" });
+    }
+    if (status === req.user.status) {
+        return res.status(400).json({ error: "No changes detected except for status" });
     }
     try {
         const result = await updateCourseStatus(courseId, status);

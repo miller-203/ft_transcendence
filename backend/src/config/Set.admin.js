@@ -33,7 +33,7 @@ async function createAdmin() {
                 email: adminEmail,
                 password: hashedPassword,
                 status: "ACTIVE",
-                role: "ADMIN",
+                role: "ADMIN"
             }
         });
 
