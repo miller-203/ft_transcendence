@@ -14,19 +14,19 @@ const profileFields = {
     createdAt: true,
     friends: {
         select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            username: true,
-            avatar: true,
+            user: {
+                select: {
+                    id: true,
+                    username: true,
+                    avatar: true,
+                },
+            },
         },
     },
     courses: {
         select: {
             id: true,
-            name: true,
-            description: true,
-            status: true,
+            title: true,
         },
     },
 };
@@ -118,7 +118,7 @@ async function listCourses({ page, pageSize }) {
     return prisma.course.findMany({
         select: {
             id: true,
-            name: true,
+            title: true,
             description: true,
             createdAt: true,
         },
@@ -133,7 +133,7 @@ async function getCourseById(courseId) {
         where: { id: courseId },
         select: {
             id: true,
-            name: true,
+            title: true,
             description: true,
             status: true,
             createdAt: true,
