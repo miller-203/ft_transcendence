@@ -1,7 +1,7 @@
 const USERNAME_PATTERN = /^[a-z0-9_]{3,10}$/;
 
 function validateRegister(req, res, next) {
-    const { firstName, lastName, username, email, password, status, role } = req.body ?? {};
+    const { firstName, lastName, username, email, password, type, bio, avatar, status, role } = req.body ?? {};
     const errors = {};
 
     if (typeof firstName !== "string" || firstName.trim().length < 1 || firstName.trim().length > 100) {
@@ -19,12 +19,11 @@ function validateRegister(req, res, next) {
     if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
         errors.password = "Password must be at least 8 characters and at most 72 bytes";
     }
-    if (role && !["STUDENT", "TEACHER"].includes(role)) {
-        errors.role = "Invalid role. Must be either 'STUDENT' or 'TEACHER'";
-    }
-    if (status && !["ACTIVE", "BANNED"].includes(status)) {
-        errors.status = "Invalid status. Must be either 'ACTIVE' or 'BANNED'";
-    }
+    if (role !== undefined) errors.role = "Role is assigned by the server";
+    if (status !== undefined) errors.status = "Status is assigned by the server";
+    if (!["STUDENT", "TEACHER"].includes(type)) errors.type = "Type must be STUDENT or TEACHER";
+    if (bio !== undefined && bio !== null && (typeof bio !== "string" || bio.length > 2000)) errors.bio = "Bio must be at most 2000 characters";
+    if (avatar !== undefined && avatar !== null && (typeof avatar !== "string" || avatar.length > 2048)) errors.avatar = "Avatar must be a string of at most 2048 characters";
 
     if (Object.keys(errors).length) return res.status(400).json({ error: "Validation failed", details: errors });
 
@@ -34,8 +33,9 @@ function validateRegister(req, res, next) {
         username: username.trim().toLowerCase(),
         email: email.trim().toLowerCase(),
         password,
-        status: status || "ACTIVE",
-        role: role || "STUDENT"
+        type,
+        bio: typeof bio === "string" ? bio.trim() : null,
+        avatar: typeof avatar === "string" ? avatar.trim() : null,
     };
     return next();
 }

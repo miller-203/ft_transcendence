@@ -1,58 +1,144 @@
 const { prisma } = require("../config/prisma");
 
-const userFields = {
+const profileFields = {
     id: true,
     firstName: true,
     lastName: true,
     username: true,
+    bio: true,
+    avatar: true,
     email: true,
     status: true,
     role: true,
+    type: true,
+    createdAt: true,
+    friends: {
+        select: {
+            user: {
+                select: {
+                    id: true,
+                    username: true,
+                    avatar: true,
+                },
+            },
+        },
+    },
+    courses: {
+        select: {
+            id: true,
+            title: true,
+        },
+    },
+};
+
+const userFields = {
+    username: true,
+    status: true,
+    role: true,
+    type: true,
+    avatar: true,
+    createdAt: true,
+};
+
+const reportsFields = {
+    id: true,
+    reporter: {
+        select: {
+            username: true,
+        },
+    },
+    reportedUser: {
+        select: {
+            username: true,
+        },
+    },
+    reason: true,
+    details: true,
+    status: true,
     createdAt: true,
 };
 
 async function getAdminOverview() {
-    const [totalUsers, activeUsers, bannedUsers, students, teachers, admins] = await Promise.all([
+    const [totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/] = await Promise.all([
         prisma.user.count(),
+        prisma.course.count(),
+        prisma.report.count(),
+        prisma.user.count({ where: { role: "ADMIN" } }),
+        prisma.user.count({ where: { role: "MODERATOR" } }),
+        prisma.user.count({ where: { type: "TEACHER" } }),
+        prisma.user.count({ where: { type: "STUDENT" } }),
         prisma.user.count({ where: { status: "ACTIVE" } }),
         prisma.user.count({ where: { status: "BANNED" } }),
-        prisma.user.count({ where: { role: "STUDENT" } }),
-        prisma.user.count({ where: { role: "TEACHER" } }),
-        prisma.user.count({ where: { role: "ADMIN" } }),
+        // prisma.course.count({ where: { status: "ACTIVE" } }),
+        // prisma.course.count({ where: { status: "BANNED" } }),
     ]);
-    return { totalUsers, activeUsers, bannedUsers, students, teachers, admins };
+    return { totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/ };
 }
 
-async function listUsers({ search, status, role, page, pageSize }) {
-    const where = {
-        ...(status ? { status } : {}),
-        ...(role ? { role } : {}),
-        ...(search ? {
-            OR: [
-                { firstName: { contains: search, mode: "insensitive" } },
-                { lastName: { contains: search, mode: "insensitive" } },
-                { username: { contains: search, mode: "insensitive" } },
-                { email: { contains: search, mode: "insensitive" } },
-            ],
-        } : {}),
-    };
-    const [users, total] = await Promise.all([
-        prisma.user.findMany({
-            where,
-            select: userFields,
-            orderBy: { createdAt: "desc" },
-            skip: (page - 1) * pageSize,
-            take: pageSize,
-        }),
-        prisma.user.count({ where }),
-    ]);
-    return { users, total, page, pageSize };
+async function getAdminReports({ page, pageSize }) {
+    const reports = await prisma.report.findMany({
+        select: reportsFields,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+    });
+    return reports;
 }
 
-async function updateUserStatus(userId, status) {
+async function listUsers({ page, pageSize }) {
+    const users = await prisma.user.findMany({
+        select: userFields,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+    });
+    return users;
+}
+
+async function getUserById(userId) {
+    return prisma.user.findUnique({
+        where: { id: userId },
+        select: profileFields,
+    });
+}
+
+async function updateUser(userId, status, role) {
     return prisma.user.updateMany({
-        where: { id: userId, role: "USER" },
-        data: { status },
+        where: { id: userId},
+        data: { status, role },
+    });
+}
+
+
+async function deleteUser(userId) {
+    return prisma.user.deleteMany({ where: { id: userId } });
+}
+
+async function listCourses({ page, pageSize }) {
+    return prisma.course.findMany({
+        select: {
+            id: true,
+            title: true,
+            description: true,
+            createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+    });
+}
+
+async function getCourseById(courseId) {
+    return prisma.course.findUnique({
+        where: { id: courseId },
+        select: {
+            id: true,
+            title: true,
+            description: true,
+            status: true,
+            createdAt: true,
+            updatedAt: true,
+        },
     });
 }
 
@@ -63,25 +149,8 @@ async function updateCourseStatus(courseId, status) {
     });
 }
 
-async function deleteUser(userId) {
-    return prisma.user.deleteMany({ where: { id: userId } });
-}
-
-async function listCourses() {
-    return prisma.course.findMany({
-        select: {
-            id: true,
-            name: true,
-            description: true,
-            createdAt: true,
-            updatedAt: true,
-        },
-        orderBy: { createdAt: "desc" },
-    });
-}
-
 async function deleteCourse(courseId) {
     return prisma.course.deleteMany({ where: { id: courseId } });
 }
 
-module.exports = { getAdminOverview, listUsers, updateUserStatus, deleteUser, listCourses, updateCourseStatus, deleteCourse };
+module.exports = { getAdminOverview, getAdminReports, listUsers, getUserById, updateUser, deleteUser, listCourses, getCourseById, updateCourseStatus, deleteCourse };

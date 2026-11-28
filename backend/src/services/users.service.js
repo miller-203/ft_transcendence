@@ -5,6 +5,8 @@ const publicUserSelect = {
     firstName: true,
     lastName: true,
     username: true,
+    bio: true,
+    avatar: true,
     email: true,
     status: true,
     type: true,
@@ -134,9 +136,15 @@ async function editProfile(userId, profileData) {
     });
     if (!user) return undefined;
 
+    const allowedFields = ["firstName", "lastName", "username", "bio", "avatar", "email"];
+    const data = Object.fromEntries(allowedFields
+        .filter((field) => typeof profileData?.[field] === "string")
+        .map((field) => [field, profileData[field].trim()]));
+    if (Object.keys(data).length === 0) return undefined;
+
     const updatedUser = await prisma.user.update({
         where: { id: Number(userId) },
-        data: profileData
+        data
     });
 
     return toPublicUser(updatedUser);

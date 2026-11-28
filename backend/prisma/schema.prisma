@@ -8,9 +8,14 @@ datasource db {
 }
 
 enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum UserType {
   STUDENT
   TEACHER
-  ADMIN
 }
 
 enum Status {
@@ -18,21 +23,33 @@ enum Status {
   BANNED
 }
 
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
 model User {
   id        String    @id @default(uuid()) @db.Uuid
   firstName String
   lastName  String
   username  String    @unique
-  bio       String
+  bio       String?
+  avatar    String?
   email     String    @unique
   password  String
+  isOnline  Boolean @default(true)
   status    Status    @default(ACTIVE)
-  role      UserRole
+  role      UserRole  @default(USER)
+  type      UserType?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
-  courses Course[] 
-  friends  Friend[] @relation("UserFriends")
-  friendOf Friend[] @relation("FriendUsers")
+
+  courses   Course[]
+  friends   Friend[]  @relation("UserFriends")
+  friendOf  Friend[]  @relation("FriendUsers")
+  reportsMade     Report[] @relation("ReportReporter")
+  reportsReceived Report[] @relation("ReportedUser")
 }
 
 model Course{
@@ -42,6 +59,8 @@ model Course{
   teacherId String  @db.Uuid
   teacher User @relation(fields: [teacherId], references: [id])
   lessons Lesson[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 }
 
 model Lesson{
@@ -64,4 +83,20 @@ model Friend {
   createdAt DateTime @default(now())
 
   @@unique([userId, friendId])
+}
+
+model Report {
+  id             String       @id @default(uuid()) @db.Uuid
+  reporterId     String       @db.Uuid
+  reportedUserId String       @db.Uuid
+  reason         String
+  details        String?
+  status         ReportStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  reporter     User @relation("ReportReporter", fields: [reporterId], references: [id])
+  reportedUser User @relation("ReportedUser", fields: [reportedUserId], references: [id])
+
+  @@index([reportedUserId, status])
 }

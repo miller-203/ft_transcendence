@@ -7,9 +7,11 @@ const publicUserSelect = {
     lastName: true,
     username: true,
     bio: true,
+    avatar: true,
     email: true,
     status: true,
     role: true,
+    type: true,
 };
 
 function toPublicUser(user) {
@@ -19,10 +21,10 @@ function toPublicUser(user) {
     };
 }
 
-async function registerUser({ firstName, lastName, username, bio="", email, password, status, role }) {
+async function registerUser({ firstName, lastName, username, bio = null, avatar = null, email, password, type }) {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await prisma.user.create({
-        data: { firstName, lastName, username, bio, email, password: passwordHash, status: status || "ACTIVE", role: role || "STUDENT" },
+        data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, status: "ACTIVE", role: "USER", type },
         select: publicUserSelect,
     });
 
@@ -40,9 +42,12 @@ async function loginUser(identifier, password) {
         firstName: user.firstName,
         lastName: user.lastName,
         username: user.username,
+        bio: user.bio,
+        avatar: user.avatar,
         email: user.email,
         status: user.status,
         role: user.role,
+        type: user.type,
     });
 }
 
