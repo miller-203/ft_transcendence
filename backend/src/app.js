@@ -1,12 +1,8 @@
 const express = require("express");
 
-// const authRouter = require("./routes/auth.routes");
-// const usersRouter = require("./routes/users.routes");
 const coursesRouter = require("./routes/courses.routes");
 const courseLessonsRouter = require("./routes/lessons.routes");
-// const adminRouter = require("./routes/admin.routes.js");
-
-// const { errorHandler } = require("./middlewares/errorHandler");
+const progressRouter = require("./routes/progress.routes.js");
 
 const app = express();
 
@@ -44,6 +40,7 @@ app.get("/", (req, res) => {
 });
 
 // API routes
+app.use("/api/courses", progressRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/courses", coursesRouter);

@@ -33,15 +33,18 @@ model User {
   courses Course[] 
   friends  Friend[] @relation("UserFriends")
   friendOf Friend[] @relation("FriendUsers")
+  LessonProgress LessonProgress[]
 }
 
 model Course{
+
   id Int @id @default(autoincrement())
   title String 
   level String
   teacherId String  @db.Uuid
   teacher User @relation(fields: [teacherId], references: [id])
   lessons Lesson[]
+  LessonProgress LessonProgress[]
 }
 
 model Lesson{
@@ -49,7 +52,7 @@ model Lesson{
   title String
   content String
   courseId Int
-  course Course @relation(fields:[courseId], references:[id])
+  course Course @relation(fields:[courseId], references:[id], onDelete: Cascade)
 }
 
 model Friend {
@@ -64,4 +67,16 @@ model Friend {
   createdAt DateTime @default(now())
 
   @@unique([userId, friendId])
+}
+
+model LessonProgress {
+  
+  id Int  @id @default(autoincrement())
+
+  studentId String @db.Uuid 
+  courseId Int 
+  progress Int @default(0)
+  course Course @relation(fields: [courseId], references:[id], onDelete: Cascade)
+  student User @relation(fields: [studentId], references:[id], onDelete: Cascade)
+  @@unique([studentId, courseId])
 }
