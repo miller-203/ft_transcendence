@@ -1,20 +1,20 @@
 const express = require("express");
-const { requireAuth, requireAdmin } = require("../middlewares/requireAuth");
+const { requireAuth, requireAdmin, authorize } = require("../middlewares/requireAuth");
 const { getOverview, getReports, getUsers, getUser, addUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse } = require("../controllers/admin.controller");
 
 const adminRouter = express.Router();
 
-adminRouter.use(requireAuth, requireAdmin);
-adminRouter.get("/overview", getOverview);
-adminRouter.get("/reports", getReports);
-adminRouter.get("/users", getUsers);
-adminRouter.post("/users", addUser);
-adminRouter.get("/users/:id", getUser);
-adminRouter.patch("/users/:id", editUser);
-adminRouter.delete("/users/:id", removeUser);
-adminRouter.get("/courses", getCourses);
-adminRouter.get("/courses/:id", getCourse);
-adminRouter.patch("/courses/:id", editCourse);
-adminRouter.delete("/courses/:id", removeCourse);
+adminRouter.use(requireAuth);
+adminRouter.get("/overview", authorize("ADMIN", "MODERATOR"), getOverview);
+adminRouter.get("/reports", authorize("ADMIN", "MODERATOR"),getReports);
+adminRouter.get("/users", authorize("ADMIN", "MODERATOR"), getUsers);
+adminRouter.post("/users", authorize("ADMIN"), addUser);
+adminRouter.get("/users/:id", authorize("ADMIN", "MODERATOR"), getUser);
+adminRouter.patch("/users/:id", authorize("ADMIN", "MODERATOR"), editUser);
+adminRouter.delete("/users/:id", authorize("ADMIN"), removeUser);
+adminRouter.get("/courses", authorize("ADMIN", "MODERATOR"), getCourses);
+adminRouter.get("/courses/:id", authorize("ADMIN", "MODERATOR"), getCourse);
+adminRouter.patch("/courses/:id", authorize("ADMIN", "MODERATOR"), editCourse);
+adminRouter.delete("/courses/:id", authorize("ADMIN"), removeCourse);
 
 module.exports = adminRouter;
