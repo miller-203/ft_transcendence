@@ -1,12 +1,14 @@
 const express = require("express");
+const session = require("express-session");
+const passport = require("passport");
 
-// const authRouter = require("./routes/auth.routes");
-// const usersRouter = require("./routes/users.routes");
+const authRouter = require("./routes/auth.routes");
+const usersRouter = require("./routes/users.routes");
 const coursesRouter = require("./routes/courses.routes");
 const courseLessonsRouter = require("./routes/lessons.routes");
-// const adminRouter = require("./routes/admin.routes.js");
+const adminRouter = require("./routes/admin.routes.js");
+const { errorHandler } = require("./middlewares/errorHandler");
 
-// const { errorHandler } = require("./middlewares/errorHandler");
 
 const app = express();
 
@@ -17,11 +19,6 @@ if (process.env.TRUST_PROXY === "1") {
 // Security middleware
 const helmet = require("helmet");
 const cors = require("cors");
-
-const authRouter = require("./routes/auth.routes");
-const usersRouter = require("./routes/users.routes");
-const adminRouter = require("./routes/admin.routes.js");
-const { errorHandler } = require("./middlewares/errorHandler");
 
 app.use(helmet());
 
@@ -34,6 +31,25 @@ app.use(cors({ origin: allowedOrigins }));
 
 // Parse JSON requests
 app.use(express.json({ limit: "10kb" }));
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+        throw new Error("SESSION_SECRET must be set to at least 32 characters when Google OAuth is enabled");
+    }
+    app.use(session({
+        name: "oauth.sid",
+        secret: process.env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production",
+            maxAge: 10 * 60 * 1000,
+        },
+    }));
+}
+app.use(passport.initialize());
 
 // Health check
 app.get("/", (req, res) => {
