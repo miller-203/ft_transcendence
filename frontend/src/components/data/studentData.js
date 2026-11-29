@@ -140,3 +140,8 @@ export const friends = [
     tint: '#99F6E4',
   },
 ]
+
+
+
+
+
