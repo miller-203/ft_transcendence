@@ -20,7 +20,7 @@ async function requireAuth(req, res, next) {
     try {
         const user = await prisma.user.findUnique({
             where: { id: userId },
-            select: { id: true, status: true, role: true },
+            select: { id: true, status: true, role: true, type: true },
         });
         if (!user)
         {
@@ -50,4 +50,16 @@ function requireAdmin(req, res, next) {
     return next();
 }
 
-module.exports = { requireAuth, requireAdmin };
+function authorize(...allowedRoles) {
+    return (req, res, next) => {
+        if (!req.user || !allowedRoles.includes(req.user?.role)) {
+            return res.status(403).json({
+                error: "Forbidden: insufficient permissions"
+            });
+        }
+
+        next();
+    };
+}
+
+module.exports = { requireAuth, requireAdmin, authorize };
