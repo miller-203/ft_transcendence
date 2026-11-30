@@ -12,6 +12,11 @@ function errorHandler(error, req, res, next)
         });
     }
 
+    if (error.code === "P2002")
+    {
+        return res.status(409).json({ error: "A record with these unique values already exists" });
+    }
+
     if (error.code === "P2025")
     {
         return res.status(404).json({
