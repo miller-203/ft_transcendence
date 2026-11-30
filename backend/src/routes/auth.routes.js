@@ -1,10 +1,10 @@
 const express = require("express");
-const passport = require("passport");
 const authRouter = express.Router();
 const {
     register,
     login,
     requireGoogleOAuth,
+    startGoogleSignIn,
     completeGoogleSignIn,
 } = require("../controllers/auth.controller");
 const { validateRegister } = require("../validators/validateRegistration");
@@ -13,10 +13,7 @@ const { loginLimiter, registerLimiter } = require("../middlewares/authRateLimite
 
 authRouter.post("/register", registerLimiter, validateRegister, register);
 authRouter.post("/login", loginLimiter, validateLogin, login);
-authRouter.get("/google", requireGoogleOAuth, passport.authenticate("google", {
-    scope: ["profile", "email"],
-    state: true,
-}));
+authRouter.get("/google", requireGoogleOAuth, startGoogleSignIn);
 authRouter.get("/google/callback", requireGoogleOAuth, completeGoogleSignIn);
 
 module.exports = authRouter;
