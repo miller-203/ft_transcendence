@@ -44,21 +44,24 @@ model User {
   type      UserType?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+  courses Course[] 
+  friends  Friend[] @relation("UserFriends")
+  friendOf Friend[] @relation("FriendUsers")
+  LessonProgress LessonProgress[]
 
-  courses   Course[]
-  friends   Friend[]  @relation("UserFriends")
-  friendOf  Friend[]  @relation("FriendUsers")
   reportsMade     Report[] @relation("ReportReporter")
   reportsReceived Report[] @relation("ReportedUser")
 }
 
 model Course{
+
   id Int @id @default(autoincrement())
   title String 
   level String
   teacherId String  @db.Uuid
   teacher User @relation(fields: [teacherId], references: [id])
   lessons Lesson[]
+  LessonProgress LessonProgress[]
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 }
@@ -68,7 +71,7 @@ model Lesson{
   title String
   content String
   courseId Int
-  course Course @relation(fields:[courseId], references:[id])
+  course Course @relation(fields:[courseId], references:[id], onDelete: Cascade)
 }
 
 model Friend {
@@ -85,6 +88,17 @@ model Friend {
   @@unique([userId, friendId])
 }
 
+model LessonProgress {
+  
+  id Int  @id @default(autoincrement())
+
+  studentId String @db.Uuid 
+  courseId Int 
+  progress Int @default(0)
+  course Course @relation(fields: [courseId], references:[id], onDelete: Cascade)
+  student User @relation(fields: [studentId], references:[id], onDelete: Cascade)
+  @@unique([studentId, courseId])
+}
 model Report {
   id             String       @id @default(uuid()) @db.Uuid
   reporterId     String       @db.Uuid

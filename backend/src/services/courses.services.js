@@ -1,4 +1,4 @@
-const { getCourseById, addCourseToCourses, UpdateCourseByTeacherId, getCourseByLevel,  getCoursesByFiltering, getCoursesByOrder, getCourseByLimitPage, getAllCoursesByTeacherId, deleteCourseByTeacherId} = require("../repositories/courses.repository");
+const { getCourseById, addCourseToCourses, UpdateCourseByTeacherId, getAllCoursesByTeacherId, deleteCourseByTeacherId} = require("../repositories/courses.repository");
 
 async function findCourseById(id) {
 
@@ -38,44 +38,22 @@ async function validateGetCourse(
     page,
     limit
 ){
-    let result = await getAllCoursesByTeacherId(teacherId);
 
+     
     // Level
-    if (level !== undefined) {
-        if (!allowedLevels.includes(level))
-            return undefined;
-        result = getCourseByLevel(result, level);
-    }
-
-    // Search
-    if (search !== undefined) {
-        result = getCoursesByFiltering(result, search);
-    }
-
-    // Sorting
-    if (sort !== undefined) {
-        if (sort !== "title")
+    if (level !== undefined && !allowedLevels.includes(level))
             return undefined;
 
-        if (order !== undefined) {
-            if (order !== "asc" && order !== "desc")
-                return undefined;
-        }
-
-        result = getCoursesByOrder(result, order);
-    }
-    else if (order !== undefined) {
-        return undefined;
-    }
-
-    // Pagination
+    let limitNumber = 10;
+    let pageNumber = 1;
+    let skip;
+    let take;
     if (page !== undefined) {
-        const pageNumber = Number(page);
+        pageNumber = Number(page);
 
         if (!Number.isInteger(pageNumber) || pageNumber <= 0)
             return undefined;
 
-        let limitNumber = 10;
 
         if (limit !== undefined) {
             limitNumber = Number(limit);
@@ -83,14 +61,28 @@ async function validateGetCourse(
             if (!Number.isInteger(limitNumber) || limitNumber <= 0)
                 return undefined;
         }
-
-        const startIndex = (pageNumber - 1) * limitNumber;
-        const endIndex = startIndex + limitNumber;
-        result = getCourseByLimitPage(result, startIndex, endIndex);
+        skip = (pageNumber - 1) * limitNumber;
+        take = limitNumber;
     }
-    else if (limit !== undefined) {
+    else if (limit !== undefined)
         return undefined;
+
+    if (sort !== undefined) {
+        if (sort !== "title")
+            return undefined;
+
+        if (order === undefined)
+            order = "asc";
+        else  {
+            if (order !== "asc" && order !== "desc")
+                return undefined;
+        }
     }
+    else if (order !== undefined)
+        return undefined;
+
+    let result = await getAllCoursesByTeacherId(teacherId, level, search, order,skip, take);
+
 
     return result;
 };
