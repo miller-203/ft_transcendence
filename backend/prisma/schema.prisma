@@ -50,6 +50,7 @@ model User {
   friendOf  Friend[]  @relation("FriendUsers")
   reportsMade     Report[] @relation("ReportReporter")
   reportsReceived Report[] @relation("ReportedUser")
+  apiKeys   ApiKey[]
 }
 
 model Course{
@@ -99,4 +100,18 @@ model Report {
   reportedUser User @relation("ReportedUser", fields: [reportedUserId], references: [id])
 
   @@index([reportedUserId, status])
+}
+
+model ApiKey {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  prefix      String
+  keyHash     String    @unique
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references:[id], onDelete: Cascade)
+  lastUsedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId]) 
 }
