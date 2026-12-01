@@ -18,4 +18,4 @@ authRouter.post("/logout", logoutLimiter, logout);
 authRouter.get("/google", requireGoogleOAuth, startGoogleSignIn);
 authRouter.get("/google/callback", requireGoogleOAuth, completeGoogleSignIn);
 
-module.exports = authRouter;
+module.exports = { authRouter };

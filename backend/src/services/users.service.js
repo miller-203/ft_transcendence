@@ -150,4 +150,28 @@ async function editProfile(userId, profileData) {
     return toPublicUser(updatedUser);
 }
 
-module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile};
+async function createReportById(reporterId, reportedId, reason, details="") {
+    const reporter = await prisma.user.findUnique({
+        where: { id: Number(reporterId) }
+    });
+    if (!reporter) return undefined;
+
+    const reported = await prisma.user.findUnique({
+        where: { id: Number(reportedId) }
+    });
+    if (!reported) return undefined;
+
+    const report = await prisma.report.create({
+        data: {
+            reporterId: Number(reporterId),
+            reportedId: Number(reportedId),
+            reason: reason.trim(),
+            details: details.trim(),
+            status: "PENDING"
+        }
+    });
+
+    return report;
+}
+
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile,createReportById};

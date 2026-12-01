@@ -1,4 +1,4 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile } = require("../services/users.service");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile, createReportById } = require("../services/users.service");
 
 async function getProfileById(req, res) {
     if (!req.user) {
@@ -235,4 +235,35 @@ async function editProfileById(req, res) {
     }
 }
 
-module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById, editProfileById};
+async function createReport(req, res) {
+    const reportedUserId = parseInt(req.params.id, 10);
+    const requestingUserId = req.user.id;
+    const { reason, details } = req.body;
+
+    if (isNaN(reportedUserId) || reportedUserId <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+
+    if (!reason) {
+        return res.status(400).json({
+            error: "Reason is required"
+        });
+    }
+
+    try {
+        await createReportById(reportedUserId, requestingUserId, reason, details);
+
+        return res.status(200).json({ message: "Report created successfully" });
+    }
+    catch (error) {
+        console.error("Create report error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById, editProfileById, createReport};
