@@ -21,6 +21,7 @@ const cors = require("cors");
 const authRouter = require("./routes/auth.routes");
 const usersRouter = require("./routes/users.routes");
 const adminRouter = require("./routes/admin.routes.js");
+const apiKeysRouter = require("./routes/apiKeys.routes");
 const { errorHandler } = require("./middlewares/errorHandler");
 
 app.use(helmet());
@@ -48,6 +49,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/lessons", courseLessonsRouter);
+app.use("/api/keys", apiKeysRouter);
 app.use("/api/admin", adminRouter);
 
 // Handle unknown routes
