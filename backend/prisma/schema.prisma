@@ -51,6 +51,7 @@ model User {
 
   reportsMade     Report[] @relation("ReportReporter")
   reportsReceived Report[] @relation("ReportedUser")
+  accounts  Account[]
 }
 
 model Course{
@@ -113,4 +114,15 @@ model Report {
   reportedUser User @relation("ReportedUser", fields: [reportedUserId], references: [id])
 
   @@index([reportedUserId, status])
+}
+
+model Account {
+  id                String @id @default(uuid()) @db.Uuid
+  provider          String
+  providerAccountId String
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
 }

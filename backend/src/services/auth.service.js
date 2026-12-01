@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const crypto = require("crypto");
 const { prisma } = require("../config/prisma");
 
 const publicUserSelect = {
@@ -51,4 +52,46 @@ async function loginUser(identifier, password) {
     });
 }
 
-module.exports = { registerUser, loginUser };
+async function loginWithGoogle(profile) {
+    const email = profile.email.toLowerCase();
+    const providerAccountId = profile.sub;
+    const existingAccount = await prisma.account.findUnique({
+        where: { provider_providerAccountId: { provider: "google", providerAccountId } },
+        include: { user: true },
+    });
+
+    if (existingAccount) {
+        if (existingAccount.user.status === "BANNED") return { banned: true };
+        return { user: toPublicUser(existingAccount.user) };
+    }
+
+    let user = await prisma.user.findUnique({ where: { email } });
+    if (user?.status === "BANNED") return { banned: true };
+
+    if (!user) {
+        const fullName = (profile.name || email.split("@")[0]).trim().split(/\s+/);
+        const firstName = (fullName.shift() || "Google").slice(0, 100);
+        const lastName = (fullName.join(" ") || "User").slice(0, 100);
+        const baseUsername = `g${crypto.createHash("sha256").update(providerAccountId).digest("hex").slice(0, 8)}`;
+        const password = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
+        user = await prisma.user.create({
+            data: {
+                firstName,
+                lastName,
+                username: baseUsername,
+                email,
+                password,
+                avatar: profile.picture || null,
+                status: "ACTIVE",
+                role: "USER",
+            },
+        });
+    }
+
+    await prisma.account.create({
+        data: { provider: "google", providerAccountId, userId: user.id },
+    });
+    return { user: toPublicUser(user) };
+}
+
+module.exports = { registerUser, loginUser, loginWithGoogle };
