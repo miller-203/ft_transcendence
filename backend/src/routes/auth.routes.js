@@ -3,6 +3,7 @@ const authRouter = express.Router();
 const {
     register,
     login,
+    logout,
     requireGoogleOAuth,
     startGoogleSignIn,
     completeGoogleSignIn,
@@ -13,6 +14,7 @@ const { loginLimiter, registerLimiter } = require("../middlewares/authRateLimite
 
 authRouter.post("/register", registerLimiter, validateRegister, register);
 authRouter.post("/login", loginLimiter, validateLogin, login);
+authRouter.post("/logout", logoutLimiter, logout);
 authRouter.get("/google", requireGoogleOAuth, startGoogleSignIn);
 authRouter.get("/google/callback", requireGoogleOAuth, completeGoogleSignIn);
 

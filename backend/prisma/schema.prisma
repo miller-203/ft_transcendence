@@ -38,7 +38,7 @@ model User {
   avatar    String?
   email     String    @unique
   password  String
-  isOnline  Boolean @default(true)
+  isOnline  Boolean   @default(true)
   status    Status    @default(ACTIVE)
   role      UserRole  @default(USER)
   type      UserType?
@@ -100,6 +100,7 @@ model LessonProgress {
   student User @relation(fields: [studentId], references:[id], onDelete: Cascade)
   @@unique([studentId, courseId])
 }
+
 model Report {
   id             String       @id @default(uuid()) @db.Uuid
   reporterId     String       @db.Uuid
@@ -112,8 +113,6 @@ model Report {
 
   reporter     User @relation("ReportReporter", fields: [reporterId], references: [id])
   reportedUser User @relation("ReportedUser", fields: [reportedUserId], references: [id])
-
-  @@index([reportedUserId, status])
 }
 
 model Account {

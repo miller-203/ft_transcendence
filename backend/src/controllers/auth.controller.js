@@ -129,7 +129,27 @@ async function login(req, res, next)
     catch (error){
         return next(error);
     }
-
 }
 
-module.exports = { register, login, requireGoogleOAuth, startGoogleSignIn, completeGoogleSignIn };
+async function logout(req, res, next) {
+    try {
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ error: "Unauthorized" });
+        }
+
+        const user = await prisma.user.update({
+            where: { id: userId },
+            data: { isOnline: false },
+        });
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+        return res.status(200).json({ message: "Logout successful" });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = { register, login, logout, requireGoogleOAuth, startGoogleSignIn, completeGoogleSignIn };
