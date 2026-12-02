@@ -1,7 +1,7 @@
 const express = require("express");
 
-const authRouter = require("./routes/auth.routes");
-const usersRouter = require("./routes/users.routes");
+const { authRouter } = require("./routes/auth.routes");
+const { usersRouter } = require("./routes/users.routes");
 const coursesRouter = require("./routes/courses.routes");
 const courseLessonsRouter = require("./routes/lessons.routes");
 const adminRouter = require("./routes/admin.routes.js");

@@ -10,7 +10,7 @@ const {
 } = require("../controllers/auth.controller");
 const { validateRegister } = require("../validators/validateRegistration");
 const { validateLogin } = require("../validators/validateLogin");
-const { loginLimiter, registerLimiter } = require("../middlewares/authRateLimiter");
+const { loginLimiter, registerLimiter, logoutLimiter } = require("../middlewares/authRateLimiter");
 
 authRouter.post("/register", registerLimiter, validateRegister, register);
 authRouter.post("/login", loginLimiter, validateLogin, login);

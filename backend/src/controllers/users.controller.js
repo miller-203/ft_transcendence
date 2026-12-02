@@ -1,4 +1,4 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile, createReportById } = require("../services/users.service");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile, createReportById, updateUserPassword } = require("../services/users.service");
 
 async function getProfileById(req, res) {
     if (!req.user) {
@@ -266,4 +266,46 @@ async function createReport(req, res) {
     }
 }
 
-module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById, editProfileById, createReport};
+async function updatePassword(req, res) {
+    const userId = req.user.id;
+    const userIdParam = parseInt(req.params.id, 10);
+    if (isNaN(userIdParam) || userIdParam <= 0) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+
+    if (userId !== userIdParam) {
+        return res.status(403).json({
+            error: "Forbidden"
+        });
+    }
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword || !newPassword) {
+        return res.status(400).json({
+            error: "Old password and new password are required"
+        });
+    }
+
+    try {
+        const result = await updateUserPassword(userId, oldPassword, newPassword);
+
+        if (!result) {
+            return res.status(400).json({
+                error: "Old password is incorrect"
+            });
+        }
+
+        return res.status(200).json({ message: "Password updated successfully" });
+    }
+    catch (error) {
+        console.error("Update password error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById, editProfileById, createReport, updatePassword};

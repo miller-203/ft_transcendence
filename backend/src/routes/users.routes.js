@@ -10,7 +10,8 @@ const {
     changeRoleById,
     deleteAccountById,
     editProfileById,
-    createReport
+    createReport,
+    updatePassword
 } = require("../controllers/users.controller");
 
 const {requireAuth} = require("../middlewares/requireAuth");
@@ -24,7 +25,7 @@ usersRouter.delete("/friends/:id", requireAuth, removeFriendById);
 usersRouter.get("/all", requireAuth, getAllUsers);
 usersRouter.patch("/role/:id", requireAuth, changeRoleById);
 usersRouter.post("/report/:id", requireAuth, createReport);
-
+usersRouter.patch("/password/:id", requireAuth, updatePassword);
 
 
 module.exports = { usersRouter };

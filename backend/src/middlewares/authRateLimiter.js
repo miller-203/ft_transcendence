@@ -16,4 +16,11 @@ const registerLimiter = rateLimit({
     message: { error: "Too many registration attempts" },
 });
 
-module.exports = { loginLimiter, registerLimiter };
+const logoutLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 10,
+    skip: () => process.env.NODE_ENV === "test",
+    message: { error: "Too many logout attempts" },
+});
+
+module.exports = { loginLimiter, registerLimiter, logoutLimiter };
