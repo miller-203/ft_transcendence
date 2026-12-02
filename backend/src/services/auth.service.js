@@ -25,7 +25,7 @@ function toPublicUser(user) {
 async function registerUser({ firstName, lastName, username, bio = null, avatar = null, email, password, type }) {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await prisma.user.create({
-        data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, status: "ACTIVE", role: "USER", type },
+        data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, isOnline: true, status: "ACTIVE", role: "USER", type },
         select: publicUserSelect,
     });
 
@@ -47,6 +47,7 @@ async function loginUser(identifier, password) {
         avatar: user.avatar,
         email: user.email,
         status: user.status,
+        isOnline: user.isOnline,
         role: user.role,
         type: user.type,
     });
@@ -82,6 +83,7 @@ async function loginWithGoogle(profile) {
                 email,
                 password,
                 avatar: profile.picture || null,
+                isOnline: true,
                 status: "ACTIVE",
                 role: "USER",
             },
