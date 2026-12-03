@@ -1,4 +1,3 @@
-// const { findCourseById, createCourse, updateCourse, deleteCourseById, validateGetCourse} = require("../services/courses.services");
 
 const {prisma} = require("../config/prisma");
 async function getCourseById(courseId)
@@ -17,15 +16,37 @@ async function getAllCourses()
     return courses;
 } 
 
-async function getAllCoursesByTeacherId(teacherId)
+async function getAllCoursesByTeacherId(teacherId, level, search, order, skip, take)
 {
     const courses = await prisma.course.findMany({
         where :{
-            teacherId: teacherId 
-        }
+            teacherId: teacherId,
+            level: level,
+            title:{
+                contains: search,
+                mode: "insensitive"
+            },
+        },
+
+        orderBy: order !== undefined ? {
+            title: order
+        }: undefined,
+
+        skip:skip,
+        take:take
     });
     return courses;
 } 
+
+async function getCourseByLevel(teacherId, level)
+{
+    return  await prisma.course.findMany({
+        where:{
+            teacherId: teacherId, 
+            level: level
+        }
+    });
+}
 
 async function addCourseToCourses(teacherId, title, level)
 {
@@ -68,5 +89,6 @@ async function deleteCourseByTeacherId(teacherId, courseId)
 }
 
 module.exports ={
-    getAllCourses, getAllCoursesByTeacherId, addCourseToCourses, UpdateCourseByTeacherId, deleteCourseByTeacherId, getCourseById 
+    getAllCourses, getAllCoursesByTeacherId, addCourseToCourses, UpdateCourseByTeacherId, deleteCourseByTeacherId, getCourseById
+    , getCourseByLevel
 };
