@@ -8,8 +8,11 @@ const {
     putCourse,
     deleteCourse
 } = require("../controllers/publicCourses.controller");
+const { getDocs } = require("../controllers/publicDocs.controller");
 
 const publicRouter = express.Router();
+
+publicRouter.get("/docs", getDocs);
 
 publicRouter.use(requireApiKey);
 publicRouter.use(publicApiLimiter);
