@@ -1,0 +1,58 @@
+.public-api-page
+{
+	text-align: left;
+	padding: 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.api-card
+{
+	border: 1px solid var(--border);
+	padding: 14px;
+	border-radius: 8px;
+}
+
+.api-row
+{
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	align-items: center;
+	margin-top: 10px;
+}
+
+.api-input
+{
+	padding: 8px 10px;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	background: var(--code-bg);
+	color: var(--text-h);
+}
+
+.api-btn
+{
+	padding: 8px 14px;
+	border: 1px solid var(--accent-border);
+	border-radius: 6px;
+	background: var(--accent-bg);
+	color: var(--text-h);
+	cursor: pointer;
+}
+
+.api-error
+{
+	color: #ef4444;
+}
+
+.api-secret
+{
+	margin-top: 10px;
+	padding: 10px;
+	border: 1px solid var(--accent-border);
+	border-radius: 6px;
+	background: var(--accent-bg);
+	word-break: break-all;
+}

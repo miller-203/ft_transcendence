@@ -51,6 +51,7 @@ model User {
 
   reportsMade     Report[] @relation("ReportReporter")
   reportsReceived Report[] @relation("ReportedUser")
+  apiKeys   ApiKey[]
   accounts  Account[]
 }
 
@@ -120,8 +121,23 @@ model Account {
   provider          String
   providerAccountId String
 
-  userId String @db.Uuid
+userId String @db.Uuid
   user   User   @relation(fields: [userId], references: [id])
 
   @@unique([provider, providerAccountId])
 }
+
+model ApiKey {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  prefix      String
+  keyHash     String    @unique
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references:[id], onDelete: Cascade)
+  lastUsedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId]) 
+}
+  

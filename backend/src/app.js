@@ -44,6 +44,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/lessons", courseLessonsRouter);
+app.use("/api/keys", apiKeysRouter);
+app.use("/api/public", publicRouter);
 app.use("/api/admin", adminRouter);
 
 // Handle unknown routes
