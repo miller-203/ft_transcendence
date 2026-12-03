@@ -23,6 +23,7 @@ const usersRouter = require("./routes/users.routes");
 const adminRouter = require("./routes/admin.routes.js");
 const apiKeysRouter = require("./routes/apiKeys.routes");
 const { errorHandler } = require("./middlewares/errorHandler");
+const publicRouter = require("./routes/public.routes");
 
 app.use(helmet());
 
@@ -50,6 +51,7 @@ app.use("/api/users", usersRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/lessons", courseLessonsRouter);
 app.use("/api/keys", apiKeysRouter);
+app.use("/api/public", publicRouter);
 app.use("/api/admin", adminRouter);
 
 // Handle unknown routes
