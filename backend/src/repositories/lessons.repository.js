@@ -77,7 +77,19 @@ async function deleteLesson(teacherId, courseId, lessonId)
     });
     return result;
 }
+async function getLessonWithCourse(id){
+
+    const lesson = await prisma.lesson.findUnique({
+        where:{
+            id: id 
+        },
+        include:{
+            course: true
+        }
+    });
+    return lesson;
+}
 
 module.exports = {
-    createLesson, updateLesson, deleteLesson, getLessonById, getLessonsByCourseId
+    createLesson, updateLesson, deleteLesson, getLessonById, getLessonsByCourseId, getLessonWithCourse, isValidCourse
 };
