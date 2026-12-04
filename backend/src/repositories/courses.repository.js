@@ -88,7 +88,20 @@ async function deleteCourseByTeacherId(teacherId, courseId)
     return result;
 }
 
+async function getFilesByCourseId(courseId)
+{
+   const files = await prisma.file.findMany({
+        where:{
+            lesson:{
+                courseId: courseId
+            }  
+        }
+   });
+
+   return files;
+}
+
 module.exports ={
     getAllCourses, getAllCoursesByTeacherId, addCourseToCourses, UpdateCourseByTeacherId, deleteCourseByTeacherId, getCourseById
-    , getCourseByLevel
+    , getCourseByLevel, getFilesByCourseId
 };

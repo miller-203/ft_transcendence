@@ -35,6 +35,18 @@ function errorHandler(error, req, res, next)
             error: error.message
         });
     }
+    if (error.code === "LIMIT_FILE_SIZE")
+    {
+        return res.status(413).json({
+            error: "File size exceeds 10 MB"
+        });
+    }
+    if (error.code === "LIMIT_UNEXPECTED_FILE")
+    {
+        return res.status(400).json({
+            error: "Unexpected file"
+        });
+    }
     console.error(error);
     return res.status(500).json({
         error: "Internal Server Error"
