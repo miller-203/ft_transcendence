@@ -1,8 +1,9 @@
 import PublicApiPage from "./pages/PublicApiPage";
+import LoginPage from "./pages/auth/LoginPage";
 
 function App()
 {
-	return <PublicApiPage />;
+	return <LoginPage />;
 }
 
 export default App;
