@@ -1,20 +1,49 @@
-export default function LoginPage() {
-    return (
-        <div className="flex flex-row items-center justify-center min-h-screen bg-gray-100">
-            <div>
-                <h2 className="text-2xl font-bold mb-4">Login</h2>
-            </div>
-            <div>
-                <form action="/api/auth/login" method="POST">
-                    <h2 className="text-lg font-semibold mb-2 text-gray-700">Email or Username</h2>
-                    <input type="text" name="username" placeholder="Username" className="border border-gray-300 rounded py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    <h2 className="text-lg font-semibold mb-2 text-gray-700">Password</h2>
-                    <input type="password" name="password" placeholder="Password" className="border border-gray-300 rounded py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    <button type="submit" className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                        Sign in
-                    </button>
-                </form>
-            </div>
-        </div>
-    );
+import { useState } from 'react'
+import { authRequest } from '../../App'
+
+export default function LoginPage({ navigate }) {
+  const [form, setForm] = useState({ identifier: '', password: '' })
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  function update(event) {
+    setForm({ ...form, [event.target.name]: event.target.value })
+  }
+
+  async function submit(event) {
+    event.preventDefault()
+    setError('')
+    setBusy(true)
+    try {
+      const result = await authRequest('login', form)
+      localStorage.setItem('learnhub_token', result.token)
+      localStorage.setItem('learnhub_user', JSON.stringify(result.user))
+      navigate('/dashboard')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="grid min-h-screen bg-white md:grid-cols-[1.08fr_.92fr]">
+      <section className="m-auto w-[min(100%-3rem,27.5rem)] py-10 text-left" aria-labelledby="login-title">
+        <a className="mb-14 inline-flex items-center text-xl font-extrabold tracking-tight text-violet-950" href="/" onClick={(event) => { event.preventDefault(); navigate('/') }}><span className="mr-2 h-6 w-2 -skew-x-12 rounded bg-violet-600" />LearnHub</a>
+        <p className="mb-3 text-[11px] font-extrabold tracking-[0.16em] text-violet-700">WELCOME BACK</p>
+        <h1 id="login-title" className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Sign in to your account</h1>
+        <p className="mb-8 mt-3 text-sm text-slate-500">Pick up where you left off and keep learning.</p>
+        <form onSubmit={submit} className="flex flex-col gap-2.5">
+          <label className="mt-2 text-xs font-bold text-slate-700" htmlFor="identifier">Email or username</label>
+          <input className="h-12 rounded-lg border border-slate-200 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="identifier" name="identifier" autoComplete="username" required value={form.identifier} onChange={update} placeholder="you@example.com" />
+          <label className="mt-2 text-xs font-bold text-slate-700" htmlFor="password">Password</label>
+          <input className="h-12 rounded-lg border border-slate-200 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="password" name="password" type="password" autoComplete="current-password" required value={form.password} onChange={update} placeholder="Enter your password" />
+          {error && <p className="text-xs leading-5 text-rose-700" role="alert">{error}</p>}
+          <button className="mt-4 h-12 rounded-lg bg-violet-700 text-sm font-bold text-white shadow-lg shadow-violet-700/20 transition hover:-translate-y-px hover:bg-violet-800 disabled:cursor-wait disabled:opacity-70" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        </form>
+        <p className="mt-6 text-center text-xs text-slate-500">New to LearnHub? <a className="font-bold text-violet-700 hover:underline" href="/register" onClick={(event) => { event.preventDefault(); navigate('/register') }}>Create an account</a></p>
+      </section>
+      <aside className="relative hidden min-h-screen flex-col justify-center overflow-hidden bg-gradient-to-br from-indigo-900 via-violet-700 to-violet-500 p-[10%] text-white md:flex"><div className="absolute -right-44 -top-44 h-[440px] w-[440px] rounded-full border border-white/15 shadow-[0_0_0_45px_rgba(255,255,255,0.03),0_0_0_90px_rgba(255,255,255,0.02)]" /><div className="relative"><span className="mb-16 grid h-13 w-13 place-items-center rounded-2xl border border-white/30 bg-white/10 text-2xl font-extrabold">L</span><p className="mb-3 text-[11px] font-extrabold tracking-[0.16em] text-violet-200">LEARN SOMETHING NEW</p><h2 className="mb-4 max-w-sm text-5xl font-bold leading-tight tracking-tight">Your next chapter starts here.</h2><p className="max-w-sm text-sm leading-7 text-violet-100">Build skills, share what you know, and make progress at your own pace.</p></div><span className="absolute bottom-10 text-xs text-violet-200">LearnHub · Learn together</span></aside>
+    </main>
+  )
 }
