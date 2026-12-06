@@ -1,4 +1,11 @@
-const { getCourseById, addCourseToCourses, UpdateCourseByTeacherId, getAllCoursesByTeacherId, deleteCourseByTeacherId} = require("../repositories/courses.repository");
+const fs = require("fs/promises");
+const path = require("path");
+const {uploadPath} = require("../middlewares/upload.middleware");
+
+const { getCourseById, addCourseToCourses, UpdateCourseByTeacherId, getAllCoursesByTeacherId, deleteCourseByTeacherId, getFilesByCourseId} = require("../repositories/courses.repository");
+const { isValidCourse } = require("../repositories/lessons.repository");
+
+
 
 async function findCourseById(id) {
 
@@ -19,7 +26,23 @@ async function updateCourse (teacherId, courseId, lessonId, title, level) {
 
 async function deleteCourseById(teacherId, id) {
 
+    const course = await isValidCourse(teacherId, id);
+    if (!course)
+        return null;
+    const files = await getFilesByCourseId(id);
     const result = await deleteCourseByTeacherId(teacherId, id);
+    if (result)
+    {
+        for (const file of files)
+        {
+            const filePath = path.join(uploadPath, file.storedName);
+            try {
+                await fs.unlink(filePath);
+            } catch (error) {
+                console.error("File cleanup failed:", file.storedName, error);
+            }
+        }
+    }
     return result;
 };
 
@@ -82,7 +105,6 @@ async function validateGetCourse(
         return undefined;
 
     let result = await getAllCoursesByTeacherId(teacherId, level, search, order,skip, take);
-
 
     return result;
 };

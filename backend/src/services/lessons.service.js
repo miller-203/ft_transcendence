@@ -1,4 +1,10 @@
-const {getLessonsByCourseId, createLesson, updateLesson, deleteLesson, getLessonById} = require("../repositories/lessons.repository");
+const {getLessonsByCourseId, createLesson, updateLesson, deleteLesson, getLessonById, isValidCourse} = require("../repositories/lessons.repository");
+
+const path = require("path");
+const fs = require("fs/promises");
+
+const {getFilesByLessonId} = require("../repositories/files.repository");
+const {uploadPath} = require("../middlewares/upload.middleware");
 
 async function getLessonsOfCourse(courseId){
 
@@ -26,7 +32,23 @@ async function patchLessonLogic(teacherId,courseId, lessonId, title, content){
 
 async function deleteLessonLogic(teacherId, courseId, lessonId){
 
-   const result = await deleteLesson(teacherId, courseId, lessonId);
+    const course = await isValidCourse(teacherId, courseId);
+    if (!course)
+        return null; 
+    const files = await getFilesByLessonId(lessonId);
+    const result = await deleteLesson(teacherId, courseId, lessonId);
+    if (result)
+    {
+        for (const file of files)
+        {
+            try {
+               const filePath = path.join(uploadPath, file.storedName)
+               await fs.unlink(filePath);
+            } catch (error) {
+                console.error("File cleanup failed:", file.storedName, error);
+            }
+        }
+    }
 
    return result;
 }

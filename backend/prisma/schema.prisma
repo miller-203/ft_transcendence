@@ -74,6 +74,7 @@ model Lesson{
   content String
   courseId Int
   course Course @relation(fields:[courseId], references:[id], onDelete: Cascade)
+  files File[]
 }
 
 model Friend {
@@ -141,3 +142,14 @@ model ApiKey {
   @@index([userId]) 
 }
   
+model File {
+  id           Int      @id @default(autoincrement())
+  originalName String
+  storedName   String   @unique
+  mimetype     String
+  size         Int
+  createdAt    DateTime @default(now())
+
+  lessonId Int
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
