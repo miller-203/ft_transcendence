@@ -9,6 +9,21 @@ function googleConfig() {
     return { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET, callbackUrl };
 }
 
+function frontendCallbackUrl() {
+    const frontendOrigin = (process.env.FRONTEND_URL || "http://localhost:5173").split(",")[0].trim();
+    return new URL("/auth/callback", frontendOrigin);
+}
+
+function finishGoogleSignIn(res, { token, user, error }, status = 302) {
+    const callbackUrl = frontendCallbackUrl();
+    const fragment = new URLSearchParams();
+    if (token) fragment.set("token", token);
+    if (user) fragment.set("user", JSON.stringify(user));
+    if (error) fragment.set("error", error);
+    callbackUrl.hash = fragment.toString();
+    return res.redirect(status, callbackUrl.toString());
+}
+
 function cookieValue(req, name) {
     const pair = (req.headers.cookie || "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
     return pair ? decodeURIComponent(pair.slice(name.length + 1)) : "";
@@ -59,10 +74,10 @@ async function completeGoogleSignIn(req, res, next) {
         const [cookieState, cookieSignature] = cookieValue(req, "google_oauth_state").split(".");
         res.clearCookie("google_oauth_state", { path: "/api/auth/google/callback" });
         if (!state || !cookieState || !cookieSignature || !safeEqual(state, cookieState) || !safeEqual(cookieSignature, stateSignature(cookieState, config.SESSION_SECRET))) {
-            return res.status(400).json({ error: "Invalid Google OAuth state" });
+            return finishGoogleSignIn(res, { error: "Invalid Google sign-in state. Please try again." });
         }
-        if (req.query.error) return res.status(401).json({ error: "Google sign-in was cancelled" });
-        if (typeof req.query.code !== "string") return res.status(400).json({ error: "Missing Google authorization code" });
+        if (req.query.error) return finishGoogleSignIn(res, { error: "Google sign-in was cancelled." });
+        if (typeof req.query.code !== "string") return finishGoogleSignIn(res, { error: "Google authorization code was missing. Please try again." });
 
         const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
             method: "POST",
@@ -75,20 +90,20 @@ async function completeGoogleSignIn(req, res, next) {
                 grant_type: "authorization_code",
             }),
         });
-        if (!tokenResponse.ok) return res.status(401).json({ error: "Google token exchange failed" });
+        if (!tokenResponse.ok) return finishGoogleSignIn(res, { error: "Google sign-in failed. Please try again." });
         const tokens = await tokenResponse.json();
         const userResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
             headers: { Authorization: `Bearer ${tokens.access_token}` },
         });
-        if (!userResponse.ok) return res.status(401).json({ error: "Could not verify Google account" });
+        if (!userResponse.ok) return finishGoogleSignIn(res, { error: "Could not verify your Google account." });
         const profile = await userResponse.json();
         if (profile.email_verified !== true || typeof profile.sub !== "string" || typeof profile.email !== "string") {
-            return res.status(401).json({ error: "Google account must have a verified email" });
+            return finishGoogleSignIn(res, { error: "Your Google account must have a verified email." });
         }
 
         const result = await loginWithGoogle(profile);
-        if (result.banned) return res.status(403).json({ error: "Forbidden" });
-        return res.status(200).json({ user: result.user, token: signToken(result.user.id) });
+        if (result.banned) return finishGoogleSignIn(res, { error: "This account is not allowed to sign in." });
+        return finishGoogleSignIn(res, { user: result.user, token: signToken(result.user.id) });
     } catch (error) {
         return next(error);
     }

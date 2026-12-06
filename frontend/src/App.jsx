@@ -20,12 +20,34 @@ export async function authRequest(path, payload) {
 
 function App() {
   const [path, setPath] = useState(window.location.pathname)
+  const [oauthError, setOauthError] = useState('')
 
   useEffect(() => {
     const handlePopState = () => setPath(window.location.pathname)
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
+
+  useEffect(() => {
+    if (path !== '/auth/callback') return
+    const values = new URLSearchParams(window.location.hash.slice(1))
+    const tokenFromGoogle = values.get('token')
+    const userFromGoogle = values.get('user')
+    const errorFromGoogle = values.get('error')
+    window.history.replaceState({}, '', '/auth/callback')
+    if (tokenFromGoogle && userFromGoogle) {
+      try {
+        window.localStorage.setItem('learnhub_token', tokenFromGoogle)
+        window.localStorage.setItem('learnhub_user', userFromGoogle)
+        window.history.replaceState({}, '', '/dashboard')
+        setPath('/dashboard')
+      } catch {
+        setOauthError('Could not save your sign-in. Please try again.')
+      }
+    } else {
+      setOauthError(errorFromGoogle || 'Google sign-in could not be completed. Please try again.')
+    }
+  }, [path])
 
   function navigate(nextPath) {
     window.history.pushState({}, '', nextPath)
@@ -41,6 +63,7 @@ function App() {
   }
 
   if (path === '/register') return <RegisterPage navigate={navigate} />
+  if (path === '/auth/callback') return <main className="grid min-h-screen place-items-center px-6 text-center"><div className="max-w-md">{oauthError ? <><h1 className="mb-3 text-2xl font-bold text-slate-900">Sign-in failed</h1><p className="mb-5 text-sm text-rose-700" role="alert">{oauthError}</p><a className="font-semibold text-violet-700 hover:underline" href="/login" onClick={(event) => { event.preventDefault(); navigate('/login') }}>Back to sign in</a></> : <p className="text-sm text-slate-600">Finishing Google sign-in…</p>}</div></main>
   if (path === '/dashboard' && token) {
     return <Dashboard navigate={navigate} />
   }

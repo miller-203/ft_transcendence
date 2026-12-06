@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { authRequest } from '../../App'
+import { API_URL, authRequest } from '../../App'
 
 export default function RegisterPage({ navigate }) {
   const [form, setForm] = useState({ firstName: '', lastName: '', username: '', email: '', password: '', type: 'STUDENT' })
@@ -52,6 +52,8 @@ export default function RegisterPage({ navigate }) {
           <button className="mt-3 h-12 rounded-lg bg-violet-700 text-sm font-bold text-white shadow-lg shadow-violet-700/20 transition hover:-translate-y-px hover:bg-violet-800 disabled:cursor-wait disabled:opacity-70" type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
         </form>
         <p className="mt-5 text-center text-xs text-slate-500">Already have an account? <a className="font-bold text-violet-700 hover:underline" href="/login" onClick={(event) => { event.preventDefault(); navigate('/login') }}>Sign in</a></p>
+        <div className="my-3 flex items-center gap-3 text-[10px] font-semibold tracking-widest text-slate-400"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
+        <button className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition hover:bg-slate-50" type="button" onClick={() => { window.location.assign(`${API_URL}/api/auth/google`) }}><span className="font-bold text-lg text-blue-600">G</span>Sign up with Google</button>
       </section>
       <aside className="relative hidden min-h-screen flex-col justify-center overflow-hidden bg-gradient-to-br from-indigo-900 via-violet-700 to-violet-500 p-[10%] text-white md:flex"><div className="absolute -bottom-80 -left-36 h-[520px] w-[520px] rounded-full border border-white/15" /><div className="relative"><span className="mb-16 grid h-13 w-13 place-items-center rounded-2xl border border-white/30 bg-white/10 text-2xl font-extrabold">L</span><p className="mb-3 text-[11px] font-extrabold tracking-[0.16em] text-violet-200">GROW AT YOUR OWN PACE</p><h2 className="mb-4 max-w-sm text-5xl font-bold leading-tight tracking-tight">Make learning part of your story.</h2><p className="max-w-sm text-sm leading-7 text-violet-100">Find a path that fits you, and take the next step with LearnHub.</p></div><span className="absolute bottom-10 text-xs text-violet-200">LearnHub · Learn together</span></aside>
     </main>
