@@ -29,6 +29,17 @@ async function getLessonContents(lessonId)
     return lessonContents;
 }
 
+async function getContentById(lessonId, contentId)
+{
+    const Content = await prisma.lessonContent.findFirst({
+        where:{
+            id: contentId,
+            lessonId: lessonId
+        }
+    });
+    return Content;
+}
+
 module.exports = {
-    createLessonContent, getLessonContents
+    createLessonContent, getLessonContents, getContentById
 };
