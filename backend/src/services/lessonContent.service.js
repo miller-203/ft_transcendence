@@ -1,4 +1,4 @@
-const {createLessonContent, getLessonContents, getContentById, updateLessonContent} = require("../repositories/lessonContent.repository");
+const {createLessonContent, getLessonContents, getContentById, updateLessonContent, deleteLessonContent} = require("../repositories/lessonContent.repository");
 const {getLessonWithCourse, getLessonById} = require("../repositories/lessons.repository");
 
 function throwError(message, status)
@@ -141,6 +141,18 @@ async function updateContent(lessonId, contentId, data)
     return updatedContent;
 }
 
+async function deleteContent(lessonId, contentId)
+{
+    const lessonID = Number(lessonId);
+    const contentID = Number(contentId); 
+    if (!Number.isInteger(lessonID) || !Number.isInteger(contentID)||
+        lessonID <= 0 || contentID <= 0)
+        throwError("Invalid input", 400);
+
+    const deletedContent = await deleteLessonContent(lessonID, contentID);
+    return deletedContent;
+}
+
 module.exports ={
-    createContent, getContents, getContent, updateContent
+    createContent, getContents, getContent, updateContent, deleteContent
 };
