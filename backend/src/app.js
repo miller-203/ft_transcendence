@@ -10,6 +10,7 @@ const progressRouter = require("./routes/progress.routes.js");
 const apiKeysRouter = require("./routes/apiKeys.routes");
 const publicRouter = require("./routes/public.routes");
 const fileRouter = require("./routes/files.routes.js");
+const lessonContentRouter = require("./routes/lessonContent.routes.js");
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.get("/", (req, res) => {
 });
 
 // API routes
+app.use("/api/lessons", lessonContentRouter);
 app.use("/api/lessons", fileRouter);
 app.use("/api/courses", progressRouter);
 app.use("/api/auth", authRouter);
@@ -51,6 +53,7 @@ app.use("/api/lessons", courseLessonsRouter);
 app.use("/api/keys", apiKeysRouter);
 app.use("/api/public", publicRouter);
 app.use("/api/admin", adminRouter);
+
 
 // Handle unknown routes
 app.use((req, res) => {
