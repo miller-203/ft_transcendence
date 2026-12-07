@@ -1,5 +1,5 @@
-const {createLessonContent, getLessonContents} = require("../repositories/lessonContent.repository");
-const {getLessonWithCourse} = require("../repositories/lessons.repository");
+const {createLessonContent, getLessonContents, getContentById} = require("../repositories/lessonContent.repository");
+const {getLessonWithCourse, getLessonById} = require("../repositories/lessons.repository");
 
 function throwError(message, status)
 {
@@ -70,6 +70,18 @@ async function getContents(lessonId){
     return contents;
 }
 
+async function getContent(lessonId, contentId)
+{
+    const lessonID = Number(lessonId);
+    const contentID = Number(contentId); 
+    if (!Number.isInteger(lessonID) || !Number.isInteger(contentID)
+         || lessonID <= 0 || contentID <= 0) 
+        throwError("Invalid input", 400);
+
+    const contents = await getContentById(lessonID, contentID);
+    return contents;
+}
+
 module.exports ={
-    createContent, getContents
+    createContent, getContents, getContent
 };
