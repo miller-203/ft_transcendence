@@ -1,4 +1,4 @@
-const {createLessonContent, getLessonContents, getContentById} = require("../repositories/lessonContent.repository");
+const {createLessonContent, getLessonContents, getContentById, updateLessonContent} = require("../repositories/lessonContent.repository");
 const {getLessonWithCourse, getLessonById} = require("../repositories/lessons.repository");
 
 function throwError(message, status)
@@ -82,6 +82,65 @@ async function getContent(lessonId, contentId)
     return contents;
 }
 
+async function updateContent(lessonId, contentId, data)
+{
+    if (!data || typeof data !== "object" ||
+        Array.isArray(data) || Object.keys(data).length === 0)
+        throwError("Invalid input", 400)
+
+    const lessonID = Number(lessonId);
+    const contentID = Number(contentId); 
+    if (!Number.isInteger(lessonID) || !Number.isInteger(contentID)||
+        lessonID <= 0 || contentID <= 0)
+        throwError("Invalid input", 400);
+        
+
+    if (data.title !== undefined){
+        if (!validateString(data.title))
+            throwError("Invalid input", 400);
+    }
+
+    if (data.type !== undefined){
+
+        if (!validateString(data.type) || 
+           (data.type !== "ARTICLE" && data.type !== "VIDEO"))
+            throwError("Invalid input", 400);
+    }
+
+    if (data.content !== undefined){
+        
+        if (!validateString(data.content))
+            throwError("Invalid content", 400);
+    }
+
+    if (data.position !== undefined)
+    {
+       if (!Number.isInteger(data.position) || data.position <= 0) 
+            throwError("Invalid position", 400);
+    }
+
+    const allowedFields = ["title", "type", "content", "position"];
+    for (const key of Object.keys(data))
+    {
+        if (!allowedFields.includes(key))
+           throwError("Invalid field", 400);
+    }
+
+    const oldContent = await getContentById(lessonID, contentID);
+
+    if (!oldContent)
+        return null;
+
+    const finalType = data.type ?? oldContent.type;
+    const finalContent = data.content ?? oldContent.content;
+
+    if (finalType === "VIDEO" && !ValidateHttpUrl(finalContent))
+        throwError("Invalid video URL", 400);
+    const updatedContent = await  updateLessonContent(lessonID, contentID, data);
+
+    return updatedContent;
+}
+
 module.exports ={
-    createContent, getContents, getContent
+    createContent, getContents, getContent, updateContent
 };
