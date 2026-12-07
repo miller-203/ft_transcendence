@@ -1,5 +1,6 @@
 const {prisma} = require("../config/prisma");
 const { getLesson } = require("../controllers/lessons.controller");
+const { updatePublicCourseById } = require("./publicCourses.repository");
 
 async function createLessonContent(lessonId, title, type, content, position)
 {
@@ -40,6 +41,25 @@ async function getContentById(lessonId, contentId)
     return Content;
 }
 
+async function updateLessonContent(lessonId, contentId, data)
+{
+    try{
+        const updatedContent = await prisma.lessonContent.update({
+            where:{
+                id: contentId,
+                lessonId: lessonId
+            },
+            data
+        });
+
+        return  updatedContent;
+    } catch (error){
+        if (error.code === "P2025")
+            return null;
+        throw error;
+    }
+}
+
 module.exports = {
-    createLessonContent, getLessonContents, getContentById
+    createLessonContent, getLessonContents, getContentById, updateLessonContent
 };
