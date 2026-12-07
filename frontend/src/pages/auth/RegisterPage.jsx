@@ -1,7 +1,12 @@
 import { useState } from 'react'
-import { API_URL, authRequest } from '../../App'
+import { API_URL, authRequest } from '../../api/client'
+import AuthPromoPanel from '../../components/features/auth/AuthPromoPanel'
+import GoogleMark from '../../components/ui/GoogleMark'
+import BrandLink from '../../components/ui/BrandLink'
+import useAuth from '../../hooks/useAuth'
 
 export default function RegisterPage({ navigate }) {
+  const { signIn } = useAuth()
   const [form, setForm] = useState({ firstName: '', lastName: '', username: '', email: '', password: '', type: 'STUDENT' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -16,8 +21,7 @@ export default function RegisterPage({ navigate }) {
     setBusy(true)
     try {
       const result = await authRequest('register', form)
-      localStorage.setItem('learnhub_token', result.token)
-      localStorage.setItem('learnhub_user', JSON.stringify(result.user))
+      signIn(result.token, result.user)
       navigate('/dashboard')
     } catch (err) {
       setError(err.message)
@@ -29,7 +33,7 @@ export default function RegisterPage({ navigate }) {
   return (
     <main className="grid min-h-screen bg-white md:grid-cols-[1.08fr_.92fr]">
       <section className="m-auto w-[min(100%-3rem,31.25rem)] py-9 text-left" aria-labelledby="register-title">
-        <a className="mb-10 inline-flex items-center text-xl font-extrabold tracking-tight text-violet-950" href="/" onClick={(event) => { event.preventDefault(); navigate('/') }}><span className="mr-2 h-6 w-2 -skew-x-12 rounded bg-violet-600" />LearnHub</a>
+        <BrandLink navigate={navigate} className="mb-10" />
         <p className="mb-3 text-[11px] font-extrabold tracking-[0.16em] text-violet-700">GET STARTED</p>
         <h1 id="register-title" className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Create your account</h1>
         <p className="mb-6 mt-3 text-sm text-slate-500">Join a community built around learning and teaching.</p>
@@ -53,9 +57,9 @@ export default function RegisterPage({ navigate }) {
         </form>
         <p className="mt-5 text-center text-xs text-slate-500">Already have an account? <a className="font-bold text-violet-700 hover:underline" href="/login" onClick={(event) => { event.preventDefault(); navigate('/login') }}>Sign in</a></p>
         <div className="my-3 flex items-center gap-3 text-[10px] font-semibold tracking-widest text-slate-400"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
-        <button className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition hover:bg-slate-50" type="button" onClick={() => { window.location.assign(`${API_URL}/api/auth/google`) }}><span className="font-bold text-lg text-blue-600">G</span>Sign up with Google</button>
+        <button className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition hover:bg-slate-50" type="button" onClick={() => { window.location.assign(`${API_URL}/api/auth/google`) }}><GoogleMark />Sign up with Google</button>
       </section>
-      <aside className="relative hidden min-h-screen flex-col justify-center overflow-hidden bg-gradient-to-br from-indigo-900 via-violet-700 to-violet-500 p-[10%] text-white md:flex"><div className="absolute -bottom-80 -left-36 h-[520px] w-[520px] rounded-full border border-white/15" /><div className="relative"><span className="mb-16 grid h-13 w-13 place-items-center rounded-2xl border border-white/30 bg-white/10 text-2xl font-extrabold">L</span><p className="mb-3 text-[11px] font-extrabold tracking-[0.16em] text-violet-200">GROW AT YOUR OWN PACE</p><h2 className="mb-4 max-w-sm text-5xl font-bold leading-tight tracking-tight">Make learning part of your story.</h2><p className="max-w-sm text-sm leading-7 text-violet-100">Find a path that fits you, and take the next step with LearnHub.</p></div><span className="absolute bottom-10 text-xs text-violet-200">LearnHub · Learn together</span></aside>
+      <AuthPromoPanel eyebrow="GROW AT YOUR OWN PACE" title="Make learning part of your story." description="Find a path that fits you, and take the next step with LearnHub." decoration="bottom" />
     </main>
   )
 }
