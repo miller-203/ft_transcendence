@@ -60,6 +60,24 @@ async function updateLessonContent(lessonId, contentId, data)
     }
 }
 
+async function deleteLessonContent(lessonId, contentId) 
+{
+    try{
+
+        const deletedContent = await prisma.lessonContent.delete({
+            where:{
+                id: contentId,
+                lessonId: lessonId
+            },
+        });
+        return deletedContent;
+    } catch (error){
+        if (error.code === "P2025")
+            return null;
+        throw error;
+    }
+}
+
 module.exports = {
-    createLessonContent, getLessonContents, getContentById, updateLessonContent
+    createLessonContent, getLessonContents, getContentById, updateLessonContent, deleteLessonContent
 };
