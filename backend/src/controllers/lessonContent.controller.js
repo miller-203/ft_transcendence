@@ -1,4 +1,4 @@
-const {createContent} = require("../services/lessonContent.service");
+const {createContent, getContents} = require("../services/lessonContent.service");
 
 
 async function createContentController(req, res, next)
@@ -18,6 +18,20 @@ async function createContentController(req, res, next)
     }
 }
 
+async function getContentsController(req, res, next)
+{
+    try {
+
+        const lessonId = req.params.lessonId;
+
+        const contents = await getContents(lessonId) 
+        return res.status(200).json(contents);
+    } catch (error) {
+        
+        next(error);
+    }
+}
+
 module.exports = {
-    createContentController
+    createContentController, getContentsController
 };
