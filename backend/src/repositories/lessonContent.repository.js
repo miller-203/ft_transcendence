@@ -1,4 +1,5 @@
 const {prisma} = require("../config/prisma");
+const { getLesson } = require("../controllers/lessons.controller");
 
 async function createLessonContent(lessonId, title, type, content, position)
 {
@@ -15,6 +16,19 @@ async function createLessonContent(lessonId, title, type, content, position)
     return LessonContent;
 }
 
+async function getLessonContents(lessonId)
+{
+    const lessonContents = await prisma.lessonContent.findMany({
+        where:{
+            lessonId: lessonId
+        },
+        orderBy:{
+            position: "asc"
+        } 
+    });
+    return lessonContents;
+}
+
 module.exports = {
-    createLessonContent
+    createLessonContent, getLessonContents
 };
