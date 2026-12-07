@@ -5,9 +5,12 @@ import GoogleMark from '../../components/ui/GoogleMark'
 import BrandLink from '../../components/ui/BrandLink'
 import useAuth from '../../hooks/useAuth'
 
+const inputClass = 'h-9 rounded-lg border border-slate-200 px-3 text-xs outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100'
+const labelClass = 'text-[11px] font-bold text-slate-700'
+
 export default function RegisterPage({ navigate }) {
   const { signIn } = useAuth()
-  const [form, setForm] = useState({ firstName: '', lastName: '', username: '', email: '', password: '', type: 'STUDENT' })
+  const [form, setForm] = useState({ firstName: '', lastName: '', username: '', email: '', Boi: '', password: '', type: 'STUDENT' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -31,35 +34,31 @@ export default function RegisterPage({ navigate }) {
   }
 
   return (
-    <main className="grid min-h-screen bg-white md:grid-cols-[1.08fr_.92fr]">
-      <section className="m-auto w-[min(100%-3rem,31.25rem)] py-9 text-left" aria-labelledby="register-title">
-        <BrandLink navigate={navigate} className="mb-10" />
-        <p className="mb-3 text-[11px] font-extrabold tracking-[0.16em] text-violet-700">GET STARTED</p>
-        <h1 id="register-title" className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Create your account</h1>
-        <p className="mb-6 mt-3 text-sm text-slate-500">Join a community built around learning and teaching.</p>
-        <form onSubmit={submit} className="flex flex-col gap-2">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-2"><label className="mt-2 text-xs font-bold text-slate-700" htmlFor="firstName">First name</label><input className="h-11 rounded-lg border border-slate-200 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="firstName" name="firstName" autoComplete="given-name" required maxLength="100" value={form.firstName} onChange={update} placeholder="First name" /></div>
-            <div className="flex flex-col gap-2"><label className="mt-2 text-xs font-bold text-slate-700" htmlFor="lastName">Last name</label><input className="h-11 rounded-lg border border-slate-200 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="lastName" name="lastName" autoComplete="family-name" required maxLength="100" value={form.lastName} onChange={update} placeholder="Last name" /></div>
-          </div>
-          <label className="mt-2 text-xs font-bold text-slate-700" htmlFor="username">Username</label>
-          <input className="h-11 rounded-lg border border-slate-200 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="username" name="username" autoComplete="username" required minLength="3" maxLength="10" pattern="[A-Za-z0-9_]{3,10}" value={form.username} onChange={update} placeholder="3–10 letters, numbers, or _" />
-          <label className="mt-2 text-xs font-bold text-slate-700" htmlFor="email">Email address</label>
-          <input className="h-11 rounded-lg border border-slate-200 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="email" name="email" type="email" autoComplete="email" required maxLength="254" value={form.email} onChange={update} placeholder="you@example.com" />
-          <label className="mt-2 text-xs font-bold text-slate-700" htmlFor="Boi">Boi</label>
-          <input className="h-11 rounded-lg border border-slate-200 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="Boi" name="Boi" type="text" autoComplete="off" maxLength="100" value={form.Boi} onChange={update} placeholder="Boi (Option)" />
-          <label className="mt-2 text-xs font-bold text-slate-700" htmlFor="register-password">Password</label>
-          <input className="h-11 rounded-lg border border-slate-200 px-3.5 text-sm outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="register-password" name="password" type="password" autoComplete="new-password" required minLength="8" maxLength="72" value={form.password} onChange={update} placeholder="At least 8 characters" />
-          <label className="mt-2 text-xs font-bold text-slate-700" htmlFor="type">I want to</label>
-          <select className="h-11 rounded-lg border border-slate-200 bg-white px-3.5 text-sm outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100" id="type" name="type" value={form.type} onChange={update}><option value="STUDENT">Learn as a student</option><option value="TEACHER">Teach as an instructor</option></select>
-          {error && <p className="text-xs leading-5 text-rose-700" role="alert">{error}</p>}
-          <button className="mt-3 h-12 rounded-lg bg-violet-700 text-sm font-bold text-white shadow-lg shadow-violet-700/20 transition hover:-translate-y-px hover:bg-violet-800 disabled:cursor-wait disabled:opacity-70" type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
-        </form>
-        <p className="mt-5 text-center text-xs text-slate-500">Already have an account? <a className="font-bold text-violet-700 hover:underline" href="/login" onClick={(event) => { event.preventDefault(); navigate('/login') }}>Sign in</a></p>
-        <div className="my-3 flex items-center gap-3 text-[10px] font-semibold tracking-widest text-slate-400"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
-        <button className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition hover:bg-slate-50" type="button" onClick={() => { window.location.assign(`${API_URL}/api/auth/google`) }}><GoogleMark />Sign up with Google</button>
-      </section>
-      <AuthPromoPanel eyebrow="GROW AT YOUR OWN PACE" title="Make learning part of your story." description="Find a path that fits you, and take the next step with LearnHub." decoration="bottom" />
+    <main className="grid min-h-svh w-full place-items-center overflow-hidden bg-slate-100 p-4 sm:p-6">
+      <div className="grid h-auto max-h-[calc(100svh-2rem)] w-full max-w-6xl grid-cols-1 overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-900/10 md:h-[min(820px,calc(100svh-3rem))] md:grid-cols-[1fr_.95fr]">
+        <AuthPromoPanel eyebrow="GROW AT YOUR OWN PACE" title="Make learning part of your story." description="Find a path that fits you, and take the next step with LearnHub." decoration="bottom" />
+        <section className="mx-auto flex w-full max-w-xl flex-col justify-center px-5 py-5 text-left sm:px-8 md:px-10" aria-labelledby="register-title">
+          <BrandLink navigate={navigate} className="mb-4" />
+          <p className="mb-1 text-[10px] font-extrabold tracking-[0.16em] text-violet-700">GET STARTED</p>
+          <h1 id="register-title" className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Create your account</h1>
+          <p className="mb-13 mt-2 text-xs text-slate-500">Join a community built around learning and teaching.</p>
+          <form onSubmit={submit} className="grid grid-cols-2 gap-x-3 gap-y-4.5">
+            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="firstName">First name</label><input className={inputClass} id="firstName" name="firstName" autoComplete="given-name" required maxLength="100" value={form.firstName} onChange={update} placeholder="First name" /></div>
+            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="lastName">Last name</label><input className={inputClass} id="lastName" name="lastName" autoComplete="family-name" required maxLength="100" value={form.lastName} onChange={update} placeholder="Last name" /></div>
+            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="username">Username</label><input className={inputClass} id="username" name="username" autoComplete="username" required minLength="3" maxLength="10" pattern="[A-Za-z0-9_]{3,10}" value={form.username} onChange={update} placeholder="3–10 characters" /></div>
+            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="email">Email address</label><input className={inputClass} id="email" name="email" type="email" autoComplete="email" required maxLength="254" value={form.email} onChange={update} placeholder="you@example.com" /></div>
+            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="Boi">Bio</label><input className={inputClass} id="Boi" name="Boi" autoComplete="off" maxLength="100" value={form.Boi} onChange={update} placeholder="Optional" /></div>
+            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="register-password">Password</label><input className={inputClass} id="register-password" name="password" type="password" autoComplete="new-password" required minLength="8" maxLength="72" value={form.password} onChange={update} placeholder="At least 8 characters" /></div>
+            <div className="col-span-2 flex flex-col gap-1"><label className={labelClass} htmlFor="type">I want to</label><select className={`${inputClass} bg-white`} id="type" name="type" value={form.type} onChange={update}><option value="STUDENT">Learn as a student</option><option value="TEACHER">Teach as an instructor</option></select></div>
+            {error && <p className="col-span-2 text-xs leading-5 text-rose-700" role="alert">{error}</p>}
+            <button className="col-span-2 mt-1 h-10 rounded-lg bg-violet-700 text-sm font-bold text-white shadow-lg shadow-violet-700/20 transition hover:bg-violet-800 disabled:cursor-wait disabled:opacity-70" type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
+          </form>
+
+          <p className="mt-4 text-center text-xs text-slate-500">Already have an account? <a className="font-bold text-violet-700 hover:underline" href="/login" onClick={(event) => { event.preventDefault(); navigate('/login') }}>Sign in</a></p>
+          <div className="my-8 flex items-center gap-3 text-[10px] font-semibold tracking-widest text-slate-400"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
+          <button className="flex h-10 w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 transition hover:bg-slate-50" type="button" onClick={() => { window.location.assign(`${API_URL}/api/auth/google`) }}><GoogleMark />Sign up with Google</button>
+        </section>
+      </div>
     </main>
   )
 }

@@ -2,7 +2,7 @@ export default function AuthPromoPanel({ eyebrow, title, description, decoration
   const decorationClass = decoration === 'bottom' ? '-bottom-80 -left-36 h-[520px] w-[520px]' : '-right-44 -top-44 h-[440px] w-[440px]'
 
   return (
-    <aside className="relative hidden min-h-screen flex-col justify-center overflow-hidden bg-gradient-to-br from-indigo-900 via-violet-700 to-violet-500 p-[10%] text-white md:flex">
+    <aside className="relative hidden h-full min-h-0 flex-col justify-center overflow-hidden bg-gradient-to-br from-indigo-900 via-violet-700 to-violet-500 p-[10%] text-white md:flex">
       <div className={`absolute rounded-full border border-white/15 ${decorationClass}`} />
       <div className="relative">
         <span className="mb-16 grid h-13 w-13 place-items-center rounded-2xl border border-white/30 bg-white/10 text-2xl font-extrabold">L</span>
