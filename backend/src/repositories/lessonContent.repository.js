@@ -10,7 +10,7 @@ async function createLessonContent(lessonId, title, type, content, position)
             lessonId: lessonId,
             title: title,
             type: type,
-            content: content, 
+            content: content,
             position: position
         }
     });
@@ -25,7 +25,7 @@ async function getLessonContents(lessonId)
         },
         orderBy:{
             position: "asc"
-        } 
+        }
     });
     return lessonContents;
 }
@@ -60,7 +60,7 @@ async function updateLessonContent(lessonId, contentId, data)
     }
 }
 
-async function deleteLessonContent(lessonId, contentId) 
+async function deleteLessonContent(lessonId, contentId)
 {
     try{
 

@@ -19,19 +19,19 @@ LessonContentRouter.post(
     requireAuth,
     requireTeacher,
     checkLessonOwner,
-    createContentController 
+    createContentController
 );
 LessonContentRouter.patch("/:lessonId/contents/:contentId",
     requireAuth,
     requireTeacher,
     checkLessonOwner,
-    updateContentController           
+    updateContentController
 );
 LessonContentRouter.delete("/:lessonId/contents/:contentId",
     requireAuth,
     requireTeacher,
     checkLessonOwner,
-    deleteContentController           
+    deleteContentController
 );
 
 

@@ -14,7 +14,7 @@ function validateString(str)
         || !str.trim())
         return false;
 
-   return true; 
+   return true;
 }
 
 // Source - https://stacoverflow.com/a/43467144
@@ -38,7 +38,7 @@ function ValidateHttpUrl(string)
 async function createContent(lessonId, title, type, content, position){
 
     let id = Number(lessonId);
-    if (!Number.isInteger(id) || id <= 0  
+    if (!Number.isInteger(id) || id <= 0
     || !Number.isInteger(position) || position <= 0)
             throwError("Invalid input", 400);
     if (!validateString(title) || !validateString(type) || !validateString(content))
@@ -60,7 +60,7 @@ async function createContent(lessonId, title, type, content, position){
 async function getContents(lessonId){
 
     let id = Number(lessonId);
-    if (!Number.isInteger(id) || id <= 0) 
+    if (!Number.isInteger(id) || id <= 0)
             throwError("Invalid input", 400);
 
     const lesson = await getLessonWithCourse(id);
@@ -73,9 +73,9 @@ async function getContents(lessonId){
 async function getContent(lessonId, contentId)
 {
     const lessonID = Number(lessonId);
-    const contentID = Number(contentId); 
+    const contentID = Number(contentId);
     if (!Number.isInteger(lessonID) || !Number.isInteger(contentID)
-         || lessonID <= 0 || contentID <= 0) 
+         || lessonID <= 0 || contentID <= 0)
         throwError("Invalid input", 400);
 
     const contents = await getContentById(lessonID, contentID);
@@ -89,11 +89,11 @@ async function updateContent(lessonId, contentId, data)
         throwError("Invalid input", 400)
 
     const lessonID = Number(lessonId);
-    const contentID = Number(contentId); 
+    const contentID = Number(contentId);
     if (!Number.isInteger(lessonID) || !Number.isInteger(contentID)||
         lessonID <= 0 || contentID <= 0)
         throwError("Invalid input", 400);
-        
+
 
     if (data.title !== undefined){
         if (!validateString(data.title))
@@ -102,20 +102,20 @@ async function updateContent(lessonId, contentId, data)
 
     if (data.type !== undefined){
 
-        if (!validateString(data.type) || 
+        if (!validateString(data.type) ||
            (data.type !== "ARTICLE" && data.type !== "VIDEO"))
             throwError("Invalid input", 400);
     }
 
     if (data.content !== undefined){
-        
+
         if (!validateString(data.content))
             throwError("Invalid content", 400);
     }
 
     if (data.position !== undefined)
     {
-       if (!Number.isInteger(data.position) || data.position <= 0) 
+       if (!Number.isInteger(data.position) || data.position <= 0)
             throwError("Invalid position", 400);
     }
 
@@ -144,7 +144,7 @@ async function updateContent(lessonId, contentId, data)
 async function deleteContent(lessonId, contentId)
 {
     const lessonID = Number(lessonId);
-    const contentID = Number(contentId); 
+    const contentID = Number(contentId);
     if (!Number.isInteger(lessonID) || !Number.isInteger(contentID)||
         lessonID <= 0 || contentID <= 0)
         throwError("Invalid input", 400);
