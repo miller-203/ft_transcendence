@@ -12,9 +12,8 @@ async function requireAuth(req, res, next) {
     let userId;
     try {
         ({ userId } = verifyToken(token));
-        console.log("Decoded userId:", userId);
     } catch {
-        return res.status(401).json({ error: "Unauthorized gg" });
+        return res.status(401).json({ error: "Unauthorized" });
     }
 
     try {
@@ -36,7 +35,7 @@ async function requireAuth(req, res, next) {
     }
     catch (error){
 
-        console.error("Database error:", error);
+        console.error("Authentication lookup failed");
         return res.status(500).json({
             error: "Internal Server Error"
         });

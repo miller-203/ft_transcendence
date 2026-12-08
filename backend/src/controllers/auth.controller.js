@@ -1,6 +1,8 @@
 const crypto = require("crypto");
+const fs = require("fs");
 const { registerUser, loginUser, loginWithGoogle } = require("../services/auth.service");
 const { signToken } = require("../lib/jwt");
+const { prisma } = require("../config/prisma");
 
 function googleConfig() {
     const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET } = process.env;
@@ -115,6 +117,7 @@ async function register(req, res, next) {
         return res.status(201).json({ user, token: signToken(user.id) });
     }
     catch (error) {
+        if (req.file) fs.unlink(req.file.path, () => {});
         if (error.code === "P2002") {
             return res.status(409).json({
                 error: "Username or email already exists"
@@ -133,11 +136,11 @@ async function login(req, res, next)
 
         if (user === undefined)
             return res.status(401).json({
-                error: "Unauthorized"
+                error: "Invalid username/email or password"
             });
         if (user.status === "BANNED")
             return res.status(403).json({
-                error: "Forbidden"
+                error: "This account is not allowed to sign in"
             });
         return res.status(200).json({ user, token: signToken(user.id) });
     }

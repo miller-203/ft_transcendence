@@ -37,15 +37,16 @@ function errorHandler(error, req, res, next)
     }
     if (error.code === "LIMIT_FILE_SIZE")
     {
-        return res.status(413).json({
-            error: "File size exceeds 10 MB"
-        });
+        return res.status(413).json({ error: "Uploaded file exceeds the size limit" });
     }
     if (error.code === "LIMIT_UNEXPECTED_FILE")
     {
         return res.status(400).json({
             error: "Unexpected file"
         });
+    }
+    if (error.name === "MulterError") {
+        return res.status(400).json({ error: "Invalid upload" });
     }
     console.error(error);
     return res.status(500).json({

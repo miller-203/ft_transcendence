@@ -38,8 +38,7 @@ function    verifyToken(token) {
         throw new Error("Invalid token");
     }
     const userId = payload.sub;
-    console.log("Decoded payload:", payload);
-    if (!Number.isFinite(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) {
+    if (typeof userId !== "string" || !userId || !Number.isFinite(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) {
         throw new Error("Invalid token");
     }
     return { userId };

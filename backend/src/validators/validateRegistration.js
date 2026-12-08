@@ -1,7 +1,8 @@
 const USERNAME_PATTERN = /^[a-z0-9_]{3,10}$/;
+const fs = require("fs");
 
 function validateRegister(req, res, next) {
-    const { firstName, lastName, username, email, password, type, bio, avatar, status, role } = req.body ?? {};
+    const { firstName, lastName, username, email, password, type, bio, status, role } = req.body ?? {};
     const errors = {};
 
     if (typeof firstName !== "string" || firstName.trim().length < 1 || firstName.trim().length > 100) {
@@ -23,9 +24,12 @@ function validateRegister(req, res, next) {
     if (status !== undefined) errors.status = "Status is assigned by the server";
     if (!["STUDENT", "TEACHER"].includes(type)) errors.type = "Type must be STUDENT or TEACHER";
     if (bio !== undefined && bio !== null && (typeof bio !== "string" || bio.length > 2000)) errors.bio = "Bio must be at most 2000 characters";
-    if (avatar !== undefined && avatar !== null && (typeof avatar !== "string" || avatar.length > 2048)) errors.avatar = "Avatar must be a string of at most 2048 characters";
+    
 
-    if (Object.keys(errors).length) return res.status(400).json({ error: "Validation failed", details: errors });
+    if (Object.keys(errors).length) {
+        if (req.file) fs.unlink(req.file.path, () => {});
+        return res.status(400).json({ error: "Validation failed", details: errors });
+    }
 
     req.body = {
         firstName: firstName.trim(),
@@ -35,7 +39,7 @@ function validateRegister(req, res, next) {
         password,
         type,
         bio: typeof bio === "string" ? bio.trim() : null,
-        avatar: typeof avatar === "string" ? avatar.trim() : null,
+        avatar: req.file ? `/uploads/${req.file.filename}` : null,
     };
     return next();
 }

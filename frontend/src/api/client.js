@@ -3,10 +3,11 @@ import { API_URL } from '../config/env'
 export { API_URL }
 
 export async function authRequest(path, payload) {
+  const isFormData = payload instanceof FormData
   const response = await fetch(`${API_URL}/api/auth/${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    ...(isFormData ? {} : { headers: { 'Content-Type': 'application/json' } }),
+    body: isFormData ? payload : JSON.stringify(payload),
   })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
