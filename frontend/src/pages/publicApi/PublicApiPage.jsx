@@ -10,7 +10,7 @@ const API_BASE = API_URL;
 function PublicApiPage()
 {
 	const [docs, setDocs] = useState(null);
-	const [token, setToken] = useState(() => localStorage.getItem(AUTH_TOKEN_KEY) || "");
+	const [token, setToken] = useState(() => sessionStorage.getItem(AUTH_TOKEN_KEY) || "");
 	const [identifier, setIdentifier] = useState("");
 	const [password, setPassword] = useState("");
 	const [keys, setKeys] = useState([]);
