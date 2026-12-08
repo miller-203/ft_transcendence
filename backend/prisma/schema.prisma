@@ -75,6 +75,23 @@ model Lesson{
   courseId Int
   course Course @relation(fields:[courseId], references:[id], onDelete: Cascade)
   files File[]
+  lesson LessonContent[]
+}
+enum ContentType{
+  VIDEO
+  ARTICLE
+}
+
+model LessonContent{
+  id Int @id @default(autoincrement())
+  title String
+  type ContentType
+  content String
+  position  Int
+  lessonId Int
+  lesson Lesson @relation(fields:[lessonId], references:[id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Friend {
