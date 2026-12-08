@@ -73,7 +73,7 @@ async function loginWithGoogle(profile) {
         const fullName = (profile.name || email.split("@")[0]).trim().split(/\s+/);
         const firstName = (fullName.shift() || "Google").slice(0, 100);
         const lastName = (fullName.join(" ") || "User").slice(0, 100);
-        const baseUsername = `g${crypto.createHash("sha256").update(providerAccountId).digest("hex").slice(0, 8)}`;
+        const baseUsername = `${firstName.toLowerCase()}${lastName.toLowerCase()}`.replace(/[^a-z0-9]/g, "").slice(0, 20);
         const password = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
         user = await prisma.user.create({
             data: {
@@ -86,6 +86,7 @@ async function loginWithGoogle(profile) {
                 isOnline: true,
                 status: "ACTIVE",
                 role: "USER",
+                type: "STUDENT",
             },
         });
     }

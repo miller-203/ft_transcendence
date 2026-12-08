@@ -10,7 +10,7 @@ const labelClass = 'text-[11px] font-bold text-slate-700'
 
 export default function RegisterPage({ navigate }) {
   const { signIn } = useAuth()
-  const [form, setForm] = useState({ firstName: '', lastName: '', username: '', email: '', Boi: '', password: '', type: 'STUDENT' })
+  const [form, setForm] = useState({ firstName: '', lastName: '', username: '', email: '', Boi: '', password: '', type: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -43,11 +43,54 @@ export default function RegisterPage({ navigate }) {
           <h1 id="register-title" className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Create your account</h1>
           <p className="mb-13 mt-2 text-xs text-slate-500">Join a community built around learning and teaching.</p>
           <form onSubmit={submit} className="grid grid-cols-2 gap-x-3 gap-y-4.5">
-            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="firstName">First name</label><input className={inputClass} id="firstName" name="firstName" autoComplete="given-name" required maxLength="100" value={form.firstName} onChange={update} placeholder="First name" /></div>
+            <div className="flex flex-col items-center gap-2">
+              <label className={labelClass}>Avatar</label>
+
+              <label
+                htmlFor="avatar"
+                className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-dashed border-gray-400 cursor-pointer hover:border-blue-500 transition group"
+              >
+                {form.avatar ? (
+                  <img
+                    src={form.avatar}
+                    alt="Avatar preview"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
+                    <span className="text-2xl">+</span>
+                    <span className="text-xs">Upload</span>
+                  </div>
+                )}
+
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs transition">
+                  Change
+                </div>
+              </label>
+
+              <input
+                type="file"
+                id="avatar"
+                name="avatar"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    update({
+                      target: {
+                        name: "avatar",
+                        value: file,
+                      },
+                    });
+                  }
+                }}
+              />
+            </div>            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="firstName">First name</label><input className={inputClass} id="firstName" name="firstName" autoComplete="given-name" required maxLength="100" value={form.firstName} onChange={update} placeholder="First name" /></div>
             <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="lastName">Last name</label><input className={inputClass} id="lastName" name="lastName" autoComplete="family-name" required maxLength="100" value={form.lastName} onChange={update} placeholder="Last name" /></div>
             <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="username">Username</label><input className={inputClass} id="username" name="username" autoComplete="username" required minLength="3" maxLength="10" pattern="[A-Za-z0-9_]{3,10}" value={form.username} onChange={update} placeholder="3–10 characters" /></div>
             <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="email">Email address</label><input className={inputClass} id="email" name="email" type="email" autoComplete="email" required maxLength="254" value={form.email} onChange={update} placeholder="you@example.com" /></div>
-            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="Boi">Bio</label><input className={inputClass} id="Boi" name="Boi" autoComplete="off" maxLength="100" value={form.Boi} onChange={update} placeholder="Optional" /></div>
+            <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="bio">Bio</label><input className={inputClass} id="bio" name="bio" autoComplete="off" maxLength="100" value={form.bio} onChange={update} placeholder="Optional" /></div>
             <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="register-password">Password</label><input className={inputClass} id="register-password" name="password" type="password" autoComplete="new-password" required minLength="8" maxLength="72" value={form.password} onChange={update} placeholder="At least 8 characters" /></div>
             <div className="col-span-2 flex flex-col gap-1"><label className={labelClass} htmlFor="type">I want to</label><select className={`${inputClass} bg-white`} id="type" name="type" value={form.type} onChange={update}><option value="STUDENT">Learn as a student</option><option value="TEACHER">Teach as an instructor</option></select></div>
             {error && <p className="col-span-2 text-xs leading-5 text-rose-700" role="alert">{error}</p>}
