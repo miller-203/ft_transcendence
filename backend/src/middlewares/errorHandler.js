@@ -12,6 +12,10 @@ function errorHandler(error, req, res, next)
         });
     }
 
+    if (error.code === "P2002") {
+        return res.status(409).json({ error: "A record with these unique values already exists" });
+    }
+
     if (error.code === "P2025")
     {
         return res.status(404).json({
@@ -30,6 +34,9 @@ function errorHandler(error, req, res, next)
     }
     if (error.name === "MulterError") {
         return res.status(400).json({ error: "Invalid upload" });
+    }
+    if (["P1000", "P1001", "P1002", "P1017", "P2024"].includes(error.code)) {
+        return res.status(503).json({ error: "The database is temporarily unavailable. Please try again." });
     }
     if (error.status === 400 || error.status === 404)
     {
