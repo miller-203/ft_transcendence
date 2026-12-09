@@ -4,6 +4,7 @@ import AuthPromoPanel from '../../components/features/auth/AuthPromoPanel'
 import GoogleMark from '../../components/ui/GoogleMark'
 import BrandLink from '../../components/ui/BrandLink'
 import useAuth from '../../hooks/useAuth'
+import { firstSchemaError, loginSchema } from '../../utils/schemas/auth'
 
 export default function LoginPage({ navigate }) {
   const { signIn } = useAuth()
@@ -18,9 +19,14 @@ export default function LoginPage({ navigate }) {
   async function submit(event) {
     event.preventDefault()
     setError('')
+    const parsed = loginSchema.safeParse(form)
+    if (!parsed.success) {
+      setError(firstSchemaError(parsed.error))
+      return
+    }
     setBusy(true)
     try {
-      const result = await authRequest('login', form)
+      const result = await authRequest('login', parsed.data)
       signIn(result.token, result.user)
       navigate('/dashboard')
     } catch (err) {

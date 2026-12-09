@@ -4,6 +4,7 @@ import AuthPromoPanel from '../../components/features/auth/AuthPromoPanel'
 import GoogleMark from '../../components/ui/GoogleMark'
 import BrandLink from '../../components/ui/BrandLink'
 import useAuth from '../../hooks/useAuth'
+import { firstSchemaError, registerSchema } from '../../utils/schemas/auth'
 
 const inputClass = 'h-9 rounded-lg border border-slate-200 px-3 text-xs outline-none placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100'
 const labelClass = 'text-[11px] font-bold text-slate-700'
@@ -22,10 +23,16 @@ export default function RegisterPage({ navigate }) {
   async function submit(event) {
     event.preventDefault()
     setError('')
+    const { avatar, ...fields } = form
+    const parsed = registerSchema.safeParse(fields)
+    if (!parsed.success) {
+      setError(firstSchemaError(parsed.error))
+      return
+    }
     setBusy(true)
     try {
       const payload = new FormData()
-      Object.entries(form).forEach(([key, value]) => {
+      Object.entries({ ...parsed.data, avatar }).forEach(([key, value]) => {
         if (value !== null && value !== '') payload.append(key, value)
       })
       const result = await authRequest('register', payload)
@@ -90,9 +97,9 @@ export default function RegisterPage({ navigate }) {
             <div className="grid grid-cols-2 gap-x-3 gap-y-4.5">
               <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="firstName">First name</label><input className={inputClass} id="firstName" name="firstName" autoComplete="given-name" required maxLength="100" value={form.firstName} onChange={update} placeholder="First name" /></div>
               <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="lastName">Last name</label><input className={inputClass} id="lastName" name="lastName" autoComplete="family-name" required maxLength="100" value={form.lastName} onChange={update} placeholder="Last name" /></div>
-              <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="username">Username</label><input className={inputClass} id="username" name="username" autoComplete="username" required minLength="3" maxLength="10" pattern="[A-Za-z0-9_]{3,10}" value={form.username} onChange={update} placeholder="3–10 characters" /></div>
+              <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="username">Username</label><input className={inputClass} id="username" name="username" autoComplete="username" required minLength="3" maxLength="10" value={form.username} onChange={update} placeholder="3–10 characters" /></div>
               <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="email">Email address</label><input className={inputClass} id="email" name="email" type="email" autoComplete="email" required maxLength="254" value={form.email} onChange={update} placeholder="you@example.com" /></div>
-              <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="bio">Bio</label><input className={inputClass} id="bio" name="bio" autoComplete="off" maxLength="200" value={form.bio} onChange={update} placeholder="Optional" /></div>
+              <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="bio">Bio</label><input className={inputClass} id="bio" name="bio" autoComplete="off" maxLength="2000" value={form.bio} onChange={update} placeholder="Optional" /></div>
               <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="register-password">Password</label><input className={inputClass} id="register-password" name="password" type="password" autoComplete="new-password" required minLength="8" maxLength="72" value={form.password} onChange={update} placeholder="At least 8 characters" /></div>
               <div className="col-span-2 flex flex-col gap-1"><label className={labelClass} htmlFor="type">I want to</label><select className={`${inputClass} bg-white`} id="type" name="type" value={form.type} onChange={update}><option value="STUDENT">Learn as a student</option><option value="TEACHER">Teach as an instructor</option></select></div>
               {error && <p className="col-span-2 text-xs leading-5 text-rose-700" role="alert">{error}</p>}

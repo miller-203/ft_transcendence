@@ -1,0 +1,26 @@
+const { z } = require("zod");
+
+const passwordBytes = (value) => Buffer.byteLength(value, "utf8") <= 72;
+
+const registerSchema = z.object({
+    firstName: z.string().trim().min(1, "First name is required").max(100, "First name must be at most 100 characters"),
+    lastName: z.string().trim().min(1, "Last name is required").max(100, "Last name must be at most 100 characters"),
+    username: z.string().trim().min(3, "Username must be at least 3 characters").max(10, "Username must be at most 10 characters").regex(/^[a-zA-Z0-9_]+$/, "Username can use only letters, numbers, and underscores").transform((value) => value.toLowerCase()),
+    email: z.string().trim().max(254, "Email must be at most 254 characters").email("A valid email address is required").transform((value) => value.toLowerCase()),
+    password: z.string().min(8, "Password must be at least 8 characters").refine(passwordBytes, "Password must be at most 72 bytes"),
+    type: z.enum(["STUDENT", "TEACHER"], { error: "Type must be STUDENT or TEACHER" }),
+    bio: z.string().trim().max(2000, "Bio must be at most 2000 characters").nullable().optional(),
+    role: z.never({ error: "Role is assigned by the server" }).optional(),
+    status: z.never({ error: "Status is assigned by the server" }).optional(),
+}).strip();
+
+const loginSchema = z.object({
+    identifier: z.string().trim().min(1, "Username or email is required").max(254, "Username or email is too long").transform((value) => value.toLowerCase()),
+    password: z.string().min(1, "Password is required").refine(passwordBytes, "Password must be at most 72 bytes"),
+});
+
+function formatIssues(error) {
+    return Object.fromEntries(error.issues.map((issue) => [issue.path[0] || "form", issue.message]));
+}
+
+module.exports = { loginSchema, registerSchema, formatIssues };
