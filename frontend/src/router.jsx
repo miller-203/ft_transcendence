@@ -1,9 +1,9 @@
 import { NotFoundPage, routes } from './config/routes'
 
-export function matchRoute(path, token) {
-  if (token && ['/', '/login', '/register'].includes(path)) {
+export function matchRoute(path, isAuthenticated) {
+  if (isAuthenticated && ['/', '/login', '/register'].includes(path)) {
     return { redirect: '/dashboard' }
   }
-  if (path === '/dashboard' && !token) return { redirect: '/login' }
+  if (path === '/dashboard' && !isAuthenticated) return { redirect: '/login' }
   return { component: routes[path] || NotFoundPage }
 }

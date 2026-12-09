@@ -1,8 +1,10 @@
 import useAuth from '../../hooks/useAuth'
+import { API_URL } from '../../config/env'
 
 export default function DashboardPage({ navigate }) {
   const { user, signOut: clearSession } = useAuth()
   function signOut() {
+    fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {})
     clearSession()
     navigate('/login', { replace: true })
   }

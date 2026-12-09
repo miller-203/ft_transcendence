@@ -3,14 +3,18 @@ import "./PublicApiPage.css";
 import { API_URL } from "../../config/env";
 import ApiKeyPanel from "../../components/features/publicApi/ApiKeyPanel";
 import ApiDocs from "../../components/features/publicApi/ApiDocs";
-import { AUTH_TOKEN_KEY, clearAuthSession, saveAuthSession } from "../../config/authStorage";
+import { clearAuthSession } from "../../config/authStorage";
+import useAuth from "../../hooks/useAuth";
+import { authRequest } from "../../api/client";
+import { firstSchemaError, loginSchema } from "../../utils/schemas/auth";
 
 const API_BASE = API_URL;
 
 function PublicApiPage()
 {
+	const { user, signIn } = useAuth();
 	const [docs, setDocs] = useState(null);
-	const [token, setToken] = useState(() => sessionStorage.getItem(AUTH_TOKEN_KEY) || "");
+	const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(user.id));
 	const [identifier, setIdentifier] = useState("");
 	const [password, setPassword] = useState("");
 	const [keys, setKeys] = useState([]);
@@ -41,7 +45,7 @@ function PublicApiPage()
 
 	useEffect(() =>
 	{
-		if (!token)
+		if (!isAuthenticated)
 		{
 			return;
 		}
@@ -49,14 +53,12 @@ function PublicApiPage()
 		{
 			try
 			{
-				const res = await fetch(`${API_BASE}/api/keys`, {
-					headers: { Authorization: `Bearer ${token}` }
-				});
+				const res = await fetch(`${API_BASE}/api/keys`, { credentials: "include" });
 				if (res.status === 401)
 				{
 					clearAuthSession();
 					setKeys([]);
-					setToken("");
+					setIsAuthenticated(false);
 					return;
 				}
 				const data = await res.json();
@@ -71,26 +73,25 @@ function PublicApiPage()
 			}
 		}
 		loadKeys();
-	}, [token]);
+	}, [isAuthenticated]);
 
 	async function handleLogin(e)
 	{
 		e.preventDefault();
 		setError("");
-		const res = await fetch(`${API_BASE}/api/auth/login`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ identifier, password })
-		});
-		const data = await res.json();
-		if (!res.ok)
-		{
-			setError(data.error || "Login failed");
+		const parsed = loginSchema.safeParse({ identifier, password });
+		if (!parsed.success)	{
+			setError(firstSchemaError(parsed.error));
 			return;
 		}
-		saveAuthSession(data.token, data.user || {});
-		setToken(data.token);
-		setPassword("");
+		try {
+			const data = await authRequest("login", parsed.data);
+			signIn(data.user || {});
+			setIsAuthenticated(true);
+			setPassword("");
+		} catch (err) {
+			setError(err.message || "Login failed");
+		}
 	}
 
 	async function handleCreateKey(e)
@@ -100,10 +101,8 @@ function PublicApiPage()
 		setNewKey("");
 		const res = await fetch(`${API_BASE}/api/keys`, {
 			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				Authorization: `Bearer ${token}`
-			},
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ name: keyName })
 		});
 		const data = await res.json();
@@ -122,7 +121,7 @@ function PublicApiPage()
 		setError("");
 		const res = await fetch(`${API_BASE}/api/keys/${id}`, {
 			method: "DELETE",
-			headers: { Authorization: `Bearer ${token}` }
+			credentials: "include"
 		});
 		if (!res.ok)
 		{
@@ -134,8 +133,9 @@ function PublicApiPage()
 
 	function handleLogout()
 	{
+		fetch(`${API_BASE}/api/auth/logout`, { method: "POST", credentials: "include" }).catch(() => {});
 		clearAuthSession();
-		setToken("");
+		setIsAuthenticated(false);
 		setKeys([]);
 		setNewKey("");
 	}
@@ -145,7 +145,7 @@ function PublicApiPage()
 			<h1>API Keys</h1>
 			{error && <p className="api-error" role="alert">{error}</p>}
 			<ApiKeyPanel
-				token={token}
+				isAuthenticated={isAuthenticated}
 				identifier={identifier}
 				setIdentifier={setIdentifier}
 				password={password}

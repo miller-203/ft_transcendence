@@ -1,5 +1,5 @@
-export default function ApiKeyPanel({ token, identifier, setIdentifier, password, setPassword, onLogin, onLogout, keyName, setKeyName, onCreateKey, newKey, keys, onRevokeKey }) {
-  if (!token) {
+export default function ApiKeyPanel({ isAuthenticated, identifier, setIdentifier, password, setPassword, onLogin, onLogout, keyName, setKeyName, onCreateKey, newKey, keys, onRevokeKey }) {
+  if (!isAuthenticated) {
     return (
       <form className="api-card" onSubmit={onLogin}>
         <p>Log in to create and manage your API keys:</p>

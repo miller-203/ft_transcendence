@@ -27,7 +27,7 @@ export default function LoginPage({ navigate }) {
     setBusy(true)
     try {
       const result = await authRequest('login', parsed.data)
-      signIn(result.token, result.user)
+      signIn(result.user)
       navigate('/dashboard')
     } catch (err) {
       setError(err.message)

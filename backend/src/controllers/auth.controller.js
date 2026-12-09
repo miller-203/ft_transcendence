@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const { registerUser, loginUser, loginWithGoogle } = require("../services/auth.service");
 const { signToken } = require("../lib/jwt");
+const { setAuthCookie, clearAuthCookie } = require("../lib/authCookie");
 const { prisma } = require("../config/prisma");
 
 function googleConfig() {
@@ -17,9 +18,9 @@ function frontendCallbackUrl() {
 }
 
 function finishGoogleSignIn(res, { token, user, error }, status = 302) {
+    if (token) setAuthCookie(res, token);
     const callbackUrl = frontendCallbackUrl();
     const fragment = new URLSearchParams();
-    if (token) fragment.set("token", token);
     if (user) fragment.set("user", JSON.stringify(user));
     if (error) fragment.set("error", error);
     callbackUrl.hash = fragment.toString();
@@ -114,7 +115,8 @@ async function completeGoogleSignIn(req, res, next) {
 async function register(req, res, next) {
     try {
         const user = await registerUser(req.body);
-        return res.status(201).json({ user, token: signToken(user.id) });
+        setAuthCookie(res, signToken(user.id));
+        return res.status(201).json({ user });
     }
     catch (error) {
         if (req.file) fs.unlink(req.file.path, () => {});
@@ -142,7 +144,8 @@ async function login(req, res, next)
             return res.status(403).json({
                 error: "This account is not allowed to sign in"
             });
-        return res.status(200).json({ user, token: signToken(user.id) });
+        setAuthCookie(res, signToken(user.id));
+        return res.status(200).json({ user });
     }
     catch (error){
         return next(error);
@@ -155,6 +158,8 @@ async function logout(req, res, next) {
         if (!userId) {
             return res.status(401).json({ error: "Unauthorized" });
         }
+
+        clearAuthCookie(res);
 
         const user = await prisma.user.update({
             where: { id: userId },

@@ -36,7 +36,7 @@ export default function RegisterPage({ navigate }) {
         if (value !== null && value !== '') payload.append(key, value)
       })
       const result = await authRequest('register', payload)
-      signIn(result.token, result.user)
+      signIn(result.user)
       navigate('/dashboard')
     } catch (err) {
       setError(err.message)

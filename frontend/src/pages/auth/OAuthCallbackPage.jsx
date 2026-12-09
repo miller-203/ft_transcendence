@@ -5,20 +5,20 @@ export default function OAuthCallbackPage({ navigate }) {
   const { signIn } = useAuth()
   const [callbackData] = useState(() => {
     const values = new URLSearchParams(window.location.hash.slice(1))
-    return { token: values.get('token'), user: values.get('user'), error: values.get('error') }
+    return { user: values.get('user'), error: values.get('error') }
   })
   const [error, setError] = useState(() => {
-    if (callbackData.token && callbackData.user) return ''
+    if (callbackData.user) return ''
     return callbackData.error || 'Google sign-in could not be completed. Please try again.'
   })
 
   useEffect(() => {
     window.history.replaceState({}, '', '/auth/callback')
-    if (!callbackData.token || !callbackData.user) return
+    if (!callbackData.user) return
 
     let active = true
     Promise.resolve()
-      .then(() => signIn(callbackData.token, callbackData.user))
+      .then(() => signIn(callbackData.user))
       .then(() => {
         if (active) navigate('/dashboard', { replace: true })
       })

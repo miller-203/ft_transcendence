@@ -1,5 +1,5 @@
-export const AUTH_TOKEN_KEY = 'token'
 export const AUTH_USER_KEY = 'learnhub_user'
+const LEGACY_TOKEN_KEY = 'token'
 
 export function readStoredUser() {
   try {
@@ -9,19 +9,17 @@ export function readStoredUser() {
   }
 }
 
-export function saveAuthSession(token, user) {
-  if (typeof token !== 'string' || token.split('.').length !== 3 || token.split('.').some((part) => !part)) {
-    throw new Error('Invalid authentication token')
-  }
-  window.localStorage.removeItem(AUTH_TOKEN_KEY)
+export function saveAuthSession(user) {
+  window.localStorage.removeItem(LEGACY_TOKEN_KEY)
   window.localStorage.removeItem(AUTH_USER_KEY)
-  window.sessionStorage.setItem(AUTH_TOKEN_KEY, token)
+  window.sessionStorage.removeItem(LEGACY_TOKEN_KEY)
   window.sessionStorage.setItem(AUTH_USER_KEY, typeof user === 'string' ? user : JSON.stringify(user))
+  window.dispatchEvent(new Event('auth-session-changed'))
 }
 
 export function clearAuthSession() {
-  window.localStorage.removeItem(AUTH_TOKEN_KEY)
+  window.localStorage.removeItem(LEGACY_TOKEN_KEY)
   window.localStorage.removeItem(AUTH_USER_KEY)
-  window.sessionStorage.removeItem(AUTH_TOKEN_KEY)
+  window.sessionStorage.removeItem(LEGACY_TOKEN_KEY)
   window.sessionStorage.removeItem(AUTH_USER_KEY)
 }

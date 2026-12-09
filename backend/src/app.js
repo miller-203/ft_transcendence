@@ -29,7 +29,7 @@ const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,https
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use("/uploads", express.static(uploadPath, {
     fallthrough: false,
     index: false,
