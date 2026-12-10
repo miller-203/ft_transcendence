@@ -2,7 +2,7 @@ const {rateLimit} = require("express-rate-limit");
 
 const loginLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 5,
+    limit: 10,
 
     skip:() => process.env.NODE_ENV === "test",
 

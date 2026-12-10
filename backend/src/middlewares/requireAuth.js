@@ -1,20 +1,27 @@
 const { prisma } = require("../config/prisma");
 const { verifyToken } = require("../lib/jwt");
+const { readAuthCookie, isTrustedOrigin } = require("../lib/authCookie");
 
 async function requireAuth(req, res, next) {
 
     const authorization = req.get("Authorization") || "";
     const [scheme, token, extra] = authorization.split(" ");
-    if (scheme !== "Bearer" || !token || extra) {
+    const bearerToken = scheme === "Bearer" && token && !extra ? token : "";
+    const cookieToken = readAuthCookie(req);
+    const authToken = bearerToken || cookieToken;
+    if (!authToken) {
         return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (!bearerToken && req.get("Origin") && !["GET", "HEAD", "OPTIONS"].includes(req.method) && !isTrustedOrigin(req)) {
+        return res.status(403).json({ error: "Request origin is not allowed" });
     }
 
     let userId;
     try {
-        ({ userId } = verifyToken(token));
-        console.log("Decoded userId:", userId);
+        ({ userId } = verifyToken(authToken));
     } catch {
-        return res.status(401).json({ error: "Unauthorized gg" });
+        return res.status(401).json({ error: "Unauthorized" });
     }
 
     try {
@@ -35,11 +42,7 @@ async function requireAuth(req, res, next) {
         return next();
     }
     catch (error){
-
-        console.error("Database error:", error);
-        return res.status(500).json({
-            error: "Internal Server Error"
-        });
+        return next(error);
     }
 }
 

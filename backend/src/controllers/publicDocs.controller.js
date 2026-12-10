@@ -7,7 +7,7 @@ function getDocs(req, res)
         authentication: {
             type: "API Key",
             header: "x-api-key",
-            howToGet: "Log in with JWT and call POST /api/keys"
+            howToGet: "Log in to LearnHub and call POST /api/keys. The browser session uses an HttpOnly cookie."
         },
         rateLimit: {
             windowSeconds: 60,
