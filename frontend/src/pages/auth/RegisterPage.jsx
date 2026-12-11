@@ -11,8 +11,7 @@ const labelClass = 'text-[11px] font-bold text-slate-700'
 
 export default function RegisterPage({ navigate }) {
   const { signIn } = useAuth()
-  const [form, setForm] = useState({ avatar: null, firstName: '', lastName: '', username: '', email: '', bio: '', password: '', type: 'STUDENT' })
-  const [avatarPreview, setAvatarPreview] = useState('')
+  const [form, setForm] = useState({ avatar: '/avatars/avatar-1.svg', firstName: '', lastName: '', username: '', email: '', bio: '', password: '', type: 'STUDENT' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -54,45 +53,19 @@ export default function RegisterPage({ navigate }) {
           <p className="mb-1 text-[10px] font-extrabold tracking-[0.16em] text-violet-700">GET STARTED</p>
           <h1 id="register-title" className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl mb-8 mt-2">Create your account</h1>
           <form onSubmit={submit}>
-            <div className="flex flex-col items-center justify-center align-center mb-6 gap-3">
-              <label className={labelClass}>Avatar</label>
-
-              <label
-                htmlFor="avatar"
-                className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-dashed border-gray-400 cursor-pointer hover:border-blue-500 transition group"
-              >
-                {avatarPreview ? (
-                  <img
-                    src={avatarPreview}
-                    alt="Avatar preview"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
-                    <span className="text-2xl">+</span>
-                    <span className="text-xs">Upload</span>
-                  </div>
-                )}
-
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs transition">
-                  Change
-                </div>
-              </label>
-
-              <input
-                type="file"
-                id="avatar"
-                name="avatar"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    setForm((current) => ({ ...current, avatar: file }))
-                    setAvatarPreview(URL.createObjectURL(file))
-                  }
-                }}
-              />
+            <div className="mb-6 flex flex-col items-center gap-3">
+              <span className={labelClass}>Choose your avatar</span>
+              <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Choose your avatar">
+                {Array.from({ length: 8 }, (_, index) => {
+                  const avatar = `/avatars/avatar-${index + 1}.svg`
+                  const selected = form.avatar === avatar
+                  return (
+                    <button key={avatar} type="button" role="radio" aria-checked={selected} aria-label={`Avatar ${index + 1}`} onClick={() => setForm((current) => ({ ...current, avatar }))} className={`h-12 w-12 overflow-hidden rounded-full border-2 transition ${selected ? 'border-violet-600 ring-2 ring-violet-200' : 'border-transparent hover:border-slate-300'}`}>
+                      <img src={avatar} alt="" className="h-full w-full" />
+                    </button>
+                  )
+                })}
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-x-3 gap-y-4.5">
               <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="firstName">First name</label><input className={inputClass} id="firstName" name="firstName" autoComplete="given-name" required maxLength="100" value={form.firstName} onChange={update} placeholder="First name" /></div>
