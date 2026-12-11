@@ -1,6 +1,7 @@
 const { z } = require("zod");
 
 const passwordBytes = (value) => Buffer.byteLength(value, "utf8") <= 72;
+const presetAvatars = Array.from({ length: 8 }, (_, index) => `/avatars/avatar-${index + 1}.svg`);
 
 const registerSchema = z.object({
     firstName: z.string().trim().min(1, "First name is required").max(100, "First name must be at most 100 characters"),
@@ -10,6 +11,7 @@ const registerSchema = z.object({
     password: z.string().min(8, "Password must be at least 8 characters").refine(passwordBytes, "Password must be at most 72 bytes"),
     type: z.enum(["STUDENT", "TEACHER"], { error: "Type must be STUDENT or TEACHER" }),
     bio: z.string().trim().max(2000, "Bio must be at most 2000 characters").nullable().optional(),
+    avatar: z.enum(presetAvatars).nullable().optional(),
     role: z.never({ error: "Role is assigned by the server" }).optional(),
     status: z.never({ error: "Status is assigned by the server" }).optional(),
 }).strip();
