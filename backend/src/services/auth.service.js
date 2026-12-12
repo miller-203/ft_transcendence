@@ -77,6 +77,7 @@ async function loginWithGoogle(profile) {
         const password = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
         user = await prisma.user.create({
             data: {
+                id: crypto.randomUUID(),
                 firstName,
                 lastName,
                 username: baseUsername,

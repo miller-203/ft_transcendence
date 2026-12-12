@@ -32,6 +32,7 @@ const profileFields = {
 };
 
 const userFields = {
+    id: true,
     username: true,
     status: true,
     role: true,
