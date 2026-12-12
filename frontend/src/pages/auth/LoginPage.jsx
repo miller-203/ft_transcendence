@@ -28,7 +28,11 @@ export default function LoginPage({ navigate }) {
     try {
       const result = await authRequest('login', parsed.data)
       signIn(result.user)
-      navigate('/dashboard')
+      if (result.user.role === 'admin') {
+        navigate('/admin')
+      } else {
+        navigate('/dashboard')
+      }
     } catch (err) {
       setError(err.message)
     } finally {
