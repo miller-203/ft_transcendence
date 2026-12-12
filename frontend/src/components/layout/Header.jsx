@@ -1,8 +1,9 @@
+function Header({ user, onSignOut }) {
+  const initials = `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase()
 
-function Header() {
   return (
     <header className="app-header">
-      <a className="brand" href="#">
+      <a className="brand" href="/dashboard">
         <span className="brand-icon">L</span>
         <span>LearnHub</span>
       </a>
@@ -27,10 +28,11 @@ function Header() {
           aria-label="Notifications"
         >
           ♧
-          <span className="notification-count">3</span>
         </button>
 
-        <div className="header-avatar">SA</div>
+        <div className="header-avatar">{initials}</div>
+
+        <button type="button" onClick={onSignOut}>Sign out</button>
       </div>
     </header>
   )
