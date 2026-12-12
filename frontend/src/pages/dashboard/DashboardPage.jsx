@@ -1,6 +1,10 @@
-import useAuth from '../../hooks/useAuth'
-import { API_URL } from '../../config/env'
+import Footer from '../../components/layout/Footer'
+import Header from '../../components/layout/Header'
+import Sidebar from '../../components/layout/Sidebar'
 import WelcomeSection from '../../components/features/dashboard/WelcomeSection'
+import { API_URL } from '../../config/env'
+import useAuth from '../../hooks/useAuth'
+import '../../assets/styles/dashboard.css'
 
 export default function DashboardPage({ navigate }) {
   const { user, signOut: clearSession } = useAuth()
@@ -12,18 +16,19 @@ export default function DashboardPage({ navigate }) {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-6 sm:px-12 lg:px-24">
-      <header className="flex h-20 items-center justify-between border-b border-slate-200">
-        <a className="text-xl font-extrabold tracking-tight text-violet-950" href="/dashboard">LearnHub</a>
-        <button
-          className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50"
-          onClick={signOut}
-        >
-          Sign out
-        </button>
-      </header>
-      <WelcomeSection user={user} />
-    </main>
+    <div className="student-home">
+      <Header user={user} onSignOut={signOut} />
+
+      <div className="dashboard-layout">
+        <Sidebar />
+
+        <main className="main-content">
+          <WelcomeSection name={user.firstName || user.username || 'learner'} />
+        </main>
+      </div>
+
+      <Footer />
+    </div>
   )
 }
 
