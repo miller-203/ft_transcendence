@@ -23,7 +23,7 @@ export default function SiteHeader({ user, isAuthenticated, navigate }) {
         <a href="/terms-of-service" onClick={(event) => { event.preventDefault(); navigate('/terms-of-service') }} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-violet-50 hover:text-violet-800">Terms</a>
       </nav>
 
-      {isAuthenticated ? <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      {/* {isAuthenticated ? <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <div className="hidden items-center gap-2 sm:flex">
           <img src={user.avatar || '/avatars/avatar-1.svg'} alt="" className="h-9 w-9 rounded-full bg-violet-50 object-cover" />
           <span className="max-w-36 truncate text-sm font-semibold text-slate-700">{user.username || user.firstName || 'Learner'}</span>
@@ -32,7 +32,7 @@ export default function SiteHeader({ user, isAuthenticated, navigate }) {
       </div> : <div className="flex shrink-0 items-center gap-2">
         <button onClick={() => navigate('/login')} className="rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">Log in</button>
         <button onClick={() => navigate('/register')} className="rounded-lg bg-violet-700 px-3 py-2 text-sm font-bold text-white transition hover:bg-violet-800 sm:px-4">Get started</button>
-      </div>}
+      </div>} */}
     </div>
   </header>
 }

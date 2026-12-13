@@ -54,7 +54,7 @@ export default function App() {
   }, [isAuthenticated, user.id, verificationAttempt])
 
   const currentSession = isAuthenticated && rejectedUserId !== user.id && verifiedUserId === user.id
-  const route = matchRoute(pathname, currentSession)
+  const route = matchRoute(pathname, currentSession, user.role)
   useEffect(() => {
     if (route.redirect) navigate(route.redirect, { replace: true })
   }, [route.redirect, navigate])
