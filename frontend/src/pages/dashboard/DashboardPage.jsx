@@ -1,6 +1,7 @@
 import useAuth from '../../hooks/useAuth'
 import { API_URL } from '../../config/env'
 import WelcomeSection from '../../components/features/dashboard/WelcomeSection'
+import ContinueLearning from '../../components/features/dashboard/ContinueLearning'
 import BrowseCourses from '../../components/features/dashboard/BrowseCourses'
 
 export default function DashboardPage({ navigate }) {
@@ -24,6 +25,7 @@ export default function DashboardPage({ navigate }) {
         </button>
       </header>
       <WelcomeSection user={user} />
+      <ContinueLearning />
       <BrowseCourses />
     </main>
   )
