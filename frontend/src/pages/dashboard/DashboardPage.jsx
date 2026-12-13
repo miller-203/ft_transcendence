@@ -16,7 +16,7 @@ export default function DashboardPage({ navigate }) {
   const title = active === 'profile' ? 'Profile settings' : active === 'lessons' ? 'My lessons' : 'Your learning space'
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-4 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-[1440px] gap-5 lg:grid-cols-[220px_minmax(0,1fr)_280px]">
+      <div className="mx-auto grid max-w-[100%] gap-5 lg:grid-cols-[220px_minmax(0,1fr)_280px]">
         <LeftNavbar active={active} onNavigate={setActive} onLogout={signOut} canManage={user.role === 'ADMIN' || user.role === 'MODERATOR'} onOpenAdmin={() => navigate('/admin')} />
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
