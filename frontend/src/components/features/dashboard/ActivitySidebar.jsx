@@ -1,96 +1,141 @@
+import { useEffect, useState } from 'react'
+import { apiRequest } from '../../../api/client'
 
-import { notifications, friends } from './data/studentData'
+function normalizeFriendsList(payload) {
+  if (Array.isArray(payload)) return payload
+  if (Array.isArray(payload?.friends)) return payload.friends
+  if (Array.isArray(payload?.data)) return payload.data
+  return []
+}
 
-function Notifications() {
+function getFriendDisplayName(friend) {
+  const fullName = [friend.firstName, friend.lastName].filter(Boolean).join(' ').trim()
+  return fullName || friend.username || friend.email || 'User'
+}
+
+function getInitials(name) {
+  const parts = String(name || 'U')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+  if (parts.length === 0) return 'U'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+}
+
+function FriendsSection() {
+  const [friends, setFriends] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let isCancelled = false
+
+    async function loadFriends() {
+      setLoading(true)
+      setError('')
+
+      try {
+        const data = await apiRequest('/api/users/friends')
+        if (isCancelled) return
+        setFriends(normalizeFriendsList(data))
+      } catch (err) {
+        if (isCancelled) return
+        setFriends([])
+        setError(err.message || 'Unable to load friends from the server.')
+      } finally {
+        if (!isCancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadFriends()
+
+    return () => {
+      isCancelled = true
+    }
+  }, [])
+
   return (
-    <section className="activity-card">
-      <div className="activity-heading">
-        <h2>Notifications</h2>
-        <button type="button" className="text-button">
-          Mark all as read
-        </button>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-base font-bold text-slate-900">Friends</h2>
+        <span className="text-xs font-medium text-slate-400">GET /api/users/friends</span>
       </div>
 
-      {notifications.map((notification) => (
-        <div className="notification-item" key={notification.id}>
-          <span
-            className="notification-dot"
-            style={{ backgroundColor: notification.dot }}
-          />
-
-          <div>
-            <p>{notification.text}</p>
-            <span>{notification.when}</span>
-          </div>
+      {loading ? (
+        <p className="py-4 text-sm text-slate-500">Loading friends...</p>
+      ) : error ? (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-5 text-rose-800">
+          {error}
         </div>
-      ))}
+      ) : friends.length === 0 ? (
+        <p className="py-4 text-sm text-slate-500">No friends found in your account yet.</p>
+      ) : (
+        <ul className="space-y-3">
+          {friends.map((friend, index) => {
+            const target = friend.friend || friend
+            const name = getFriendDisplayName(target)
+            const key = friend.id || target.id || `${name}-${index}`
+            const online = Boolean(target.isOnline)
+
+            return (
+              <li
+                key={key}
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-2.5"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-800">
+                    {getInitials(name)}
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
+                        online ? 'bg-emerald-500' : 'bg-slate-300'
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{name}</p>
+                    <p className="text-xs text-slate-500">
+                      {target.username ? `@${target.username}` : online ? 'Online' : 'Offline'}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }
 
-function Friends() {
+function BackendFeatureNotice({ title, description }) {
   return (
-    <section className="activity-card">
-      <div className="activity-heading">
-        <h2>Friends</h2>
-        <a href="#">Open chat</a>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-base font-bold text-slate-900">{title}</h2>
+        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+          Backend pending
+        </span>
       </div>
-
-      {friends.map((friend) => (
-        <div className="friend-item" key={friend.id}>
-          <div
-            className="friend-avatar"
-            style={{
-              backgroundColor: friend.tint,
-            }}
-          >
-            {friend.initials}
-
-            <span
-              className="friend-status"
-              style={{ backgroundColor: friend.dot }}
-            />
-          </div>
-
-          <div className="friend-info">
-            <strong>{friend.name}</strong>
-            <span>{friend.state}</span>
-          </div>
-        </div>
-      ))}
-
-      <FriendRequest />
+      <p className="text-xs leading-5 text-slate-500">{description}</p>
     </section>
-  )
-}
-
-function FriendRequest() {
-  return (
-    <div className="friend-request">
-      <strong>Friend request</strong>
-
-      <div className="request-row">
-        <span>Omar K. wants to connect</span>
-
-        <div className="request-actions">
-          <button type="button" className="accept-button">
-            Accept
-          </button>
-
-          <button type="button" className="decline-button">
-            Decline
-          </button>
-        </div>
-      </div>
-    </div>
   )
 }
 
 function ActivitySidebar() {
   return (
-    <aside className="activity-sidebar" aria-label="Activity">
-      <Notifications />
-      <Friends />
+    <aside className="space-y-5" aria-label="Activity sidebar">
+      <FriendsSection />
+      <BackendFeatureNotice
+        title="Notifications"
+        description="No notifications endpoint or Notification model exists yet in the backend schema."
+      />
+      <BackendFeatureNotice
+        title="Recent Activity"
+        description="No activity log endpoint or Activity model exists yet in the backend schema."
+      />
     </aside>
   )
 }
