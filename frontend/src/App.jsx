@@ -4,6 +4,7 @@ import useAuth from './hooks/useAuth'
 import useBrowserRouter from './hooks/useBrowserRouter'
 import { API_URL } from './config/env'
 import { clearAuthSession } from './config/authStorage'
+import SiteHeader from './components/layout/SiteHeader'
 
 export default function App() {
   const { pathname, navigate } = useBrowserRouter()
@@ -70,5 +71,9 @@ export default function App() {
   }
   if ((isAuthenticated && rejectedUserId !== user.id && !currentSession) || route.redirect) return null
   const Page = route.component
-  return <Page navigate={navigate} />
+  const showHeader = !['/login', '/register'].includes(pathname)
+  return <>
+    {showHeader && <SiteHeader user={user} isAuthenticated={currentSession} navigate={navigate} />}
+    <Page navigate={navigate} />
+  </>
 }

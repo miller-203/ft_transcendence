@@ -80,6 +80,9 @@ async function addUser(req, res, next) {
         const user = await registerUser(req.body);
         return res.status(201).json({ user });
     } catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({ error: "Username or email already exists" });
+        }
         return next(error);
     }
 }

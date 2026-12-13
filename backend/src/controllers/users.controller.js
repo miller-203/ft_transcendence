@@ -28,8 +28,8 @@ async function getProfileById(req, res) {
 }
 
 async function getFriendById(req, res) {
-    const userId = Number(req.user?.id);
-    if (!Number.isInteger(userId) || userId <= 0) {
+    const userId = req.user?.id;
+    if (typeof userId !== "string" || !userId) {
         return res.status(400).json({
             error: "Invalid user id"
         });
