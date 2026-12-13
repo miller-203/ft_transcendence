@@ -1,186 +1,222 @@
-
-import { useState } from 'react'
-import { courses } from './data/studentData'
-
-function CourseFilters({ onFilterChange, onReset }) {
-  return (
-    <div className="course-filters">
-      <div className="filter-field">
-        <label htmlFor="category">Category</label>
-        <select
-          id="category"
-          onChange={(event) =>
-            onFilterChange('category', event.target.value)
-          }
-        >
-          <option value="All categories">All categories</option>
-          <option value="Programming">Programming</option>
-          <option value="Languages">Languages</option>
-          <option value="Science">Science</option>
-        </select>
-      </div>
-
-      <div className="filter-field">
-        <label htmlFor="teacher">Teacher</label>
-        <select
-          id="teacher"
-          onChange={(event) =>
-            onFilterChange('teacher', event.target.value)
-          }
-        >
-          <option value="Any teacher">Any teacher</option>
-          <option value="Dr. Amal Idrissi">Dr. Amal Idrissi</option>
-          <option value="Marc Lefevre">Marc Lefevre</option>
-        </select>
-      </div>
-
-      <div className="filter-field">
-        <label htmlFor="sort">Sort by</label>
-        <select
-          id="sort"
-          onChange={(event) =>
-            onFilterChange('sort', event.target.value)
-          }
-        >
-          <option value="Newest first">Newest first</option>
-          <option value="Title A to Z">Title A to Z</option>
-          <option value="Teacher">Teacher</option>
-        </select>
-      </div>
-
-      <button type="button" className="reset-button" onClick={onReset}>
-        Reset filters
-      </button>
-    </div>
-  )
-}
+import { useEffect, useState } from 'react'
+import { apiRequest } from '../../../api/client'
+import { PUBLIC_API_KEY } from '../../../config/env'
 
 function CourseCard({ course }) {
+  const teacherName = course.teacher?.username || 'Unknown instructor'
+  const lessonsCount = typeof course.lessonsCount === 'number' ? course.lessonsCount : 0
+
   return (
-    <article className="course-card">
-      <div
-        className="course-cover"
-        style={{ backgroundColor: course.tint }}
-      >
-        <span>{course.category}</span>
-      </div>
-
-      <div className="course-info">
-        <h3>{course.title}</h3>
-        <p>{course.blurb}</p>
-
-        <div className="course-meta">
-          <span>
-            {course.teacher} · {course.lessons} lessons
+    <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-violet-200 hover:shadow-md">
+      <div>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+            {course.level || 'All levels'}
           </span>
-
-          <span style={{ color: course.statusColor }}>
-            {course.status}
+          <span className="text-xs font-medium text-slate-500">
+            {lessonsCount} {lessonsCount === 1 ? 'lesson' : 'lessons'}
           </span>
         </div>
+        <h3 className="text-base font-bold text-slate-900">{course.title}</h3>
+      </div>
+
+      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+        <span>By {teacherName}</span>
+        <span className="font-semibold text-violet-700">Course ID: {course.id.slice(0, 8)}</span>
       </div>
     </article>
   )
 }
 
-function Pagination() {
-  const [currentPage, setCurrentPage] = useState(1)
+function Pagination({ currentPage, totalPages, onPageChange }) {
+  if (totalPages <= 1) return null
+
+  const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
 
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
       <button
         type="button"
-        disabled={currentPage === 1}
-        onClick={() => setCurrentPage(currentPage - 1)}
+        disabled={currentPage <= 1}
+        onClick={() => onPageChange(currentPage - 1)}
+        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Prev
+        Previous
       </button>
 
-      {[1, 2, 3].map((page) => (
+      {pages.map((pageNumber) => (
         <button
+          key={pageNumber}
           type="button"
-          key={page}
-          className={currentPage === page ? 'current-page' : ''}
-          aria-current={currentPage === page ? 'page' : undefined}
-          onClick={() => setCurrentPage(page)}
+          onClick={() => onPageChange(pageNumber)}
+          className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+            pageNumber === currentPage
+              ? 'bg-violet-700 text-white'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
         >
-          {page}
+          {pageNumber}
         </button>
       ))}
 
       <button
         type="button"
-        disabled={currentPage === 3}
-        onClick={() => setCurrentPage(currentPage + 1)}
+        disabled={currentPage >= totalPages}
+        onClick={() => onPageChange(currentPage + 1)}
+        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Next
       </button>
-    </nav>
+    </div>
   )
 }
 
 function BrowseCourses() {
-  const [filters, setFilters] = useState({
-    category: 'All categories',
-    teacher: 'Any teacher',
-    sort: 'Newest first',
-  })
+  const [courses, setCourses] = useState([])
+  const [searchInput, setSearchInput] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedLevel, setSelectedLevel] = useState('All')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  function handleFilterChange(name, value) {
-    setFilters((previousFilters) => ({
-      ...previousFilters,
-      [name]: value,
-    }))
+  useEffect(() => {
+    let isCancelled = false
+
+    async function loadCourses() {
+      if (!PUBLIC_API_KEY) {
+        setCourses([])
+        setTotalPages(1)
+        setError(
+          'Missing VITE_PUBLIC_API_KEY in frontend/.env. Generate an API key on /public-api or ask the backend team to expose a student session endpoint for listing courses.'
+        )
+        setLoading(false)
+        return
+      }
+
+      setLoading(true)
+      setError('')
+
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: '6',
+      })
+
+      if (selectedLevel !== 'All') {
+        params.set('level', selectedLevel)
+      }
+      if (searchQuery.trim()) {
+        params.set('search', searchQuery.trim())
+      }
+
+      try {
+        const data = await apiRequest(`/api/public/courses?${params.toString()}`, {
+          headers: {
+            'x-api-key': PUBLIC_API_KEY,
+          },
+        })
+
+        if (isCancelled) return
+
+        setCourses(Array.isArray(data.courses) ? data.courses : [])
+        setTotalPages(data.pagination?.totalPages || 1)
+      } catch (err) {
+        if (isCancelled) return
+        setCourses([])
+        setTotalPages(1)
+        setError(err.message || 'Failed to load courses.')
+      } finally {
+        if (!isCancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadCourses()
+
+    return () => {
+      isCancelled = true
+    }
+  }, [currentPage, selectedLevel, searchQuery])
+
+  function handleSearchSubmit(event) {
+    event.preventDefault()
+    setCurrentPage(1)
+    setSearchQuery(searchInput)
   }
 
-  function resetFilters() {
-    setFilters({
-      category: 'All categories',
-      teacher: 'Any teacher',
-      sort: 'Newest first',
-    })
-  }
-
-  let filteredCourses = courses.filter((course) => {
-    const matchesCategory =
-      filters.category === 'All categories' ||
-      course.category === filters.category
-
-    const matchesTeacher =
-      filters.teacher === 'Any teacher' ||
-      course.teacher === filters.teacher
-
-    return matchesCategory && matchesTeacher
-  })
-
-  if (filters.sort === 'Title A to Z') {
-    filteredCourses = [...filteredCourses].sort((a, b) =>
-      a.title.localeCompare(b.title)
-    )
-  }
-
-  if (filters.sort === 'Teacher') {
-    filteredCourses = [...filteredCourses].sort((a, b) =>
-      a.teacher.localeCompare(b.teacher)
-    )
+  function handleLevelChange(event) {
+    setSelectedLevel(event.target.value)
+    setCurrentPage(1)
   }
 
   return (
-    <section className="browse-section">
-      <h2>Browse courses</h2>
+    <section className="mx-auto mt-10 max-w-5xl pb-12">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Browse Courses</h2>
+          <p className="mt-1 text-sm text-slate-500">Explore available courses from the LearnHub catalog.</p>
+        </div>
 
-      <CourseFilters
-        onFilterChange={handleFilterChange}
-        onReset={resetFilters}
-      />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <form onSubmit={handleSearchSubmit} className="flex gap-2">
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Search by title..."
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-violet-600 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800"
+            >
+              Search
+            </button>
+          </form>
 
-      <div className="course-grid">
-        {filteredCourses.map((course) => (
-          <CourseCard key={course.id} course={course} />
-        ))}
+          <select
+            value={selectedLevel}
+            onChange={handleLevelChange}
+            aria-label="Filter by level"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-violet-600 focus:outline-none"
+          >
+            <option value="All">All levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
       </div>
 
-      <Pagination />
+      {loading ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          Loading courses...
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+          {error}
+        </div>
+      ) : courses.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          No courses found in the database for your current filters.
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {courses.map((course) => (
+              <CourseCard key={course.id} course={course} />
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </>
+      )}
     </section>
   )
 }
