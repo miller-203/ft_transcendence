@@ -128,14 +128,14 @@ function ActivitySidebar() {
   return (
     <aside className="space-y-5" aria-label="Activity sidebar">
       <FriendsSection />
-      <BackendFeatureNotice
+      {/* <BackendFeatureNotice
         title="Notifications"
         description="No notifications endpoint or Notification model exists yet in the backend schema."
-      />
-      <BackendFeatureNotice
+      /> */}
+      {/* <BackendFeatureNotice
         title="Recent Activity"
         description="No activity log endpoint or Activity model exists yet in the backend schema."
-      />
+      /> */}
     </aside>
   )
 }

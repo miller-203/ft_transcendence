@@ -1,12 +1,27 @@
-function Header({ user, onSignOut }) {
-  const initials = `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase()
+function Header({ user, viewBadge, onSignOut, navigate }) {
+  const initials = `${user?.firstName?.[0] ?? user?.username?.[0] ?? 'U'}${user?.lastName?.[0] ?? ''}`.toUpperCase()
 
   return (
     <header className="app-header">
-      <a className="brand" href="/dashboard">
+      <a
+        className="brand"
+        href="/dashboard"
+        onClick={(e) => {
+          if (navigate) {
+            e.preventDefault()
+            navigate('/dashboard')
+          }
+        }}
+      >
         <span className="brand-icon">L</span>
         <span>LearnHub</span>
       </a>
+
+      {viewBadge && (
+        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+          {viewBadge}
+        </span>
+      )}
 
       <div className="header-search">
         <span>⌕</span>
