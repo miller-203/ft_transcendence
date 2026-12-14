@@ -5,7 +5,7 @@ export default function ConfirmationDialog({ title, message, confirmLabel = 'Con
       <p className="mt-2 text-sm leading-6 text-neutral-600">{message}</p>
       <div className="mt-6 flex justify-end gap-2 border-t border-neutral-100 pt-4">
         <button type="button" onClick={onClose} className="rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50">Cancel</button>
-        <button type="button" onClick={onConfirm} className="rounded-lg bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-800">{confirmLabel}</button>
+        <button type="button" onClick={onConfirm} className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800">{confirmLabel}</button>
       </div>
     </section>
   </div>

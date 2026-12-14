@@ -40,7 +40,7 @@ async function logins(req, res, next) {
     }
 }
 
-async function getReports(req, res, next) {
+async function sendPage(req, res, next, list) {
     const page = Number(req.query.page ?? 1);
     const pageSize = Number(req.query.pageSize ?? 10);
     if (!Number.isSafeInteger(page) || page < 1 ||
@@ -48,10 +48,17 @@ async function getReports(req, res, next) {
         return res.status(400).json({ error: "Invalid query parameters" });
     }
     try {
-        return res.json(await getAdminReports({ page, pageSize }));
+        const includeNext = req.query.pagination === "true";
+        const rows = await list({ page, pageSize, includeNext });
+        if (!includeNext) return res.json(rows);
+        return res.json({ rows: rows.slice(0, pageSize), hasNext: rows.length > pageSize });
     } catch (error) {
         return next(error);
     }
+}
+
+function getReports(req, res, next) {
+    return sendPage(req, res, next, getAdminReports);
 }
 
 async function editReport(req, res, next) {
@@ -70,18 +77,8 @@ async function editReport(req, res, next) {
     }
 }
 
-async function getUsers(req, res, next) {
-    const page = Number(req.query.page ?? 1);
-    const pageSize = Number(req.query.pageSize ?? 10);
-    if (!Number.isSafeInteger(page) || page < 1 ||
-        !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 20) {
-        return res.status(400).json({ error: "Invalid query parameters" });
-    }
-    try {
-        return res.json(await listUsers({ page, pageSize }));
-    } catch (error) {
-        return next(error);
-    }
+function getUsers(req, res, next) {
+    return sendPage(req, res, next, listUsers);
 }
 
 async function addUser(req, res, next) {
@@ -160,18 +157,8 @@ async function removeUser(req, res, next) {
     }
 }
 
-async function getCourses(req, res, next) {
-    const page = Number(req.query.page ?? 1);
-    const pageSize = Number(req.query.pageSize ?? 10);
-    if (!Number.isSafeInteger(page) || page < 1 ||
-        !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 20) {
-        return res.status(400).json({ error: "Invalid query parameters" });
-    }
-    try {
-        return res.json(await listCourses({ page, pageSize }));
-    } catch (error) {
-        return next(error);
-    }
+function getCourses(req, res, next) {
+    return sendPage(req, res, next, listCourses);
 }
 
 async function getCourse(req, res, next) {

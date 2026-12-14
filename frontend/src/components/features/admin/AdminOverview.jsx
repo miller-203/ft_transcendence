@@ -3,15 +3,15 @@ import LoginChart from './LoginChart'
 const panelClass = 'min-w-0 rounded-[11px] border border-neutral-200 bg-white p-[21px] transition hover:shadow-lg max-[700px]:p-4'
 const headingClass = 'flex items-start justify-between gap-3'
 const headingTitleClass = 'm-0 text-[13px] font-semibold'
-const headingSubClass = 'mt-[5px] text-[10px] text-neutral-400'
+const headingSubClass = 'mt-[5px] text-[11px] text-slate-600'
 const iconClass = 'grid h-[30px] w-[30px] place-items-center rounded-lg bg-neutral-100 text-[15px] text-neutral-600'
-const textButtonClass = 'cursor-pointer border-0 bg-transparent text-[11px] font-semibold text-neutral-700 hover:text-neutral-400'
+const textButtonClass = 'cursor-pointer border-0 bg-transparent text-[11px] font-semibold text-neutral-700 hover:text-slate-600'
 
 function MetricCard({ label, value, note, icon }) {
   return <article className="relative rounded-[11px] border px-4 py-3 transition hover:shadow-lg border-neutral-200 bg-white text-neutral-950">
-    <div className="flex items-center justify-between text-xs font-medium max-[700px]:text-[10px] text-neutral-500"><span>{label}</span><span className="absolute right-4 top-1/2 -translate-y-1/2 grid h-[31px] w-[31px] place-items-center rounded-lg border text-base max-[700px]:h-[26px] max-[700px]:w-[26px] max-[700px]:text-[13px] border-neutral-200 text-neutral-800">{icon}</span></div>
+    <div className="flex items-center justify-between text-xs font-medium max-[700px]:text-[11px] text-slate-700"><span>{label}</span><span className="absolute right-4 top-1/2 -translate-y-1/2 grid h-[31px] w-[31px] place-items-center rounded-lg border text-base max-[700px]:h-[26px] max-[700px]:w-[26px] max-[700px]:text-[13px] border-neutral-200 text-neutral-800">{icon}</span></div>
     <strong className="mt-1 block text-[24px] font-semibold leading-none tracking-[-1.1px]">{value ?? '—'}</strong>
-    <span className="mt-1 block text-[10px] max-[700px]:text-[9px] text-neutral-400">{note}</span>
+    <span className="mt-1 block text-[11px] max-[700px]:text-[11px] text-slate-600">{note}</span>
   </article>
 }
 
@@ -35,13 +35,13 @@ export default function AdminOverview({ overview, logins, reports, onNavigate })
       <LoginChart data={logins} />
     </section>
 
-    <section className="-mb-[15px] flex items-center justify-between gap-3 max-[420px]:items-start"><div><h2 className="m-0 text-base font-semibold tracking-tight max-[700px]:text-sm">Community overview</h2><p className="mt-[5px] text-[11px] text-neutral-400 max-[700px]:max-w-[250px] max-[700px]:text-[10px] max-[700px]:leading-relaxed">Live totals from your LearnHub workspace.</p></div><button className={textButtonClass} onClick={() => onNavigate('Users')}>Manage users <span className="ml-1">→</span></button></section>
+    <section className="-mb-[15px] flex items-center justify-between gap-3 max-[420px]:items-start"><div><h2 className="m-0 text-base font-semibold tracking-tight max-[700px]:text-sm">Community overview</h2><p className="mt-[5px] text-[11px] text-slate-600 max-[700px]:max-w-[250px] max-[700px]:text-[11px] max-[700px]:leading-relaxed">Live totals from your LearnHub workspace.</p></div><button className={textButtonClass} onClick={() => onNavigate('Users')}>Manage users <span className="ml-1">→</span></button></section>
     <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] gap-[13px] max-[1100px]:grid-cols-1">
       <article className={`${panelClass} min-h-[225px]`}>
         <div className={headingClass}><div><h3 className={headingTitleClass}>Access roles</h3><p className={headingSubClass}>Members by workspace permission level</p></div><span className={iconClass}>◉</span></div>
-        <div className="mb-3 mt-6 flex items-baseline gap-2"><strong className="text-[25px] font-semibold tracking-tight">{overview?.totalUsers ?? '—'}</strong><span className="text-[10px] text-neutral-400">Total accounts</span></div>
+        <div className="mb-3 mt-6 flex items-baseline gap-2"><strong className="text-[25px] font-semibold tracking-tight">{overview?.totalUsers ?? '—'}</strong><span className="text-[11px] text-slate-600">Total accounts</span></div>
         <div className="flex h-2 w-full gap-[3px] overflow-hidden rounded-full bg-neutral-100" aria-label="Workspace permission levels"><span className="h-full min-w-0 rounded-full bg-neutral-900" style={{ width: `${total ? (regularUsers / total) * 100 : 0}%` }} /><span className="h-full min-w-0 rounded-full bg-neutral-500" style={{ width: `${total ? ((overview?.moderators || 0) / total) * 100 : 0}%` }} /><span className="h-full min-w-0 rounded-full bg-neutral-300" style={{ width: `${total ? ((overview?.admins || 0) / total) * 100 : 0}%` }} /></div>
-        <div className="mt-5 grid grid-cols-2 gap-x-[22px] gap-y-[15px] max-[700px]:gap-y-[13px]">{roles.map((item) => <div key={item.label} className="flex items-center gap-[7px] text-[10px] text-neutral-500"><i className={`h-[7px] w-[7px] rounded-full ${item.dot}`} /><span>{item.label}</span><strong className="ml-auto text-[11px] text-neutral-800">{item.value}</strong></div>)}</div>
+        <div className="mt-5 grid grid-cols-2 gap-x-[22px] gap-y-[15px] max-[700px]:gap-y-[13px]">{roles.map((item) => <div key={item.label} className="flex items-center gap-[7px] text-[11px] text-slate-700"><i className={`h-[7px] w-[7px] rounded-full ${item.dot}`} /><span>{item.label}</span><strong className="ml-auto text-[11px] text-neutral-800">{item.value}</strong></div>)}</div>
       </article>
       <article className={`${panelClass} flex min-h-[240px] flex-col`}>
         <div className={headingClass}><div><h3 className={headingTitleClass}>Access & safety</h3><p className={headingSubClass}>Account status snapshot</p></div><span className={iconClass}>⌑</span></div>

@@ -92,12 +92,12 @@ async function getAdminOverview() {
     return { totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/ };
 }
 
-async function getAdminReports({ page, pageSize }) {
+async function getAdminReports({ page, pageSize, includeNext = false }) {
     const reports = await prisma.report.findMany({
         select: reportsFields,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
-        take: pageSize,
+        take: includeNext ? pageSize + 1 : pageSize,
     });
     return reports;
 }
@@ -115,12 +115,12 @@ async function updateReportStatus(reportId, status) {
     }
 }
 
-async function listUsers({ page, pageSize }) {
+async function listUsers({ page, pageSize, includeNext = false }) {
     const users = await prisma.user.findMany({
         select: userFields,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
-        take: pageSize,
+        take: includeNext ? pageSize + 1 : pageSize,
     });
     return users;
 }
@@ -158,7 +158,7 @@ async function deleteUser(userId) {
     ]);
 }
 
-async function listCourses({ page, pageSize }) {
+async function listCourses({ page, pageSize, includeNext = false }) {
     return prisma.course.findMany({
         select: {
             id: true,
@@ -167,9 +167,9 @@ async function listCourses({ page, pageSize }) {
             teacher: { select: { id: true, username: true } },
             createdAt: true,
         },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
-        take: pageSize,
+        take: includeNext ? pageSize + 1 : pageSize,
     });
 }
 
