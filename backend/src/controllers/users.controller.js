@@ -84,11 +84,10 @@ async function addFriendById(req, res) {
 }
 
 async function removeFriendById(req, res) {
-    const friendId = parseInt(req.params.id, 10);
-    if (isNaN(friendId) || friendId <= 0) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
+    const friendId = req.params.id;
+    if (typeof friendId !== "string" || !UUID_RE.test(friendId))
+    {
+        return res.status(400).json({ error: "Invalid user id" });
     }
 
     try {
