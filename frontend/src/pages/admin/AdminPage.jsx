@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import useAuth from '../../hooks/useAuth'
 import { API_URL } from '../../config/env'
 import CreateUserDialog from '../../components/features/admin/CreateUserDialog'
@@ -58,7 +58,7 @@ export default function AdminPage({ navigate }) {
   const { user } = useAuth()
   const [tab, setTab] = useState('Overview')
   const [overview, setOverview] = useState(null)
-  const [latestUsers, setLatestUsers] = useState([])
+  const [registrations, setRegistrations] = useState(null)
   const [latestReports, setLatestReports] = useState([])
   const [rows, setRows] = useState([])
   const [page, setPage] = useState(1)
@@ -70,35 +70,52 @@ export default function AdminPage({ navigate }) {
   const allowed = user.role === 'ADMIN' || user.role === 'MODERATOR'
   const isAdmin = user.role === 'ADMIN'
 
-  const load = useCallback(async () => {
+  const requestId = useRef(0)
+  const load = useCallback(async (silent = false) => {
     if (!allowed) return
-    setBusy(true)
-    setError('')
+    const id = ++requestId.current
+    if (!silent) {
+      setBusy(true)
+      setError('')
+    }
     try {
       if (tab === 'Overview') {
-        const [summary, users, reports] = await Promise.all([
+        const [summary, recent, reports] = await Promise.all([
           adminRequest('/overview'),
-          adminRequest(`/users?page=1&pageSize=${pageSize}`),
+          adminRequest("/registrations"),
           adminRequest(`/reports?page=1&pageSize=${pageSize}`),
         ])
+        if (id !== requestId.current) return
         setOverview(summary)
-        setLatestUsers(Array.isArray(users) ? users.slice(0, 5) : [])
+        setRegistrations(recent)
         setLatestReports(Array.isArray(reports) ? reports.filter((report) => report.status === 'PENDING').slice(0, 4) : [])
       } else {
         const data = await adminRequest(`/${tab.toLowerCase()}?page=${page}&pageSize=${pageSize}`)
+        if (id !== requestId.current) return
         setRows(Array.isArray(data) ? data : [])
       }
     } catch (err) {
-      setError(err.message)
+      if (!silent && id === requestId.current) setError(err.message)
     } finally {
-      setBusy(false)
+      if (id === requestId.current) setBusy(false)
     }
   }, [allowed, page, tab])
 
   useEffect(() => {
+    requestId.current++
     const task = window.setTimeout(load, 0)
-    return () => window.clearTimeout(task)
+    return () => {
+      window.clearTimeout(task)
+    }
   }, [load])
+
+  useEffect(() => {
+    if (!allowed || busy || (tab !== 'Users' && tab !== 'Overview')) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) load(true)
+    }, 30000)
+    return () => window.clearInterval(timer)
+  }, [allowed, busy, load, tab])
 
   async function mutate(path, method, payload, success) {
     setNotice('')
@@ -145,7 +162,7 @@ export default function AdminPage({ navigate }) {
     <section className="min-w-0">
       <header className="flex h-[68px] items-center justify-between border-b border-neutral-200 bg-white px-[clamp(22px,4vw,58px)] max-[700px]:h-[55px] max-[700px]:px-[17px]">
         <div className="flex items-center gap-2.5 text-xs text-neutral-400"><span>Workspace</span><span>/</span><strong className="font-semibold text-neutral-800">{tab}</strong></div>
-        <div className="flex items-center gap-[11px] max-[700px]:gap-0"><span className="mr-3 flex items-center gap-[7px] text-[11px] text-neutral-500 max-[700px]:hidden"><i className="h-[7px] w-[7px] rounded-full bg-neutral-900" /> System operational</span><div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-200 bg-neutral-100 text-[13px] font-bold text-neutral-800">{(user.username || user.email || 'A').slice(0, 1).toUpperCase()}</div><div className="grid min-w-0 gap-[3px] max-[700px]:hidden"><strong className="truncate text-xs text-neutral-800">{user.username || user.email}</strong><span className="text-[10px] capitalize text-neutral-400">{user.role.toLowerCase()}</span></div></div>
+        <div className="flex items-center gap-[11px] max-[700px]:gap-0"><div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-200 bg-neutral-100 text-[13px] font-bold text-neutral-800">{(user.username || user.email || 'A').slice(0, 1).toUpperCase()}</div><div className="grid min-w-0 gap-[3px] max-[700px]:hidden"><strong className="truncate text-xs text-neutral-800">{user.username || user.email}</strong><span className="text-[10px] capitalize text-neutral-400">{user.role.toLowerCase()}</span></div></div>
       </header>
       <div className="mx-auto max-w-[1500px] px-[clamp(22px,4vw,58px)] pb-[60px] pt-9 max-[700px]:px-4 max-[700px]:pb-10 max-[700px]:pt-[25px]">
         <header className="mb-[27px] flex items-end justify-between gap-4 max-[700px]:mb-5 max-[700px]:items-start max-[420px]:block">
@@ -156,7 +173,7 @@ export default function AdminPage({ navigate }) {
         {notice && <div role="status" className="mb-4 flex justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-[15px] py-3 text-[13px] text-green-800">{notice}</div>}
         {busy && <div className="mb-3 flex items-center gap-2 text-xs text-neutral-500"><span className="h-[13px] w-[13px] animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-950" /> Loading {tab.toLowerCase()}…</div>}
 
-        {tab === 'Overview' && <AdminOverview overview={overview} users={latestUsers} reports={latestReports} busy={busy} onNavigate={changeTab} />}
+        {tab === 'Overview' && <AdminOverview overview={overview} registrations={registrations} reports={latestReports} busy={busy} onNavigate={changeTab} />}
         {tab === 'Users' && <UsersSection rows={rows} currentUserId={user.id} isAdmin={isAdmin} busy={busy} onCreate={() => setCreateUserOpen(true)} onUpdate={(row, changes, success) => mutate(`/users/${row.id}`, 'PATCH', changes, success)} onDelete={(row) => askToConfirm({ title: 'Delete user?', message: `Delete @${row.username}? Their account and related data will be removed. This cannot be undone.`, confirmLabel: 'Delete user', onConfirm: () => mutate(`/users/${row.id}`, 'DELETE', null, 'User deleted.') })} />}
         {tab === 'Courses' && <DataTable headers={['Course', 'Level', 'Teacher', 'Created', 'Actions']} minWidth="760px" busy={busy} empty="No courses found on this page.">{rows.map((row) => <tr key={row.id}><td className={tableCellClass}><strong className="font-semibold text-neutral-800">{row.title}</strong></td><td className={tableCellClass}><StatusBadge>{row.level}</StatusBadge></td><td className={tableCellClass}>@{row.teacher?.username || '—'}</td><td className={tableCellClass}>{dateLabel(row.createdAt)}</td><td className={tableCellClass}><div className="flex flex-wrap gap-[5px]"><button className={smallButtonClass} onClick={() => { const title = window.prompt('Course title', row.title); if (title?.trim()) mutate(`/courses/${row.id}`, 'PATCH', { title: title.trim() }, 'Course updated.') }}>Rename</button><button className={smallButtonClass} onClick={() => { const level = window.prompt('Course level: beginner, intermediate, or advanced', row.level); if (level) mutate(`/courses/${row.id}`, 'PATCH', { level }, 'Course level updated.') }}>Set level</button>{isAdmin && <button className={`${smallButtonClass} border-red-100 text-red-800 hover:bg-red-50`} onClick={() => askToConfirm({ title: 'Delete course?', message: `Delete “${row.title}”? This will also remove its lessons. This cannot be undone.`, confirmLabel: 'Delete course', onConfirm: () => mutate(`/courses/${row.id}`, 'DELETE', null, 'Course deleted.') })}>Delete</button>}</div></td></tr>)}</DataTable>}
         {tab === 'Reports' && <DataTable headers={['Report', 'Reporter', 'Reported user', 'Status', 'Received', 'Review']} minWidth="820px" busy={busy} empty="No reports found on this page.">{rows.map((row) => <tr key={row.id}><td className={`${tableCellClass} max-w-xs align-top`}><strong className="font-semibold text-neutral-800">{row.reason}</strong><small className="mt-1 block max-w-[250px] text-[10px] leading-relaxed text-neutral-400">{row.details || 'No additional details.'}</small></td><td className={tableCellClass}>@{row.reporter?.username || '—'}</td><td className={`${tableCellClass} align-top`}><strong className="font-semibold text-neutral-800">@{row.reportedUser?.username || '—'}</strong></td><td className={`${tableCellClass} align-top`}><StatusBadge>{row.status}</StatusBadge></td><td className={`${tableCellClass} align-top`}>{dateLabel(row.createdAt)}</td><td className={`${tableCellClass} align-top`}><select aria-label={`Update report ${row.id}`} value={row.status} onChange={(event) => mutate(`/reports/${row.id}`, 'PATCH', { status: event.target.value }, 'Report status updated.')} className="rounded-md border border-neutral-200 bg-white px-[9px] py-[7px] text-[10px] text-neutral-700 outline-none focus:border-neutral-500"><option value="PENDING">Pending</option><option value="REVIEWED">Reviewed</option><option value="DISMISSED">Dismissed</option></select></td></tr>)}</DataTable>}

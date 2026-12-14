@@ -4,7 +4,7 @@ import useAuth from './hooks/useAuth'
 import useBrowserRouter from './hooks/useBrowserRouter'
 import { API_URL } from './config/env'
 import { clearAuthSession } from './config/authStorage'
-import SiteHeader from './components/layout/SiteHeader'
+import SiteHeader from './components/layout/header/SiteHeader'
 
 export default function App() {
   const { pathname, navigate } = useBrowserRouter()

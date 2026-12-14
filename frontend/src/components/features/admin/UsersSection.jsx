@@ -1,3 +1,4 @@
+import Presence from "./Presence"
 function dateLabel(value) {
   return value ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 }
@@ -19,7 +20,7 @@ export default function UsersSection({ rows, currentUserId, isAdmin, busy, onCre
     <div className="overflow-x-auto"><table className="w-full border-collapse text-left">
       <thead className="bg-neutral-50"><tr>{['User', 'Type', 'Role', 'Status', 'Joined', 'Actions'].map((heading) => <th key={heading} className="whitespace-nowrap px-4 py-3 text-[9px] font-bold uppercase tracking-[.09em] text-neutral-400">{heading}</th>)}</tr></thead>
       <tbody className="[&_tr]:transition-colors [&_tr:hover]:bg-neutral-50">{rows.map((row) => <tr key={row.id}>
-        <td className={cellClass}><div className="flex items-center gap-[9px]"><span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border border-neutral-200 bg-neutral-100 text-[10px] font-bold text-neutral-800">{(row.username || 'U').slice(0, 1).toUpperCase()}</span><strong className="font-semibold text-neutral-800">@{row.username}</strong></div></td>
+        <td className={cellClass}><div className="flex items-center gap-[9px]"><span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border border-neutral-200 bg-neutral-100 text-[10px] font-bold text-neutral-800">{(row.username || 'U').slice(0, 1).toUpperCase()}</span><div><strong className="font-semibold text-neutral-800">@{row.username}</strong><Presence online={row.isOnline} /></div></div></td>
         <td className={cellClass}>{row.type || '—'}</td><td className={cellClass}><Badge>{row.role}</Badge></td><td className={cellClass}><Badge>{row.status}</Badge></td><td className={cellClass}>{dateLabel(row.createdAt)}</td>
         <td className={cellClass}><div className="flex flex-wrap gap-[5px]">{row.role !== 'ADMIN' && row.id !== currentUserId && (isAdmin || row.role === 'USER') && <>
           <button onClick={() => onUpdate(row, { status: row.status === 'BANNED' ? 'ACTIVE' : 'BANNED' }, 'User status updated.')} className={actionClass}>{row.status === 'BANNED' ? 'Unban' : 'Ban'}</button>

@@ -1,5 +1,6 @@
 const {
     getAdminOverview,
+    getRegistrations,
     getAdminReports,
     updateReportStatus,
     listUsers,
@@ -26,6 +27,14 @@ function parseCourseId(value) {
 async function getOverview(req, res, next) {
     try {
         return res.json(await getAdminOverview());
+    } catch (error) {
+        return next(error);
+    }
+}
+
+async function registrations(req, res, next) {
+    try {
+        return res.json(await getRegistrations());
     } catch (error) {
         return next(error);
     }
@@ -219,4 +228,4 @@ async function removeCourse(req, res, next) {
     }
 }
 
-module.exports = { getOverview, getReports, editReport, getUsers, addUser, getUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse };
+module.exports = { registrations, getOverview, getReports, editReport, getUsers, addUser, getUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse };

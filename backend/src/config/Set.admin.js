@@ -32,7 +32,6 @@ async function createAdmin() {
                 avatar: "../assets/avatars/admin-avatar.png",
                 email: adminEmail,
                 password: hashedPassword,
-                isOnline: true,
                 status: "ACTIVE",
                 role: "ADMIN"
             }
