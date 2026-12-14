@@ -1,60 +1,70 @@
 import { useEffect, useState } from 'react'
-import { apiRequest } from '../../../api/client'
+import { fetchCourseProgress, updateCourseProgress } from '../../../api/learningApi'
 
-function ResumeCard({ item }) {
+const STORAGE_KEY = 'learnhub_tracked_courses'
+
+function readSavedIds() {
+  try {
+    const parsed = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) || '[]')
+    return Array.isArray(parsed) ? parsed.map(Number).filter((n) => Number.isInteger(n) && n > 0) : []
+  } catch {
+    return []
+  }
+}
+
+function ResumeCard({ item, onUpdateProgress }) {
   const progressValue = Math.max(0, Math.min(100, Number(item.progress) || 0))
   const courseTitle = item.course?.title || `Course #${item.courseId}`
   const courseLevel = item.course?.level
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div>
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-violet-700">
-            Continue learning
-          </span>
-          {courseLevel && (
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-              {courseLevel}
-            </span>
-          )}
-        </div>
-
-        <h3 className="text-base font-bold text-slate-900">{courseTitle}</h3>
-        <p className="mt-1 text-xs text-slate-500">Course ID: {item.courseId}</p>
+    <article className="resume-card">
+      <div className="resume-cover bg-indigo-50">
+        <span>{courseLevel || 'Course'}</span>
       </div>
 
-      <div className="mt-5">
-        <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-700">
-          <span>Learning progress</span>
-          <span>{progressValue}%</span>
-        </div>
+      <div className="resume-info">
+        <h3>{courseTitle}</h3>
+        <p>Course ID: {item.courseId}</p>
 
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <div
-            className="h-full rounded-full bg-violet-700 transition-all"
-            style={{ width: `${progressValue}%` }}
-          />
+        <div className="progress-track">
+          <div className="progress-fill" style={{ width: `${progressValue}%` }} />
+        </div>
+        <span className="progress-label">{progressValue}% completed</span>
+
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {[25, 50, 75, 100].map((val) => (
+            <button
+              key={val}
+              type="button"
+              onClick={() => onUpdateProgress(item.courseId, val)}
+              className="rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              {val}%
+            </button>
+          ))}
         </div>
       </div>
     </article>
   )
 }
 
-function ContinueLearning({ courseIds = [] }) {
-  const [trackedIds, setTrackedIds] = useState(() =>
-    Array.isArray(courseIds) ? courseIds : []
-  )
+function ContinueLearning({ externalCourseIds = [] }) {
+  const [trackedIds, setTrackedIds] = useState(readSavedIds)
   const [courseIdInput, setCourseIdInput] = useState('')
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (Array.isArray(courseIds) && courseIds.length > 0) {
-      setTrackedIds(courseIds)
+    if (externalCourseIds.length > 0) {
+      setTrackedIds((prev) => Array.from(new Set([...prev, ...externalCourseIds])))
     }
-  }, [courseIds])
+  }, [externalCourseIds])
+
+  useEffect(() => {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(trackedIds))
+  }, [trackedIds])
 
   useEffect(() => {
     let isCancelled = false
@@ -73,7 +83,7 @@ function ContinueLearning({ courseIds = [] }) {
       try {
         const results = await Promise.all(
           trackedIds.map(async (id) => {
-            const payload = await apiRequest(`/api/courses/${id}/progress`)
+            const payload = await fetchCourseProgress(id)
             const record = payload.progress || payload.data || payload
             return {
               id: record.id ?? `${id}`,
@@ -84,21 +94,18 @@ function ContinueLearning({ courseIds = [] }) {
           })
         )
 
-        if (isCancelled) return
-        setRecords(results)
+        if (!isCancelled) setRecords(results)
       } catch (err) {
-        if (isCancelled) return
-        setRecords([])
-        setError(err.message || 'Failed to load learning progress.')
-      } finally {
         if (!isCancelled) {
-          setLoading(false)
+          setRecords([])
+          setError(err.message || 'Failed to load learning progress.')
         }
+      } finally {
+        if (!isCancelled) setLoading(false)
       }
     }
 
     loadProgressList()
-
     return () => {
       isCancelled = true
     }
@@ -106,28 +113,35 @@ function ContinueLearning({ courseIds = [] }) {
 
   function handleAddCourseId(event) {
     event.preventDefault()
-    const trimmed = courseIdInput.trim()
-    if (!trimmed) return
-
-    const numericId = Number(trimmed)
+    const numericId = Number(courseIdInput.trim())
     if (!Number.isInteger(numericId) || numericId <= 0) {
       setError('Please enter a valid positive numeric Course ID.')
       return
     }
-
     setError('')
     setTrackedIds((prev) => (prev.includes(numericId) ? prev : [...prev, numericId]))
     setCourseIdInput('')
   }
 
+  async function handleProgressUpdate(courseId, nextProgress) {
+    setError('')
+    try {
+      const updated = await updateCourseProgress(courseId, nextProgress)
+      const val = typeof updated.progress === 'number' ? updated.progress : nextProgress
+      setRecords((prev) =>
+        prev.map((item) => (item.courseId === courseId ? { ...item, progress: val } : item))
+      )
+    } catch (err) {
+      setError(err.message || 'Failed to update progress.')
+    }
+  }
+
   return (
-    <section className="mx-auto mt-10 max-w-5xl">
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <section className="continue-section">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Continue Learning</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Fetches real student progress from <code className="text-xs">/api/courses/:id/progress</code>.
-          </p>
+          <h2>Continue learning</h2>
+          <p className="text-xs text-slate-500">Synced with /api/courses/:id/progress</p>
         </div>
 
         <form onSubmit={handleAddCourseId} className="flex gap-2">
@@ -135,38 +149,37 @@ function ContinueLearning({ courseIds = [] }) {
             type="number"
             min="1"
             value={courseIdInput}
-            onChange={(event) => setCourseIdInput(event.target.value)}
-            placeholder="Course ID (e.g. 1)"
-            className="w-40 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-violet-600 focus:outline-none"
+            onChange={(e) => setCourseIdInput(e.target.value)}
+            placeholder="Course ID"
+            className="w-32 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
           />
           <button
             type="submit"
-            className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-800"
+            className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800"
           >
-            Load progress
+            Track
           </button>
         </form>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-          Loading learning progress...
-        </div>
+        <p className="text-sm text-slate-500">Loading learning progress...</p>
       ) : error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           {error}
         </div>
       ) : records.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-          <p className="font-semibold text-slate-800">No course progress loaded yet.</p>
-          <p className="mt-1 text-slate-500">
-            Enter a numeric Course ID above to check your real progress in the database. Note: the backend currently exposes per-course progress (<code className="text-xs">/api/courses/:id/progress</code>) rather than a single endpoint listing all student courses at once.
-          </p>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+          No course progress tracked yet. Click “Start course” on a course below or enter its numeric ID.
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="resume-grid">
           {records.map((item) => (
-            <ResumeCard key={item.id} item={item} />
+            <ResumeCard
+              key={item.id}
+              item={item}
+              onUpdateProgress={handleProgressUpdate}
+            />
           ))}
         </div>
       )}

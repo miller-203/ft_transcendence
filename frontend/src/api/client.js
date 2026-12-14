@@ -48,7 +48,6 @@ export async function apiRequest(path, { method = 'GET', headers = {}, body } = 
   return data
 }
 
-
 export async function authRequest(path, payload) {
   const isFormData = payload instanceof FormData
   let response
