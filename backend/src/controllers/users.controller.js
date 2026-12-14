@@ -201,12 +201,12 @@ async function deleteAccountById(req, res) {
 }
 
 async function editProfileById(req, res) {
-    const userId = parseInt(req.params.id, 10);
-    if (isNaN(userId) || userId <= 0) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
+    const userId = req.params.id;
+    if (typeof userId !== "string" || !UUID_RE.test(userId))
+    {
+        return res.status(400).json({ error: "Invalid user id" });
     }
+
     const requestingUserId = req.user.id;
     if (requestingUserId !== userId) {
         return res.status(403).json({
