@@ -178,11 +178,11 @@ async function updateUserPassword(userId, oldPassword, newPassword) {
     const user = await prisma.user.findUnique({
         where: { id: Number(userId) }
     });
-    if (!user || !(await bcrypt.compare(oldPassword + process.env.PasswordSalt, user.password))) return undefined;
+    if (!user || !(await bcrypt.compare(oldPassword, user.password))) return undefined;
 
     const updatedUser = await prisma.user.update({
         where: { id: Number(userId) },
-        data: { password: newPassword + process.env.PasswordSalt }
+        data: { password: newPassword }
     });
 
     return toPublicUser(updatedUser);

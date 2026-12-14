@@ -23,7 +23,7 @@ function toPublicUser(user) {
 }
 
 async function registerUser({ firstName, lastName, username, bio = null, avatar = null, email, password, type }) {
-    const passwordHash = await bcrypt.hash(password + process.env.PasswordSalt, 12);
+    const passwordHash = await bcrypt.hash(password, 12);
     const user = await prisma.user.create({
         data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, isOnline: true, status: "ACTIVE", role: "USER", type },
         select: publicUserSelect,
@@ -37,7 +37,7 @@ async function loginUser(identifier, password) {
         where: { OR: [{ email: identifier }, { username: identifier }] },
     });
 
-    if (!user || !(await bcrypt.compare(password + process.env.PasswordSalt, user.password))) return undefined;
+    if (!user || !(await bcrypt.compare(password, user.password))) return undefined;
     return toPublicUser({
         id: user.id,
         firstName: user.firstName,
@@ -74,7 +74,7 @@ async function loginWithGoogle(profile) {
         const firstName = (fullName.shift() || "Google").slice(0, 100);
         const lastName = (fullName.join(" ") || "User").slice(0, 100);
         const baseUsername = `${firstName.toLowerCase()}${lastName.toLowerCase()}`.replace(/[^a-z0-9]/g, "").slice(0, 20);
-        const password = await bcrypt.hash(crypto.randomBytes(32).toString("hex") + process.env.PasswordSalt, 12);
+        const password = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
         user = await prisma.user.create({
             data: {
                 id: crypto.randomUUID(),

@@ -21,7 +21,7 @@ async function createAdmin() {
             return;
         }
 
-        const hashedPassword = await bcrypt.hash(adminPassword + process.env.PasswordSalt, 12);
+        const hashedPassword = await bcrypt.hash(adminPassword, 12);
 
         await prisma.user.create({
             data: {
