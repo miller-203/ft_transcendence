@@ -7,27 +7,27 @@ function hourLabel(start, offset) {
 export default function LoginChart({ data }) {
   const counts = data?.counts ?? []
   const step = Math.max(1, Math.ceil(Math.max(...counts) / 4))
-  return <article className="flex min-h-[300px] min-w-0 flex-col rounded-xl border border-neutral-200 bg-white p-5">
+  return <article className="flex min-h-[300px] min-w-0 flex-col rounded-xl border border-neutral-950 bg-neutral-950 text-white p-5">
     <div className="flex items-center justify-between gap-2">
       <h2 className="text-sm font-semibold">Users by last login</h2>
-      <span className="rounded-full bg-neutral-100 px-3 py-1 text-[10px] text-neutral-600">Last 24 hours</span>
+      <span className="rounded-full bg-neutral-800 px-3 py-1 text-[10px] text-neutral-200">Last 24 hours</span>
     </div>
     <strong className="mt-2 text-3xl">{data?.total ?? '—'}</strong>
     {data && <>
       <div className="relative mb-3 ml-8 mt-6 flex flex-1 items-end gap-[1%]">
-        {[0, 1, 2, 3, 4].map(tick => <div key={tick} className="absolute inset-x-0 border-t border-dashed border-neutral-200" style={{ bottom: tick * 25 + '%' }}>
-          <span className="absolute right-full mr-2 -translate-y-1/2 text-[10px] text-neutral-500">{tick * step}</span>
+        {[0, 1, 2, 3, 4].map(tick => <div key={tick} className="absolute inset-x-0 border-t border-dashed border-neutral-700" style={{ bottom: tick * 25 + '%' }}>
+          <span className="absolute right-full mr-2 -translate-y-1/2 text-[10px] text-neutral-300">{tick * step}</span>
         </div>)}
         {counts.map((count, i) => {
           const label = `${hourLabel(data.start, i)} – ${hourLabel(data.start, i + 1)} · ${count}`
           return <div key={i} tabIndex={0} aria-label={label} className="group relative flex h-full flex-1 items-end">
-            <div className="w-full rounded-t bg-neutral-900 group-hover:bg-neutral-500" style={{ height: count / (4 * step) * 100 + '%' }} />
+            <div className="w-full rounded-t bg-white group-hover:bg-neutral-300" style={{ height: count / (4 * step) * 100 + '%' }} />
             <span className={`absolute top-0 z-10 hidden whitespace-nowrap rounded bg-neutral-800 px-2 py-1 text-[10px] text-white group-hover:block group-focus:block ${i < 12 ? 'left-0' : 'right-0'}`}>{label}</span>
           </div>
         })}
-        {!data.total && <p className="pointer-events-none absolute inset-0 grid place-items-center text-xs text-neutral-500">No logins in the last 24 hours</p>}
+        {!data.total && <p className="pointer-events-none absolute inset-0 grid place-items-center text-xs text-neutral-300">No logins in the last 24 hours</p>}
       </div>
-      <div className="ml-8 flex justify-between text-[10px] text-neutral-500">
+      <div className="ml-8 flex justify-between text-[10px] text-neutral-300">
         {[0, 6, 12, 18, 24].map(i => <span key={i}>{hourLabel(data.start, i)}</span>)}
       </div>
     </>}

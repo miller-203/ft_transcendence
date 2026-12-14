@@ -7,11 +7,11 @@ const headingSubClass = 'mt-[5px] text-[10px] text-neutral-400'
 const iconClass = 'grid h-[30px] w-[30px] place-items-center rounded-lg bg-neutral-100 text-[15px] text-neutral-600'
 const textButtonClass = 'cursor-pointer border-0 bg-transparent text-[11px] font-semibold text-neutral-700 hover:text-neutral-400'
 
-function MetricCard({ label, value, note, icon, emphasis = false }) {
-  return <article className={`relative rounded-[11px] border px-4 py-3 transition hover:shadow-lg ${emphasis ? 'border-neutral-950 bg-neutral-950 text-white' : 'border-neutral-200 bg-white text-neutral-950'}`}>
-    <div className={`flex items-center justify-between text-xs font-medium max-[700px]:text-[10px] ${emphasis ? 'text-neutral-300' : 'text-neutral-500'}`}><span>{label}</span><span className={`absolute right-4 top-1/2 -translate-y-1/2 grid h-[31px] w-[31px] place-items-center rounded-lg border text-base max-[700px]:h-[26px] max-[700px]:w-[26px] max-[700px]:text-[13px] ${emphasis ? 'border-neutral-700 text-white' : 'border-neutral-200 text-neutral-800'}`}>{icon}</span></div>
+function MetricCard({ label, value, note, icon }) {
+  return <article className="relative rounded-[11px] border px-4 py-3 transition hover:shadow-lg border-neutral-200 bg-white text-neutral-950">
+    <div className="flex items-center justify-between text-xs font-medium max-[700px]:text-[10px] text-neutral-500"><span>{label}</span><span className="absolute right-4 top-1/2 -translate-y-1/2 grid h-[31px] w-[31px] place-items-center rounded-lg border text-base max-[700px]:h-[26px] max-[700px]:w-[26px] max-[700px]:text-[13px] border-neutral-200 text-neutral-800">{icon}</span></div>
     <strong className="mt-1 block text-[24px] font-semibold leading-none tracking-[-1.1px]">{value ?? '—'}</strong>
-    <span className={`mt-1 block text-[10px] max-[700px]:text-[9px] ${emphasis ? 'text-neutral-300' : 'text-neutral-400'}`}>{note}</span>
+    <span className="mt-1 block text-[10px] max-[700px]:text-[9px] text-neutral-400">{note}</span>
   </article>
 }
 
@@ -27,7 +27,7 @@ export default function AdminOverview({ overview, logins, reports, onNavigate })
   return <div className="grid gap-[27px] max-[700px]:gap-[21px]">
     <section className="grid grid-cols-[minmax(215px,26%)_1fr] gap-4 max-[900px]:grid-cols-1" aria-label="Community metrics">
       <div className="grid gap-3 max-[900px]:grid-cols-2 max-[450px]:grid-cols-1">
-        <MetricCard label="Total users" value={overview?.totalUsers} note="Registered accounts" icon="♙" emphasis />
+        <MetricCard label="Total users" value={overview?.totalUsers} note="Registered accounts" icon="♙" />
         <MetricCard label="Active users" value={overview?.activeUsers} note="Accounts in good standing" icon="↗" />
         <MetricCard label="Courses" value={overview?.totalCourses} note="Published learning spaces" icon="▤" />
         <MetricCard label="Reports" value={overview?.totalReports} note="All submitted reports" icon="⚑" />
