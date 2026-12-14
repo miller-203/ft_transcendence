@@ -1,5 +1,7 @@
 const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile, createReportById, updateUserPassword } = require("../services/users.service");
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function getProfileById(req, res) {
     if (!req.user) {
         return res.status(401).json({
@@ -28,11 +30,10 @@ async function getProfileById(req, res) {
 }
 
 async function getFriendById(req, res) {
-    const userId = Number(req.user?.id);
-    if (!Number.isInteger(userId) || userId <= 0) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
+    const userId = req.user?.id;
+    if (typeof userId !== "string" || !UUID_RE.test(userId))
+    {
+        return res.status(400).json({ error: "Invalid user id" });
     }
 
     try {
