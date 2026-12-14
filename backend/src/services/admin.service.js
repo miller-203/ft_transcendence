@@ -148,7 +148,14 @@ async function updateUser(userId, data, actorRole) {
 
 
 async function deleteUser(userId) {
-    return prisma.user.deleteMany({ where: { id: userId, role: { not: "ADMIN" } } });
+    // A failed final delete (including a concurrent promotion) rolls back all cleanup.
+    await prisma.$transaction([
+        prisma.account.deleteMany({ where: { userId } }),
+        prisma.friend.deleteMany({ where: { OR: [{ userId }, { friendId: userId }] } }),
+        prisma.report.deleteMany({ where: { OR: [{ reporterId: userId }, { reportedUserId: userId }] } }),
+        prisma.course.deleteMany({ where: { teacherId: userId } }),
+        prisma.user.delete({ where: { id: userId, role: { not: "ADMIN" } } }),
+    ]);
 }
 
 async function listCourses({ page, pageSize }) {

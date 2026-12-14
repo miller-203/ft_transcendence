@@ -64,7 +64,7 @@ export default function AdminPage({ navigate }) {
   const [page, setPage] = useState(1)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(null)
   const [createUserOpen, setCreateUserOpen] = useState(false)
   const [pendingAction, setPendingAction] = useState(null)
   const allowed = user.role === 'ADMIN' || user.role === 'MODERATOR'
@@ -117,17 +117,23 @@ export default function AdminPage({ navigate }) {
     return () => window.clearInterval(timer)
   }, [allowed, busy, load, tab])
 
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(null), 3000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+
   async function mutate(path, method, payload, success) {
-    setNotice('')
+    setNotice(null)
     setError('')
     try {
       await adminRequest(path, { method, ...(payload ? { body: JSON.stringify(payload) } : {}) })
-      setNotice(success)
+      setNotice({ message: success })
       await load()
-    } catch (err) { setError(err.message) }
+    } catch (err) { setNotice({ message: err.message, failed: true }) }
   }
 
-  function changeTab(next) { setTab(next); setPage(1); setNotice('') }
+  function changeTab(next) { setTab(next); setPage(1); setNotice(null) }
   function askToConfirm(action) { setPendingAction(action) }
 
   if (!allowed) return <main className="grid min-h-[calc(100svh-72px)] place-items-center bg-neutral-50 p-6">
@@ -160,18 +166,18 @@ export default function AdminPage({ navigate }) {
           <div><span className="text-[10px] font-bold tracking-[.14em] text-neutral-400">LEARNHUB ADMINISTRATION</span><h1 className="mb-[5px] mt-2 text-[clamp(27px,3vw,36px)] font-semibold tracking-[-1.4px] max-[700px]:text-[27px]">{tab === 'Overview' ? 'Good to see you.' : tab}</h1><p className="m-0 text-[13px] text-neutral-500 max-[700px]:max-w-[290px] max-[700px]:text-[11px] max-[700px]:leading-relaxed">{tab === 'Overview' ? 'Here’s what’s happening across your learning community.' : tab === 'Users' ? 'Manage accounts, roles, and access.' : tab === 'Courses' ? 'Keep course information up to date.' : 'Review and resolve community reports.'}</p></div>
           {tab === 'Overview' ? <div className="mt-5 flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-[9px] text-[11px] font-semibold text-neutral-600 max-[700px]:px-2 max-[700px]:py-2 max-[700px]:text-[10px] max-[420px]:mt-[13px]">◷ <span>All time</span></div> : <span className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-[9px] text-[11px] font-semibold text-neutral-600">Page {page}</span>}
         </header>
-        {error && <div role="alert" className="mb-4 flex justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-[15px] py-3 text-[13px] text-red-800"><span>{error}</span><button className="cursor-pointer border-0 bg-transparent font-bold" onClick={load}>Retry</button></div>}
-        {notice && <div role="status" className="mb-4 flex justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-[15px] py-3 text-[13px] text-green-800">{notice}</div>}
+        {error && <div role="alert" className="mb-4 flex justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-[15px] py-3 text-[13px] text-red-800"><span>{error}</span><button className="cursor-pointer border-0 bg-transparent font-bold" onClick={() => load()}>Retry</button></div>}
+        {notice && <div role={notice.failed ? 'alert' : 'status'} className={`mb-4 rounded-lg border px-[15px] py-3 text-[13px] ${notice.failed ? 'border-red-200 bg-red-50 text-red-800' : 'border-green-200 bg-green-50 text-green-800'}`}>{notice.message}</div>}
         {busy && <div className="mb-3 flex items-center gap-2 text-xs text-neutral-500"><span className="h-[13px] w-[13px] animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-950" /> Loading {tab.toLowerCase()}…</div>}
 
         {tab === 'Overview' && <AdminOverview overview={overview} logins={logins} reports={latestReports} onNavigate={changeTab} />}
-        {tab === 'Users' && <UsersSection rows={rows} currentUserId={user.id} isAdmin={isAdmin} busy={busy} onCreate={() => setCreateUserOpen(true)} onUpdate={(row, changes, success) => mutate(`/users/${row.id}`, 'PATCH', changes, success)} onDelete={(row) => askToConfirm({ title: 'Delete user?', message: `Delete @${row.username}? Their account and related data will be removed. This cannot be undone.`, confirmLabel: 'Delete user', onConfirm: () => mutate(`/users/${row.id}`, 'DELETE', null, 'User deleted.') })} />}
+        {tab === 'Users' && <UsersSection rows={rows} currentUserId={user.id} isAdmin={isAdmin} busy={busy} onCreate={() => setCreateUserOpen(true)} onUpdate={(row, changes, success) => mutate(`/users/${row.id}`, 'PATCH', changes, success)} onDelete={(row) => askToConfirm({ title: 'Delete user?', message: `Delete @${row.username}? This removes their account, friendships, reports involving them, and any courses they teach, including lessons and student progress. This cannot be undone.`, confirmLabel: 'Delete user', onConfirm: () => mutate(`/users/${row.id}`, 'DELETE', null, 'User deleted.') })} />}
         {tab === 'Courses' && <DataTable headers={['Course', 'Level', 'Teacher', 'Created', 'Actions']} minWidth="760px" busy={busy} empty="No courses found on this page.">{rows.map((row) => <tr key={row.id}><td className={tableCellClass}><strong className="font-semibold text-neutral-800">{row.title}</strong></td><td className={tableCellClass}><StatusBadge>{row.level}</StatusBadge></td><td className={tableCellClass}>@{row.teacher?.username || '—'}</td><td className={tableCellClass}>{dateLabel(row.createdAt)}</td><td className={tableCellClass}><div className="flex flex-wrap gap-[5px]"><button className={smallButtonClass} onClick={() => { const title = window.prompt('Course title', row.title); if (title?.trim()) mutate(`/courses/${row.id}`, 'PATCH', { title: title.trim() }, 'Course updated.') }}>Rename</button><button className={smallButtonClass} onClick={() => { const level = window.prompt('Course level: beginner, intermediate, or advanced', row.level); if (level) mutate(`/courses/${row.id}`, 'PATCH', { level }, 'Course level updated.') }}>Set level</button>{isAdmin && <button className={`${smallButtonClass} border-red-100 text-red-800 hover:bg-red-50`} onClick={() => askToConfirm({ title: 'Delete course?', message: `Delete “${row.title}”? This will also remove its lessons. This cannot be undone.`, confirmLabel: 'Delete course', onConfirm: () => mutate(`/courses/${row.id}`, 'DELETE', null, 'Course deleted.') })}>Delete</button>}</div></td></tr>)}</DataTable>}
         {tab === 'Reports' && <DataTable headers={['Report', 'Reporter', 'Reported user', 'Status', 'Received', 'Review']} minWidth="820px" busy={busy} empty="No reports found on this page.">{rows.map((row) => <tr key={row.id}><td className={`${tableCellClass} max-w-xs align-top`}><strong className="font-semibold text-neutral-800">{row.reason}</strong><small className="mt-1 block max-w-[250px] text-[10px] leading-relaxed text-neutral-400">{row.details || 'No additional details.'}</small></td><td className={tableCellClass}>@{row.reporter?.username || '—'}</td><td className={`${tableCellClass} align-top`}><strong className="font-semibold text-neutral-800">@{row.reportedUser?.username || '—'}</strong></td><td className={`${tableCellClass} align-top`}><StatusBadge>{row.status}</StatusBadge></td><td className={`${tableCellClass} align-top`}>{dateLabel(row.createdAt)}</td><td className={`${tableCellClass} align-top`}><select aria-label={`Update report ${row.id}`} value={row.status} onChange={(event) => mutate(`/reports/${row.id}`, 'PATCH', { status: event.target.value }, 'Report status updated.')} className="rounded-md border border-neutral-200 bg-white px-[9px] py-[7px] text-[10px] text-neutral-700 outline-none focus:border-neutral-500"><option value="PENDING">Pending</option><option value="REVIEWED">Reviewed</option><option value="DISMISSED">Dismissed</option></select></td></tr>)}</DataTable>}
         {tab !== 'Overview' && <div className="mt-[14px] flex items-center justify-end gap-2.5"><button disabled={page <= 1 || busy} onClick={() => setPage((value) => value - 1)} className={buttonClass}>← Previous</button><span className="text-[10px] text-neutral-500">Page {page}</span><button disabled={rows.length < pageSize || busy} onClick={() => setPage((value) => value + 1)} className={buttonClass}>Next →</button></div>}
       </div>
     </section>
-    {createUserOpen && <CreateUserDialog onClose={() => setCreateUserOpen(false)} onCreate={async (payload) => { await adminRequest('/users', { method: 'POST', body: JSON.stringify(payload) }); setCreateUserOpen(false); setNotice('User created successfully.'); await load() }} />}
+    {createUserOpen && <CreateUserDialog onClose={() => setCreateUserOpen(false)} onCreate={async (payload) => { await adminRequest('/users', { method: 'POST', body: JSON.stringify(payload) }); setCreateUserOpen(false); setNotice({ message: 'User created successfully.' }); await load() }} />}
     {pendingAction && <ConfirmationDialog {...pendingAction} onClose={() => setPendingAction(null)} onConfirm={async () => { await pendingAction.onConfirm(); setPendingAction(null) }} />}
   </main>
 }

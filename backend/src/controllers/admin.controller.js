@@ -153,8 +153,7 @@ async function removeUser(req, res, next) {
         const target = await getManagedUser(userId);
         if (!target) return res.status(404).json({ error: "User not found" });
         if (target.role === "ADMIN") return res.status(403).json({ error: "Admin accounts cannot be deleted here" });
-        const result = await deleteUser(userId);
-        if (!result.count) return res.status(404).json({ error: "User not found or cannot be managed" });
+        await deleteUser(userId);
         return res.json({ message: "User deleted" });
     } catch (error) {
         return next(error);
