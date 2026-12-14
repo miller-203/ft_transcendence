@@ -46,7 +46,7 @@ async function loginUser(identifier, password) {
 async function markOnline(id) {
     const user = await prisma.user.update({
         where: { id },
-        data: { isOnline: true },
+        data: { isOnline: true, lastLoginAt: new Date() },
         select: publicUserSelect,
     });
     return toPublicUser(user);

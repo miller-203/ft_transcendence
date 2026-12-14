@@ -61,19 +61,18 @@ const reportsFields = {
     createdAt: true,
 };
 
-async function getRegistrations(now = new Date()) {
+async function getLogins(now = new Date()) {
     const hour = 3600000;
     const start = new Date(now.getTime() - 24 * hour);
     const users = await prisma.user.findMany({
-        where: { createdAt: { gte: start, lt: now } },
-        select: { id: true, username: true, createdAt: true, isOnline: true, type: true, role: true },
-        orderBy: { createdAt: "desc" },
+        where: { lastLoginAt: { gte: start, lt: now } },
+        select: { lastLoginAt: true },
     });
     const counts = Array(24).fill(0);
     for (const user of users) {
-        counts[Math.floor((user.createdAt - start) / hour)]++;
+        counts[Math.floor((user.lastLoginAt - start) / hour)]++;
     }
-    return { start, counts, total: users.length, latest: users.slice(0, 5) };
+    return { start, counts, total: users.length };
 }
 
 async function getAdminOverview() {
@@ -194,4 +193,4 @@ async function deleteCourse(courseId) {
     return prisma.course.deleteMany({ where: { id: courseId } });
 }
 
-module.exports = { getRegistrations, getAdminOverview, getAdminReports, updateReportStatus, listUsers, getUserById, getManagedUser, updateUser, deleteUser, listCourses, getCourseById, updateCourse, deleteCourse };
+module.exports = { getLogins, getAdminOverview, getAdminReports, updateReportStatus, listUsers, getUserById, getManagedUser, updateUser, deleteUser, listCourses, getCourseById, updateCourse, deleteCourse };

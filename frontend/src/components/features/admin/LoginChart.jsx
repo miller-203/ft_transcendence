@@ -4,12 +4,12 @@ function hourLabel(start, offset) {
   })
 }
 
-export default function RegistrationChart({ data }) {
+export default function LoginChart({ data }) {
   const counts = data?.counts ?? []
   const step = Math.max(1, Math.ceil(Math.max(...counts) / 4))
   return <article className="flex min-h-[300px] min-w-0 flex-col rounded-xl border border-neutral-200 bg-white p-5">
     <div className="flex items-center justify-between gap-2">
-      <h2 className="text-sm font-semibold">New registrations</h2>
+      <h2 className="text-sm font-semibold">Users by last login</h2>
       <span className="rounded-full bg-neutral-100 px-3 py-1 text-[10px] text-neutral-600">Last 24 hours</span>
     </div>
     <strong className="mt-2 text-3xl">{data?.total ?? '—'}</strong>
@@ -25,7 +25,7 @@ export default function RegistrationChart({ data }) {
             <span className={`absolute top-0 z-10 hidden whitespace-nowrap rounded bg-neutral-800 px-2 py-1 text-[10px] text-white group-hover:block group-focus:block ${i < 12 ? 'left-0' : 'right-0'}`}>{label}</span>
           </div>
         })}
-        {!data.total && <p className="pointer-events-none absolute inset-0 grid place-items-center text-xs text-neutral-500">No new registrations</p>}
+        {!data.total && <p className="pointer-events-none absolute inset-0 grid place-items-center text-xs text-neutral-500">No logins in the last 24 hours</p>}
       </div>
       <div className="ml-8 flex justify-between text-[10px] text-neutral-500">
         {[0, 6, 12, 18, 24].map(i => <span key={i}>{hourLabel(data.start, i)}</span>)}

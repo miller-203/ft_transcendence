@@ -1,13 +1,13 @@
 const express = require("express");
 const { requireAuth, authorize } = require("../middlewares/requireAuth");
-const { registrations, getOverview, getReports, editReport, getUsers, getUser, addUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse } = require("../controllers/admin.controller");
+const { logins, getOverview, getReports, editReport, getUsers, getUser, addUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse } = require("../controllers/admin.controller");
 const { validateRegister } = require("../validators/validateRegistration");
 
 const adminRouter = express.Router();
 
 adminRouter.use(requireAuth);
 adminRouter.get("/overview", authorize("ADMIN", "MODERATOR"), getOverview);
-adminRouter.get("/registrations", authorize("ADMIN", "MODERATOR"), registrations);
+adminRouter.get("/logins", authorize("ADMIN", "MODERATOR"), logins);
 adminRouter.get("/reports", authorize("ADMIN", "MODERATOR"),getReports);
 adminRouter.patch("/reports/:id", authorize("ADMIN", "MODERATOR"), editReport);
 adminRouter.get("/users", authorize("ADMIN", "MODERATOR"), getUsers);

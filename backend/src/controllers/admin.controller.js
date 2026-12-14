@@ -1,6 +1,6 @@
 const {
     getAdminOverview,
-    getRegistrations,
+    getLogins,
     getAdminReports,
     updateReportStatus,
     listUsers,
@@ -32,9 +32,9 @@ async function getOverview(req, res, next) {
     }
 }
 
-async function registrations(req, res, next) {
+async function logins(req, res, next) {
     try {
-        return res.json(await getRegistrations());
+        return res.json(await getLogins());
     } catch (error) {
         return next(error);
     }
@@ -228,4 +228,4 @@ async function removeCourse(req, res, next) {
     }
 }
 
-module.exports = { registrations, getOverview, getReports, editReport, getUsers, addUser, getUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse };
+module.exports = { logins, getOverview, getReports, editReport, getUsers, addUser, getUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse };

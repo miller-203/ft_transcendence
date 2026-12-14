@@ -1,5 +1,4 @@
-import Presence from './Presence'
-import RegistrationChart from './RegistrationChart'
+import LoginChart from './LoginChart'
 
 const panelClass = 'min-w-0 rounded-[11px] border border-neutral-200 bg-white p-[21px] transition hover:shadow-lg max-[700px]:p-4'
 const headingClass = 'flex items-start justify-between gap-3'
@@ -7,7 +6,6 @@ const headingTitleClass = 'm-0 text-[13px] font-semibold'
 const headingSubClass = 'mt-[5px] text-[10px] text-neutral-400'
 const iconClass = 'grid h-[30px] w-[30px] place-items-center rounded-lg bg-neutral-100 text-[15px] text-neutral-600'
 const textButtonClass = 'cursor-pointer border-0 bg-transparent text-[11px] font-semibold text-neutral-700 hover:text-neutral-400'
-const avatarClass = 'absolute right-4 top-1/2 -translate-y-1/2 grid h-[31px] w-[31px] shrink-0 place-items-center rounded-full border border-neutral-200 bg-neutral-100 text-[11px] font-bold text-neutral-800'
 
 function MetricCard({ label, value, note, icon, emphasis = false }) {
   return <article className={`relative rounded-[11px] border px-4 py-3 transition hover:shadow-lg ${emphasis ? 'border-neutral-950 bg-neutral-950 text-white' : 'border-neutral-200 bg-white text-neutral-950'}`}>
@@ -17,15 +15,8 @@ function MetricCard({ label, value, note, icon, emphasis = false }) {
   </article>
 }
 
-function EmptyPanel({ title, children }) {
-  return <div className="flex min-h-[92px] items-start gap-[13px] rounded-[10px] border border-dashed border-neutral-300 bg-white p-[18px] max-[700px]:min-h-[76px] max-[700px]:p-[14px]">
-    <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-lg bg-neutral-100 text-xl text-neutral-500">⌁</span>
-    <div><strong className="text-[11px] font-semibold">{title}</strong><p className="mt-[5px] max-w-[300px] text-[10px] leading-relaxed text-neutral-400">{children}</p></div>
-  </div>
-}
 
-export default function AdminOverview({ overview, registrations, reports, busy, onNavigate }) {
-  const users = registrations?.latest ?? []
+export default function AdminOverview({ overview, logins, reports, onNavigate }) {
   const total = overview?.totalUsers || 0
   const regularUsers = Math.max(0, total - (overview?.admins || 0) - (overview?.moderators || 0))
   const roles = [
@@ -41,7 +32,7 @@ export default function AdminOverview({ overview, registrations, reports, busy, 
         <MetricCard label="Courses" value={overview?.totalCourses} note="Published learning spaces" icon="▤" />
         <MetricCard label="Reports" value={overview?.totalReports} note="All submitted reports" icon="⚑" />
       </div>
-      <RegistrationChart data={registrations} />
+      <LoginChart data={logins} />
     </section>
 
     <section className="-mb-[15px] flex items-center justify-between gap-3 max-[420px]:items-start"><div><h2 className="m-0 text-base font-semibold tracking-tight max-[700px]:text-sm">Community overview</h2><p className="mt-[5px] text-[11px] text-neutral-400 max-[700px]:max-w-[250px] max-[700px]:text-[10px] max-[700px]:leading-relaxed">Live totals from your LearnHub workspace.</p></div><button className={textButtonClass} onClick={() => onNavigate('Users')}>Manage users <span className="ml-1">→</span></button></section>
