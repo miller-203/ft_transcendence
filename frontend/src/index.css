@@ -22,3 +22,38 @@ input,
 select {
   font: inherit;
 }
+
+@theme {
+  --color-admin-navy: #102342;
+  --color-admin-panel: #1c3964;
+  --color-admin-blue: #225bd6;
+  --color-admin-accent: #184ab6;
+  --color-admin-ink: #243653;
+  --color-admin-muted: #52637b;
+  --color-admin-sky: #9dcbff;
+  --color-admin-mist: #edf1f7;
+  --color-admin-canvas: #f4f6fa;
+  --color-admin-line: #dbe2ed;
+  --color-admin-tint: #e4efff;
+}
+
+.admin-dashboard article > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard :is(button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-admin-blue);
+  outline-offset: 3px;
+}
+
+.admin-dashboard aside button:focus-visible,
+.admin-dashboard article [tabindex]:focus-visible {
+  outline-color: var(--color-admin-sky);
+}
+
+@media (max-width: 700px) {
+  .admin-dashboard nav button {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+}
