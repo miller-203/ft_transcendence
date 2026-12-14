@@ -3,7 +3,7 @@ import { API_URL } from '../../config/env'
 import WelcomeSection from '../../components/features/dashboard/WelcomeSection'
 import ContinueLearning from '../../components/features/dashboard/ContinueLearning'
 import BrowseCourses from '../../components/features/dashboard/BrowseCourses'
-
+import ActivitySidebar from '../../components/features/dashboard/ActivitySidebar'
 
 export default function DashboardPage({ navigate }) {
   const { user, signOut: clearSession } = useAuth()
@@ -26,8 +26,17 @@ export default function DashboardPage({ navigate }) {
         </button>
       </header>
       <WelcomeSection user={user} />
-      <ContinueLearning />
-      <BrowseCourses />
+
+       <div className="mx-auto mt-10 grid max-w-6xl gap-8 lg:grid-cols-3">
+        <div className="space-y-10 lg:col-span-2">
+          <ContinueLearning />
+          <BrowseCourses />
+        </div>
+        <div className="lg:col-span-1">
+          <ActivitySidebar />
+        </div>
+      </div>
+
     </main>
   )
 }
