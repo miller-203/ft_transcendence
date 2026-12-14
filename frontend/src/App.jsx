@@ -54,12 +54,13 @@ export default function App() {
   }, [isAuthenticated, user.id, verificationAttempt])
 
   const currentSession = isAuthenticated && rejectedUserId !== user.id && verifiedUserId === user.id
-  const route = matchRoute(pathname, currentSession, user.role)
+  const verifying = isAuthenticated && rejectedUserId !== user.id && !currentSession
+  const route = matchRoute(pathname, currentSession, user.role, user.id)
   useEffect(() => {
-    if (route.redirect) navigate(route.redirect, { replace: true })
-  }, [route.redirect, navigate])
+    if (!verifying && route.redirect) navigate(route.redirect, { replace: true })
+  }, [verifying, route.redirect, navigate])
 
-  if (isAuthenticated && rejectedUserId !== user.id && !currentSession && verificationError) {
+  if (verifying && verificationError) {
     return (
       <main className="grid min-h-svh place-items-center p-6 text-center">
         <div className="max-w-md">
@@ -69,11 +70,11 @@ export default function App() {
       </main>
     )
   }
-  if ((isAuthenticated && rejectedUserId !== user.id && !currentSession) || route.redirect) return null
+  if (verifying || route.redirect) return null
   const Page = route.component
   const showHeader = !['/login', '/register'].includes(pathname)
   return <>
     {showHeader && <SiteHeader user={user} isAuthenticated={currentSession} navigate={navigate} />}
-    <Page navigate={navigate} />
+    <Page key={route.profileId} navigate={navigate} profileId={route.profileId} />
   </>
 }

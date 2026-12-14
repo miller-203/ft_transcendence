@@ -23,3 +23,7 @@ export function clearAuthSession() {
   window.sessionStorage.removeItem(LEGACY_TOKEN_KEY)
   window.sessionStorage.removeItem(AUTH_USER_KEY)
 }
+
+export function homePathFor(role) {
+  return role === 'ADMIN' ? '/admin' : '/dashboard'
+}

@@ -1,11 +1,22 @@
 import { NotFoundPage, routes } from './config/routes'
+import { homePathFor } from './config/authStorage'
+import AdminProfilePage from './pages/admin/AdminProfilePage'
 
-export function matchRoute(path, isAuthenticated, userRole) {
-  if (isAuthenticated && ['/', '/login', '/register'].includes(path) && userRole !== 'ADMIN') {
-    return { redirect: '/dashboard' }
+const profilePath = /^\/profile\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
+
+export function matchRoute(path, isAuthenticated, userRole, userId) {
+  const profileId = profilePath.exec(path)?.[1].toLowerCase()
+  if (!isAuthenticated && (profileId || path === '/dashboard' || path === '/admin')) {
+    return { redirect: '/login' }
   }
-  if (userRole === 'ADMIN' && isAuthenticated && ['/', '/login', '/register'].includes(path)) return { redirect: '/admin' }
-  if (path === '/dashboard' && !isAuthenticated) return { redirect: '/login' }
-  if (path === '/admin' && !isAuthenticated) return { redirect: '/login' }
+  if (isAuthenticated && userRole === 'ADMIN') {
+    if (profileId && profileId !== userId.toLowerCase()) {
+      return { component: AdminProfilePage, profileId }
+    }
+    if (path !== '/admin') return { redirect: '/admin' }
+  }
+  if (isAuthenticated && ['/', '/login', '/register'].includes(path)) {
+    return { redirect: homePathFor(userRole) }
+  }
   return { component: routes[path] || NotFoundPage }
 }

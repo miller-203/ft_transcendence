@@ -9,8 +9,8 @@ export default function useBrowserRouter() {
     return () => window.removeEventListener('popstate', syncPathname)
   }, [])
 
-  const navigate = useCallback((path, { replace = false } = {}) => {
-    window.history[replace ? 'replaceState' : 'pushState']({}, '', path)
+  const navigate = useCallback((path, { replace = false, state = {} } = {}) => {
+    window.history[replace ? 'replaceState' : 'pushState'](state, '', path)
     setPathname(path)
   }, [])
 

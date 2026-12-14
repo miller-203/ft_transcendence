@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { homePathFor } from '../../config/authStorage'
 import useAuth from '../../hooks/useAuth'
 
 export default function OAuthCallbackPage({ navigate }) {
@@ -18,9 +19,12 @@ export default function OAuthCallbackPage({ navigate }) {
 
     let active = true
     Promise.resolve()
-      .then(() => signIn(callbackData.user))
       .then(() => {
-        if (active) navigate('/dashboard', { replace: true })
+        if (!active) return
+        const user = JSON.parse(callbackData.user)
+        if (!user?.id) throw new Error('Missing user')
+        signIn(user)
+        navigate(homePathFor(user.role), { replace: true })
       })
       .catch(() => {
         if (active) setError('Could not save your sign-in. Please try again.')

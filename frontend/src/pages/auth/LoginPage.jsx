@@ -3,6 +3,7 @@ import { API_URL, authRequest } from '../../api/client'
 import AuthPromoPanel from '../../components/features/auth/AuthPromoPanel'
 import GoogleMark from '../../components/ui/GoogleMark'
 import BrandLink from '../../components/ui/BrandLink'
+import { homePathFor } from '../../config/authStorage'
 import useAuth from '../../hooks/useAuth'
 import { firstSchemaError, loginSchema } from '../../utils/schemas/auth'
 
@@ -28,11 +29,7 @@ export default function LoginPage({ navigate }) {
     try {
       const result = await authRequest('login', parsed.data)
       signIn(result.user)
-      if (result.user.role === 'admin') {
-        navigate('/admin')
-      } else {
-        navigate('/dashboard')
-      }
+      navigate(homePathFor(result.user.role), { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
