@@ -149,14 +149,6 @@ export default function AdminPage({ navigate }) {
           {label === 'Reports' && overview?.totalReports > 0 && <span className={`ml-auto min-w-[21px] rounded-full px-1.5 py-[3px] text-center text-[10px] max-[700px]:min-w-[17px] max-[700px]:px-[5px] ${tab === label ? 'bg-neutral-700 text-white' : 'bg-neutral-100 text-neutral-700'}`}>{overview.totalReports}</span>}
         </button>)}
       </nav>
-      <div className="mt-auto max-[700px]:hidden">
-        <div className="flex items-center gap-2.5 border-t border-neutral-200 px-2 py-3.5">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-neutral-200 bg-neutral-100 text-[13px] font-bold text-neutral-800">{(user.username || user.email || 'A').slice(0, 1).toUpperCase()}</div>
-          <div className="grid min-w-0 gap-[3px]"><strong className="truncate text-xs text-neutral-800">{user.username || user.email}</strong><span className="text-[10px] capitalize text-neutral-400">{user.role.toLowerCase()}</span></div>
-          <span className="ml-auto h-[7px] w-[7px] rounded-full bg-neutral-800" />
-        </div>
-        <button className="flex w-full cursor-pointer items-center gap-2 border-0 border-t border-neutral-200 bg-white px-[9px] py-[13px] text-left text-xs text-neutral-500 hover:text-neutral-950" onClick={() => navigate('/dashboard')}>← <span>Back to learning space</span></button>
-      </div>
     </aside>
 
     <section className="min-w-0">
