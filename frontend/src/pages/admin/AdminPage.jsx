@@ -3,10 +3,20 @@ import useAuth from '../../hooks/useAuth'
 import { API_URL } from '../../config/env'
 import CreateUserDialog from '../../components/features/admin/CreateUserDialog'
 import UsersSection from '../../components/features/admin/UsersSection'
-import RightNavbar from '../../components/layout/navbar/RightNavbar'
+import AdminOverview from '../../components/features/admin/AdminOverview'
+import ConfirmationDialog from '../../components/features/admin/ConfirmationDialog'
 
 const pageSize = 10
-const tabs = ['Overview', 'Users', 'Courses', 'Reports']
+const tabs = [
+  { label: 'Overview', icon: '◫' },
+  { label: 'Users', icon: '♙' },
+  { label: 'Courses', icon: '▤' },
+  { label: 'Reports', icon: '⚑' },
+]
+const tableHeadClass = 'whitespace-nowrap px-4 py-3 text-[9px] font-bold uppercase tracking-[.09em] text-neutral-400'
+const tableCellClass = 'border-t border-neutral-100 px-4 py-3.5 align-middle text-xs text-neutral-500'
+const buttonClass = 'min-h-[35px] cursor-pointer rounded-lg border border-neutral-200 bg-white px-3 text-[11px] font-semibold text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50'
+const smallButtonClass = `${buttonClass} min-h-[27px] px-2 text-[10px]`
 
 async function adminRequest(path, options = {}) {
   let response
@@ -20,7 +30,6 @@ async function adminRequest(path, options = {}) {
     throw new Error('Could not reach the server. Check your connection and try again.')
   }
   const data = await response.json().catch(() => ({}))
-
   if (!response.ok) throw new Error(data.error || data.message || 'Unable to complete this action.')
   return data
 }
@@ -29,25 +38,35 @@ function dateLabel(value) {
   return value ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 }
 
-function StatCard({ label, value, accent }) {
-  return <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm font-medium text-slate-500">{label}</p><p className={`mt-3 text-3xl font-bold tracking-tight ${accent || 'text-slate-900'}`}>{value ?? '—'}</p></article>
+function StatusBadge({ children }) {
+  const value = String(children || '—')
+  const tone = ['ACTIVE', 'REVIEWED'].includes(value) ? 'bg-green-50 text-green-800' : ['BANNED', 'DISMISSED'].includes(value) ? 'bg-red-50 text-red-800' : 'bg-neutral-100 text-neutral-700'
+  return <span className={`inline-flex w-max items-center rounded-full px-2 py-[5px] text-[9px] font-bold ${tone}`}>{value}</span>
 }
 
-function Pill({ children }) {
-  const tone = children === 'ACTIVE' || children === 'REVIEWED' ? 'bg-emerald-50 text-emerald-700' : children === 'BANNED' || children === 'DISMISSED' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${tone}`}>{children || '—'}</span>
+function DataTable({ children, headers, minWidth = '680px', empty, busy }) {
+  return <div className="overflow-hidden rounded-[10px] border border-neutral-200 bg-white">
+    <div className="overflow-x-auto"><table className="w-full border-collapse text-left" style={{ minWidth }}>
+      <thead className="bg-neutral-50"><tr>{headers.map((heading) => <th key={heading} className={tableHeadClass}>{heading}</th>)}</tr></thead>
+      <tbody className="[&_tr]:transition-colors [&_tr:hover]:bg-neutral-50 [&_td]:border-t [&_td]:border-neutral-100 [&_td]:px-4 [&_td]:py-3.5 [&_td]:align-middle [&_td]:text-xs [&_td]:text-neutral-500 [&_td_strong]:font-semibold [&_td_strong]:text-neutral-800 [&_td_small]:mt-1 [&_td_small]:block [&_td_small]:max-w-[250px] [&_td_small]:text-[10px] [&_td_small]:leading-relaxed [&_td_small]:text-neutral-400">{children}</tbody>
+    </table></div>
+    {empty && !busy && <div className="px-4 py-[38px] text-center text-xs text-neutral-400">{empty}</div>}
+  </div>
 }
 
 export default function AdminPage({ navigate }) {
   const { user } = useAuth()
   const [tab, setTab] = useState('Overview')
   const [overview, setOverview] = useState(null)
+  const [latestUsers, setLatestUsers] = useState([])
+  const [latestReports, setLatestReports] = useState([])
   const [rows, setRows] = useState([])
   const [page, setPage] = useState(1)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [createUserOpen, setCreateUserOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState(null)
   const allowed = user.role === 'ADMIN' || user.role === 'MODERATOR'
   const isAdmin = user.role === 'ADMIN'
 
@@ -56,10 +75,17 @@ export default function AdminPage({ navigate }) {
     setBusy(true)
     setError('')
     try {
-      if (tab === 'Overview') setOverview(await adminRequest('/overview'))
-      else {
-        const resource = tab.toLowerCase()
-        const data = await adminRequest(`/${resource}?page=${page}&pageSize=${pageSize}`)
+      if (tab === 'Overview') {
+        const [summary, users, reports] = await Promise.all([
+          adminRequest('/overview'),
+          adminRequest(`/users?page=1&pageSize=${pageSize}`),
+          adminRequest(`/reports?page=1&pageSize=${pageSize}`),
+        ])
+        setOverview(summary)
+        setLatestUsers(Array.isArray(users) ? users.slice(0, 5) : [])
+        setLatestReports(Array.isArray(reports) ? reports.filter((report) => report.status === 'PENDING').slice(0, 4) : [])
+      } else {
+        const data = await adminRequest(`/${tab.toLowerCase()}?page=${page}&pageSize=${pageSize}`)
         setRows(Array.isArray(data) ? data : [])
       }
     } catch (err) {
@@ -81,39 +107,63 @@ export default function AdminPage({ navigate }) {
       await adminRequest(path, { method, ...(payload ? { body: JSON.stringify(payload) } : {}) })
       setNotice(success)
       await load()
-      if (tab === 'Overview') setOverview(await adminRequest('/overview'))
     } catch (err) { setError(err.message) }
   }
 
   function changeTab(next) { setTab(next); setPage(1); setNotice('') }
-  if (!allowed) return <main className="grid min-h-screen place-items-center bg-slate-50 p-6"><section className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"><p className="text-xs font-extrabold tracking-[.16em] text-violet-700">LEARNHUB ADMIN</p><h1 className="mt-3 text-2xl font-bold text-slate-900">Access restricted</h1><p className="mt-2 text-sm leading-6 text-slate-500">This workspace is available to administrators and moderators.</p><button onClick={() => navigate('/dashboard')} className="mt-6 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-bold text-white">Back to dashboard</button></section></main>
+  function askToConfirm(action) { setPendingAction(action) }
 
-  return <main className="mx-auto grid max-w-[100%] gap-3 lg:grid-cols-[220px_minmax(0,1fr)_280px] p-[20px]">
-    <aside className="hidden flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex lg:sticky lg:top-6 lg:min-h-[calc(100svh-3rem)]">
-      <a href="/dashboard" onClick={(e) => { e.preventDefault(); navigate('/dashboard') }} className="mb-8 px-3 text-xl font-extrabold tracking-tight text-violet-950">LearnHub<span className="text-violet-600">.</span></a>
-      <p className="mb-3 px-3 text-[10px] font-extrabold tracking-[.18em] text-slate-400">WORKSPACE</p>
-      <nav className="space-y-1">{tabs.map((item) => <button key={item} onClick={() => changeTab(item)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${tab === item ? 'bg-violet-50 text-violet-800' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}><span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-50 text-lg">{item === 'Overview' ? '⌂' : item[0]}</span>{item}</button>)}</nav>
-      <div className="mt-auto rounded-2xl bg-violet-950 p-4 text-white"><p className="text-xs font-bold text-violet-200">SIGNED IN AS</p><p className="mt-2 truncate text-sm font-bold">{user.username || user.email}</p><p className="mt-1 text-xs text-violet-300">{user.role}</p></div>
+  if (!allowed) return <main className="grid min-h-[calc(100svh-72px)] place-items-center bg-neutral-50 p-6">
+    <section className="w-full max-w-[420px] rounded-[13px] border border-neutral-200 bg-white p-9 text-center">
+      <span className="text-[10px] font-bold tracking-[.14em] text-neutral-400">LEARNHUB · ADMIN</span>
+      <h1 className="mb-2 mt-3 text-2xl font-semibold tracking-tight">Access restricted</h1>
+      <p className="mb-[22px] text-[13px] leading-relaxed text-neutral-500">This workspace is available to administrators and moderators.</p>
+      <button className={`${buttonClass} border-neutral-950 bg-neutral-950 text-white hover:border-neutral-700 hover:bg-neutral-800`} onClick={() => navigate('/dashboard')}>Back to dashboard</button>
+    </section>
+  </main>
+
+  return <main className="grid min-h-[calc(100svh-72px)] grid-cols-[248px_minmax(0,1fr)] bg-neutral-50 text-neutral-950 max-[1100px]:grid-cols-[210px_minmax(0,1fr)] max-[700px]:block">
+    <aside className="sticky top-[72px] flex h-[calc(100svh-72px)] flex-col border-r border-neutral-200 bg-white px-[18px] py-[30px] pb-[18px] max-[1100px]:px-[13px] max-[700px]:z-10 max-[700px]:h-auto max-[700px]:w-full max-[700px]:border-b max-[700px]:border-r-0 max-[700px]:px-[14px] max-[700px]:py-2.5">
+      <a href="/dashboard" onClick={(event) => { event.preventDefault(); navigate('/dashboard') }} className="mb-[47px] mx-3 text-[22px] font-extrabold tracking-[-1.2px] text-neutral-950 no-underline max-[700px]:hidden">learnhub<span className="text-neutral-400">.</span></a>
+      <div className="mb-3 px-3 text-[10px] font-bold tracking-[.14em] text-neutral-400 max-[700px]:hidden">WORKSPACE</div>
+      <nav className="grid gap-[5px] max-[700px]:flex max-[700px]:gap-[5px] max-[700px]:overflow-x-auto" aria-label="Admin sections">
+        {tabs.map(({ label, icon }) => <button key={label} onClick={() => changeTab(label)} aria-current={tab === label ? 'page' : undefined} className={`flex min-h-[45px] w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-left text-[13px] font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-950 max-[700px]:min-h-[38px] max-[700px]:w-auto max-[700px]:shrink-0 max-[700px]:gap-[7px] max-[700px]:px-[11px] max-[700px]:text-[11px] ${tab === label ? 'bg-neutral-950 text-white hover:bg-neutral-950 hover:text-white' : ''}`}>
+          <span className="w-5 text-center text-[17px] max-[700px]:text-sm">{icon}</span>{label}
+          {label === 'Reports' && overview?.totalReports > 0 && <span className={`ml-auto min-w-[21px] rounded-full bg-neutral-100 px-1.5 py-[3px] text-center text-[10px] text-neutral-700 max-[700px]:min-w-[17px] max-[700px]:px-[5px] ${tab === label ? 'bg-neutral-700 text-white' : ''}`}>{overview.totalReports}</span>}
+        </button>)}
+      </nav>
+      <div className="mt-auto max-[700px]:hidden">
+        <div className="flex items-center gap-2.5 border-t border-neutral-200 px-2 py-3.5">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-neutral-200 bg-neutral-100 text-[13px] font-bold text-neutral-800">{(user.username || user.email || 'A').slice(0, 1).toUpperCase()}</div>
+          <div className="grid min-w-0 gap-[3px]"><strong className="truncate text-xs text-neutral-800">{user.username || user.email}</strong><span className="text-[10px] capitalize text-neutral-400">{user.role.toLowerCase()}</span></div>
+          <span className="ml-auto h-[7px] w-[7px] rounded-full bg-neutral-800" />
+        </div>
+        <button className="flex w-full cursor-pointer items-center gap-2 border-0 border-t border-neutral-200 bg-white px-[9px] py-[13px] text-left text-xs text-neutral-500 hover:text-neutral-950" onClick={() => navigate('/dashboard')}>← <span>Back to learning space</span></button>
+      </div>
     </aside>
-    <div className="min-w-0 rounded-2xl bg-white p-6 sm:p-9">
-      <div className="border-b border-slate-200 bg-white px-4 py-2 lg:hidden"><nav className="flex gap-2 overflow-x-auto">{tabs.map((item) => <button key={item} onClick={() => changeTab(item)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold ${tab === item ? 'bg-violet-100 text-violet-800' : 'text-slate-500'}`}>{item}</button>)}</nav></div>
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
-          <header className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5"><div><p className="text-xs font-extrabold tracking-[.16em] text-violet-700">LEARNHUB ADMIN</p><h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{tab}</h1><p className="mt-1 text-sm text-slate-500">Manage your learning community and content.</p></div>{tab !== 'Overview' && <span className="rounded-full bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-500">Page {page}</span>}</header>
-          {error && <div role="alert" className="mb-5 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"><span>{error}</span><button className="font-bold" onClick={load}>Retry</button></div>}
-          {notice && <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{notice}</div>}
-          {busy && <p className="mb-4 text-sm text-slate-400">Loading {tab.toLowerCase()}…</p>}
-          {tab === 'Overview' && <>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="Total users" value={overview?.totalUsers} /><StatCard label="Courses" value={overview?.totalCourses} /><StatCard label="Reports" value={overview?.totalReports} /><StatCard label="Active users" value={overview?.activeUsers} accent="text-emerald-700" /></div>
-            <div className="mt-6 grid gap-4 lg:grid-cols-2"><article className="rounded-2xl border border-slate-200 bg-white p-6"><h2 className="font-bold">Community</h2><div className="mt-5 grid grid-cols-2 gap-4"><div className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-500">Students</p><p className="mt-2 text-2xl font-bold">{overview?.students ?? '—'}</p></div><div className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-500">Teachers</p><p className="mt-2 text-2xl font-bold">{overview?.teachers ?? '—'}</p></div></div></article><article className="rounded-2xl border border-slate-200 bg-white p-6"><h2 className="font-bold">Access & safety</h2><div className="mt-5 flex flex-wrap gap-3"><div className="rounded-xl bg-violet-50 px-4 py-3"><p className="text-xs text-violet-700">Admins</p><p className="mt-1 text-xl font-bold">{overview?.admins ?? '—'}</p></div><div className="rounded-xl bg-blue-50 px-4 py-3"><p className="text-xs text-blue-700">Moderators</p><p className="mt-1 text-xl font-bold">{overview?.moderators ?? '—'}</p></div><div className="rounded-xl bg-rose-50 px-4 py-3"><p className="text-xs text-rose-700">Banned users</p><p className="mt-1 text-xl font-bold">{overview?.bannedUsers ?? '—'}</p></div></div><button onClick={() => changeTab('Reports')} className="mt-5 text-sm font-bold text-violet-700 hover:underline">Review reports →</button></article></div>
-          </>}
 
-          {tab === 'Users' && <UsersSection rows={rows} currentUserId={user.id} isAdmin={isAdmin} busy={busy} onCreate={() => setCreateUserOpen(true)} onUpdate={(row, changes, success) => mutate(`/users/${row.id}`, 'PATCH', changes, success)} onDelete={(row) => window.confirm(`Delete @${row.username}? This cannot be undone.`) && mutate(`/users/${row.id}`, 'DELETE', null, 'User deleted.')} />}
-          {tab === 'Courses' && <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-4">Course</th><th className="px-5 py-4">Level</th><th className="px-5 py-4">Teacher</th><th className="px-5 py-4">Created</th><th className="px-5 py-4">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.id} className="hover:bg-slate-50/70"><td className="px-5 py-4 font-bold">{row.title}</td><td className="px-5 py-4"><Pill>{row.level}</Pill></td><td className="px-5 py-4 text-slate-600">@{row.teacher?.username || '—'}</td><td className="px-5 py-4 text-slate-500">{dateLabel(row.createdAt)}</td><td className="px-5 py-4"><div className="flex gap-2"><button onClick={() => { const title = window.prompt('Course title', row.title); if (title?.trim()) mutate(`/courses/${row.id}`, 'PATCH', { title: title.trim() }, 'Course updated.') }} className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold hover:bg-slate-50">Rename</button><button onClick={() => { const level = window.prompt('Course level: beginner, intermediate, or advanced', row.level); if (level) mutate(`/courses/${row.id}`, 'PATCH', { level }, 'Course level updated.') }} className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold hover:bg-slate-50">Set level</button>{isAdmin && <button onClick={() => window.confirm(`Delete “${row.title}”? This will also remove its lessons.`) && mutate(`/courses/${row.id}`, 'DELETE', null, 'Course deleted.')} className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50">Delete</button>}</div></td></tr>)}</tbody></table>{rows.length === 0 && !busy && <p className="p-10 text-center text-sm text-slate-400">No courses found on this page.</p>}</div></div>}
-          {tab === 'Reports' && <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-4">Report</th><th className="px-5 py-4">Reporter</th><th className="px-5 py-4">Reported user</th><th className="px-5 py-4">Status</th><th className="px-5 py-4">Received</th><th className="px-5 py-4">Review</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.id} className="align-top hover:bg-slate-50/70"><td className="max-w-xs px-5 py-4"><p className="font-bold">{row.reason}</p><p className="mt-1 text-xs leading-5 text-slate-500">{row.details || 'No additional details.'}</p></td><td className="px-5 py-4 text-slate-600">@{row.reporter?.username || '—'}</td><td className="px-5 py-4 font-semibold">@{row.reportedUser?.username || '—'}</td><td className="px-5 py-4"><Pill>{row.status}</Pill></td><td className="px-5 py-4 text-slate-500">{dateLabel(row.createdAt)}</td><td className="px-5 py-4"><select aria-label={`Update report ${row.id}`} value={row.status} onChange={(e) => mutate(`/reports/${row.id}`, 'PATCH', { status: e.target.value }, 'Report status updated.')} className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold outline-none focus:border-violet-500"><option value="PENDING">Pending</option><option value="REVIEWED">Reviewed</option><option value="DISMISSED">Dismissed</option></select></td></tr>)}</tbody></table>{rows.length === 0 && !busy && <p className="p-10 text-center text-sm text-slate-400">No reports found on this page.</p>}</div></div>}
-          {tab !== 'Overview' && <div className="mt-5 flex justify-end gap-2"><button disabled={page <= 1 || busy} onClick={() => setPage((value) => value - 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 disabled:opacity-40">Previous</button><button disabled={rows.length < pageSize || busy} onClick={() => setPage((value) => value + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 disabled:opacity-40">Next</button></div>}
-        </section>
-    </div>
-    <RightNavbar user={user} />
+    <section className="min-w-0">
+      <header className="flex h-[68px] items-center justify-between border-b border-neutral-200 bg-white px-[clamp(22px,4vw,58px)] max-[700px]:h-[55px] max-[700px]:px-[17px]">
+        <div className="flex items-center gap-2.5 text-xs text-neutral-400"><span>Workspace</span><span>/</span><strong className="font-semibold text-neutral-800">{tab}</strong></div>
+        <div className="flex items-center gap-[11px] max-[700px]:gap-0"><span className="mr-3 flex items-center gap-[7px] text-[11px] text-neutral-500 max-[700px]:hidden"><i className="h-[7px] w-[7px] rounded-full bg-neutral-900" /> System operational</span><div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-200 bg-neutral-100 text-[13px] font-bold text-neutral-800">{(user.username || user.email || 'A').slice(0, 1).toUpperCase()}</div><div className="grid min-w-0 gap-[3px] max-[700px]:hidden"><strong className="truncate text-xs text-neutral-800">{user.username || user.email}</strong><span className="text-[10px] capitalize text-neutral-400">{user.role.toLowerCase()}</span></div></div>
+      </header>
+      <div className="mx-auto max-w-[1500px] px-[clamp(22px,4vw,58px)] pb-[60px] pt-9 max-[700px]:px-4 max-[700px]:pb-10 max-[700px]:pt-[25px]">
+        <header className="mb-[27px] flex items-end justify-between gap-4 max-[700px]:mb-5 max-[700px]:items-start max-[420px]:block">
+          <div><span className="text-[10px] font-bold tracking-[.14em] text-neutral-400">LEARNHUB ADMINISTRATION</span><h1 className="mb-[5px] mt-2 text-[clamp(27px,3vw,36px)] font-semibold tracking-[-1.4px] max-[700px]:text-[27px]">{tab === 'Overview' ? 'Good to see you.' : tab}</h1><p className="m-0 text-[13px] text-neutral-500 max-[700px]:max-w-[290px] max-[700px]:text-[11px] max-[700px]:leading-relaxed">{tab === 'Overview' ? 'Here’s what’s happening across your learning community.' : tab === 'Users' ? 'Manage accounts, roles, and access.' : tab === 'Courses' ? 'Keep course information up to date.' : 'Review and resolve community reports.'}</p></div>
+          {tab === 'Overview' ? <div className="mt-5 flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-[9px] text-[11px] font-semibold text-neutral-600 max-[700px]:px-2 max-[700px]:py-2 max-[700px]:text-[10px] max-[420px]:mt-[13px]">◷ <span>All time</span></div> : <span className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-[9px] text-[11px] font-semibold text-neutral-600">Page {page}</span>}
+        </header>
+        {error && <div role="alert" className="mb-4 flex justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-[15px] py-3 text-[13px] text-red-800"><span>{error}</span><button className="cursor-pointer border-0 bg-transparent font-bold" onClick={load}>Retry</button></div>}
+        {notice && <div role="status" className="mb-4 flex justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-[15px] py-3 text-[13px] text-green-800">{notice}</div>}
+        {busy && <div className="mb-3 flex items-center gap-2 text-xs text-neutral-500"><span className="h-[13px] w-[13px] animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-950" /> Loading {tab.toLowerCase()}…</div>}
+
+        {tab === 'Overview' && <AdminOverview overview={overview} users={latestUsers} reports={latestReports} busy={busy} onNavigate={changeTab} />}
+        {tab === 'Users' && <UsersSection rows={rows} currentUserId={user.id} isAdmin={isAdmin} busy={busy} onCreate={() => setCreateUserOpen(true)} onUpdate={(row, changes, success) => mutate(`/users/${row.id}`, 'PATCH', changes, success)} onDelete={(row) => askToConfirm({ title: 'Delete user?', message: `Delete @${row.username}? Their account and related data will be removed. This cannot be undone.`, confirmLabel: 'Delete user', onConfirm: () => mutate(`/users/${row.id}`, 'DELETE', null, 'User deleted.') })} />}
+        {tab === 'Courses' && <DataTable headers={['Course', 'Level', 'Teacher', 'Created', 'Actions']} minWidth="760px" busy={busy} empty="No courses found on this page.">{rows.map((row) => <tr key={row.id}><td className={tableCellClass}><strong className="font-semibold text-neutral-800">{row.title}</strong></td><td className={tableCellClass}><StatusBadge>{row.level}</StatusBadge></td><td className={tableCellClass}>@{row.teacher?.username || '—'}</td><td className={tableCellClass}>{dateLabel(row.createdAt)}</td><td className={tableCellClass}><div className="flex flex-wrap gap-[5px]"><button className={smallButtonClass} onClick={() => { const title = window.prompt('Course title', row.title); if (title?.trim()) mutate(`/courses/${row.id}`, 'PATCH', { title: title.trim() }, 'Course updated.') }}>Rename</button><button className={smallButtonClass} onClick={() => { const level = window.prompt('Course level: beginner, intermediate, or advanced', row.level); if (level) mutate(`/courses/${row.id}`, 'PATCH', { level }, 'Course level updated.') }}>Set level</button>{isAdmin && <button className={`${smallButtonClass} border-red-100 text-red-800 hover:bg-red-50`} onClick={() => askToConfirm({ title: 'Delete course?', message: `Delete “${row.title}”? This will also remove its lessons. This cannot be undone.`, confirmLabel: 'Delete course', onConfirm: () => mutate(`/courses/${row.id}`, 'DELETE', null, 'Course deleted.') })}>Delete</button>}</div></td></tr>)}</DataTable>}
+        {tab === 'Reports' && <DataTable headers={['Report', 'Reporter', 'Reported user', 'Status', 'Received', 'Review']} minWidth="820px" busy={busy} empty="No reports found on this page.">{rows.map((row) => <tr key={row.id}><td className={`${tableCellClass} max-w-xs align-top`}><strong className="font-semibold text-neutral-800">{row.reason}</strong><small className="mt-1 block max-w-[250px] text-[10px] leading-relaxed text-neutral-400">{row.details || 'No additional details.'}</small></td><td className={tableCellClass}>@{row.reporter?.username || '—'}</td><td className={`${tableCellClass} align-top`}><strong className="font-semibold text-neutral-800">@{row.reportedUser?.username || '—'}</strong></td><td className={`${tableCellClass} align-top`}><StatusBadge>{row.status}</StatusBadge></td><td className={`${tableCellClass} align-top`}>{dateLabel(row.createdAt)}</td><td className={`${tableCellClass} align-top`}><select aria-label={`Update report ${row.id}`} value={row.status} onChange={(event) => mutate(`/reports/${row.id}`, 'PATCH', { status: event.target.value }, 'Report status updated.')} className="rounded-md border border-neutral-200 bg-white px-[9px] py-[7px] text-[10px] text-neutral-700 outline-none focus:border-neutral-500"><option value="PENDING">Pending</option><option value="REVIEWED">Reviewed</option><option value="DISMISSED">Dismissed</option></select></td></tr>)}</DataTable>}
+        {tab !== 'Overview' && <div className="mt-[14px] flex items-center justify-end gap-2.5"><button disabled={page <= 1 || busy} onClick={() => setPage((value) => value - 1)} className={buttonClass}>← Previous</button><span className="text-[10px] text-neutral-500">Page {page}</span><button disabled={rows.length < pageSize || busy} onClick={() => setPage((value) => value + 1)} className={buttonClass}>Next →</button></div>}
+      </div>
+    </section>
     {createUserOpen && <CreateUserDialog onClose={() => setCreateUserOpen(false)} onCreate={async (payload) => { await adminRequest('/users', { method: 'POST', body: JSON.stringify(payload) }); setCreateUserOpen(false); setNotice('User created successfully.'); await load() }} />}
+    {pendingAction && <ConfirmationDialog {...pendingAction} onClose={() => setPendingAction(null)} onConfirm={async () => { await pendingAction.onConfirm(); setPendingAction(null) }} />}
   </main>
 }
