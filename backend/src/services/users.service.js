@@ -98,11 +98,13 @@ async function removeFriend(userId, friendId) {
     });
 }
 
-async function getAllUsersService({ page, limit }) {
+async function getAllUsersService({ page = 1, limit = 50 }) {
+    const p = Math.max(1, Number(page) || 1);
+    const l = Math.min(50, Math.max(1, Number(limit) || 50));
     const users = await prisma.user.findMany({
         select: { ...publicUserSelect, createdAt: true },
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: (p - 1) * l,
+        take: l,
     });
 
     return users.map(user => toPublicUser(user));
