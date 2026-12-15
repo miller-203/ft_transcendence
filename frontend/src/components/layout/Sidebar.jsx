@@ -1,7 +1,6 @@
 const studentNavigationItems = [
   { id: 'home', label: 'Home', icon: '⌂', href: '/dashboard' },
   { id: 'lessons', label: 'My lessons', icon: '▤', href: '/dashboard' },
-  { id: 'messages', label: 'Messages', icon: '✉', href: '/dashboard' },
   { id: 'friends', label: 'Friends', icon: '♧', href: '/dashboard' },
   { id: 'settings', label: 'Profile and settings', icon: '⚙', href: '/dashboard' },
 ]
@@ -11,7 +10,7 @@ function Sidebar({ navigate, userType }) {
     <nav className="sidebar" aria-label="Main navigation">
       <p className="sidebar-label">STUDENT</p>
 
-      {/* {studentNavigationItems.map((item, idx) => (
+      {studentNavigationItems.map((item, idx) => (
         <a
           key={item.id}
           href={item.href}
@@ -26,7 +25,7 @@ function Sidebar({ navigate, userType }) {
           <span>{item.icon}</span>
           {item.label}
         </a>
-      ))} */}
+      ))}
 
       <div className="switch-views">
         <p>Switch views to see how teachers and admins use LearnHub:</p>

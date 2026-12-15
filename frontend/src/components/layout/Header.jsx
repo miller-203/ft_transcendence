@@ -23,14 +23,14 @@ function Header({ user, viewBadge, onSignOut, navigate }) {
         </span>
       )}
 
-      <div className="header-search">
+      {/* <div className="header-search">
         <span>⌕</span>
         <input
           type="search"
           placeholder="Search lessons"
           aria-label="Search lessons"
         />
-      </div>
+      </div> */}
 
       <div className="header-actions">
         <button type="button">EN</button>

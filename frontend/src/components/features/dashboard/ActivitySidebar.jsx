@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../../../api/client'
 
+import useAuth from '../../../hooks/useAuth'
+
 function normalizeFriendsList(payload) {
   if (Array.isArray(payload)) return payload
   if (Array.isArray(payload?.friends)) return payload.friends
@@ -110,32 +112,26 @@ function FriendsSection() {
   )
 }
 
-function BackendFeatureNotice({ title, description }) {
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-base font-bold text-slate-900">{title}</h2>
-        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-          Backend pending
-        </span>
-      </div>
-      <p className="text-xs leading-5 text-slate-500">{description}</p>
-    </section>
-  )
+function ProfileCard({ user }) {
+  const displayName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || 'Learner'
+  return <div className="rounded-2xl border border-admin-line bg-white p-5 shadow-sm">
+    <div className="mt-4 flex flex-col items-center gap-3">
+      <img src={user.avatar || '/avatars/avatar-1.svg'} alt="" className="h-12 w-12 rounded-full bg-admin-mist object-cover" />
+      <div className="min-w-0"><p className="truncate text-sm font-bold text-admin-navy">{displayName}</p><p className="text-center text-sm text-admin-muted">@{user.username}</p></div>
+    </div>
+    <p className="mt-4 line-clamp-3 text-xs leading-5 text-admin-muted">{user.bio || 'Keep learning, one lesson at a time.'}</p>
+    <div className="mt-4 flex items-center justify-between border-t border-admin-mist pt-3 text-xs"><span className="text-admin-muted text-sm text-admin-accent">{user.friends?.length || 0} Friends</span><span className="font-bold text-admin-accent">{user.type || user.role}</span></div>
+  </div>
 }
 
 function ActivitySidebar() {
+  // hadi khassha t9ad 
+  const {user} = useAuth()
+  // daroooriii
   return (
     <aside className="space-y-5" aria-label="Activity sidebar">
+      <ProfileCard user={user}/>
       <FriendsSection />
-      {/* <BackendFeatureNotice
-        title="Notifications"
-        description="No notifications endpoint or Notification model exists yet in the backend schema."
-      />
-      <BackendFeatureNotice
-        title="Recent Activity"
-        description="No activity log endpoint or Activity model exists yet in the backend schema."
-      /> */}
     </aside>
   )
 }
