@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import useAuth from '../../hooks/useAuth'
 import { adminRequest } from '../../api/admin'
-import CreateUserDialog from '../../components/features/admin/CreateUserDialog'
+import UserDialog from '../../components/features/admin/UserDialog'
 import UsersSection from '../../components/features/admin/UsersSection'
 import AdminOverview from '../../components/features/admin/AdminOverview'
 import ConfirmationDialog from '../../components/features/admin/ConfirmationDialog'
@@ -50,7 +50,7 @@ export default function AdminPage({ navigate }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState(null)
-  const [createUserOpen, setCreateUserOpen] = useState(false)
+  const [userDialog, setUserDialog] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
   const allowed = user.role === 'ADMIN' || user.role === 'MODERATOR'
   const isAdmin = user.role === 'ADMIN'
@@ -125,6 +125,26 @@ export default function AdminPage({ navigate }) {
     } catch (err) { setNotice({ message: err.message, failed: true }) }
   }
 
+  async function openEditor(id) {
+    try {
+      setUserDialog(await adminRequest(`/users/${id}`))
+    } catch (err) {
+      setNotice({ message: err.message, failed: true })
+    }
+  }
+
+  async function saveUser(payload) {
+    const { id } = userDialog
+    await adminRequest(id ? `/users/${id}` : '/users', {
+      method: id ? 'PATCH' : 'POST',
+      body: JSON.stringify(payload),
+    })
+    setUserDialog(null)
+    setNotice({ message: id ? 'User updated successfully.' : 'User created successfully.' })
+    if (!id && page !== 1) setPage(1)
+    else await load()
+  }
+
   function changeTab(next) {
     if (tab === next) return
     window.history.replaceState({ ...window.history.state, adminTab: next }, '')
@@ -171,13 +191,13 @@ export default function AdminPage({ navigate }) {
         {busy && <div className="mb-3 flex items-center gap-2 text-xs text-admin-ink"><span className="h-[13px] w-[13px] animate-spin rounded-full border-2 border-admin-line border-t-admin-blue" /> Loading {tab.toLowerCase()}…</div>}
 
         {tab === 'Overview' && <AdminOverview overview={overview} logins={logins} reports={latestReports} onNavigate={changeTab} />}
-        {tab === 'Users' && <UsersSection onProfile={(id) => navigate(`/profile/${id}`)} rows={rows} currentUserId={user.id} isAdmin={isAdmin} busy={busy} onCreate={() => setCreateUserOpen(true)} onUpdate={(row, changes, success) => mutate(`/users/${row.id}`, 'PATCH', changes, success)} onDelete={(row) => askToConfirm({ title: 'Delete user?', message: `Delete @${row.username}? This removes their account, friendships, reports involving them, and any courses they teach, including lessons and student progress. This cannot be undone.`, confirmLabel: 'Delete user', onConfirm: () => mutate(`/users/${row.id}`, 'DELETE', null, 'User deleted.') })} />}
+        {tab === 'Users' && <UsersSection onProfile={(id) => navigate(`/profile/${id}`)} rows={rows} currentUserId={user.id} isAdmin={isAdmin} busy={busy} onCreate={() => setUserDialog({})} onEdit={openEditor} onUpdate={(row, changes, success) => mutate(`/users/${row.id}`, 'PATCH', changes, success)} onDelete={(row) => askToConfirm({ title: 'Delete user?', message: `Delete @${row.username}? This removes their account, friendships, reports involving them, and any courses they teach, including lessons and student progress. This cannot be undone.`, confirmLabel: 'Delete user', onConfirm: () => mutate(`/users/${row.id}`, 'DELETE', null, 'User deleted.') })} />}
         {tab === 'Courses' && <DataTable headers={['Course', 'Level', 'Teacher', 'Created', 'Actions']} minWidth="760px" busy={busy} empty="No courses found on this page.">{rows.map((row) => <tr key={row.id}><td className={tableCellClass}><strong className="font-semibold text-admin-navy">{row.title}</strong></td><td className={tableCellClass}><StatusBadge>{row.level}</StatusBadge></td><td className={tableCellClass}>@{row.teacher?.username || '—'}</td><td className={tableCellClass}>{dateLabel(row.createdAt)}</td><td className={tableCellClass}><div className="flex flex-wrap gap-[5px]"><button className={smallButtonClass} onClick={() => { const title = window.prompt('Course title', row.title); if (title?.trim()) mutate(`/courses/${row.id}`, 'PATCH', { title: title.trim() }, 'Course updated.') }}>Rename</button><button className={smallButtonClass} onClick={() => { const level = window.prompt('Course level: beginner, intermediate, or advanced', row.level); if (level) mutate(`/courses/${row.id}`, 'PATCH', { level }, 'Course level updated.') }}>Set level</button>{isAdmin && <button className={`${smallButtonClass} border-red-200! bg-red-50! text-red-800! hover:bg-red-100!`} onClick={() => askToConfirm({ title: 'Delete course?', message: `Delete “${row.title}”? This will also remove its lessons. This cannot be undone.`, confirmLabel: 'Delete course', onConfirm: () => mutate(`/courses/${row.id}`, 'DELETE', null, 'Course deleted.') })}>Delete</button>}</div></td></tr>)}</DataTable>}
         {tab === 'Reports' && <DataTable headers={['Report', 'Reporter', 'Reported user', 'Status', 'Received', 'Review']} minWidth="820px" busy={busy} empty="No reports found on this page.">{rows.map((row) => <tr key={row.id}><td className={`${tableCellClass} max-w-xs align-top`}><strong className="font-semibold text-admin-navy">{row.reason}</strong><small className="mt-1 block max-w-[250px] text-[11px] leading-relaxed text-admin-muted">{row.details || 'No additional details.'}</small></td><td className={tableCellClass}>@{row.reporter?.username || '—'}</td><td className={`${tableCellClass} align-top`}><strong className="font-semibold text-admin-navy">@{row.reportedUser?.username || '—'}</strong></td><td className={`${tableCellClass} align-top`}><StatusBadge>{row.status}</StatusBadge></td><td className={`${tableCellClass} align-top`}>{dateLabel(row.createdAt)}</td><td className={`${tableCellClass} align-top`}><select aria-label={`Update report ${row.id}`} value={row.status} onChange={(event) => mutate(`/reports/${row.id}`, 'PATCH', { status: event.target.value }, 'Report status updated.')} className="rounded-md border border-admin-line bg-white px-[9px] py-[7px] text-[11px] text-admin-navy outline-none focus:border-admin-blue"><option value="PENDING">Pending</option><option value="REVIEWED">Reviewed</option><option value="DISMISSED">Dismissed</option></select></td></tr>)}</DataTable>}
         {tab !== 'Overview' && <div className="mt-[14px] flex items-center justify-end gap-2.5"><button disabled={page <= 1 || busy} onClick={() => setPage((value) => value - 1)} className={buttonClass}>← Previous</button><span className="text-[11px] text-admin-ink">Page {page}</span><button disabled={!hasNext || busy} onClick={() => setPage((value) => value + 1)} className={buttonClass}>Next →</button></div>}
       </div>
     </section>
-    {createUserOpen && <CreateUserDialog onClose={() => setCreateUserOpen(false)} onCreate={async (payload) => { await adminRequest('/users', { method: 'POST', body: JSON.stringify(payload) }); setCreateUserOpen(false); setNotice({ message: 'User created successfully.' }); await load() }} />}
+    {userDialog && <UserDialog key={userDialog.id || 'create'} user={userDialog} onClose={() => setUserDialog(null)} onSave={saveUser} />}
     {pendingAction && <ConfirmationDialog {...pendingAction} onClose={() => setPendingAction(null)} onConfirm={async () => { await pendingAction.onConfirm(); setPendingAction(null) }} />}
   </main>
 }

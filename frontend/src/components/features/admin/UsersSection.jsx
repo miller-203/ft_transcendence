@@ -11,7 +11,7 @@ function Badge({ children }) {
 const actionClass = 'min-h-[27px] cursor-pointer rounded-lg border border-admin-line bg-white px-2 text-[11px] font-semibold text-admin-navy transition hover:border-admin-line hover:bg-admin-canvas'
 const cellClass = 'border-t border-admin-mist px-4 py-3.5 align-middle text-xs text-admin-ink'
 
-export default function UsersSection({ rows, currentUserId, isAdmin, busy, onProfile, onCreate, onUpdate, onDelete }) {
+export default function UsersSection({ rows, currentUserId, isAdmin, busy, onProfile, onCreate, onEdit, onUpdate, onDelete }) {
   return <section className="overflow-hidden rounded-[10px] border border-admin-line bg-white">
     <header className="flex flex-wrap items-center justify-between gap-3.5 border-b border-admin-line px-[18px] py-[18px]">
       <div><h2 className="m-0 text-[13px] font-semibold">User accounts</h2><p className="mt-[5px] text-[11px] text-admin-muted">Review account access and manage your learning community.</p></div>
@@ -25,6 +25,7 @@ export default function UsersSection({ rows, currentUserId, isAdmin, busy, onPro
           : <strong className="font-semibold text-admin-navy">@{row.username}</strong>}<Presence online={row.isOnline} /></div></div></td>
         <td className={cellClass}>{row.type || '—'}</td><td className={cellClass}><Badge>{row.role}</Badge></td><td className={cellClass}><Badge>{row.status}</Badge></td><td className={cellClass}>{dateLabel(row.createdAt)}</td>
         <td className={cellClass}><div className="flex flex-wrap gap-[5px]">{row.role !== 'ADMIN' && row.id !== currentUserId && (isAdmin || row.role === 'USER') && <>
+          {isAdmin && <button onClick={() => onEdit(row.id)} className={actionClass}>Edit</button>}
           <button onClick={() => onUpdate(row, { status: row.status === 'BANNED' ? 'ACTIVE' : 'BANNED' }, 'User status updated.')} className={actionClass}>{row.status === 'BANNED' ? 'Unban' : 'Ban'}</button>
           {isAdmin && <button onClick={() => onUpdate(row, { role: row.role === 'MODERATOR' ? 'USER' : 'MODERATOR' }, 'User role updated.')} className={actionClass}>{row.role === 'MODERATOR' ? 'Remove mod' : 'Make mod'}</button>}
           {isAdmin && <button onClick={() => onDelete(row)} className={`${actionClass} border-red-200! bg-red-50! text-red-800! hover:bg-red-100!`}>Delete</button>}

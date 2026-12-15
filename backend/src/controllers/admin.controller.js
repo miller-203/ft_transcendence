@@ -16,6 +16,8 @@ const {
 
 const { registerUser } = require("../services/auth.service");
 
+const { adminUpdateSchema, formatIssues } = require("../validators/authSchemas");
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
@@ -110,27 +112,19 @@ async function editUser(req, res, next) {
     const userId = req.params.id;
     if (!UUID_PATTERN.test(userId)) return res.status(400).json({ error: "Invalid user id" });
     if (userId === req.user.id) return res.status(400).json({ error: "You cannot change your own account status or role" });
-    const status = req.body?.status;
-    const role = req.body?.role;
-    if (status !== undefined && status !== "ACTIVE" && status !== "BANNED") {
-        return res.status(400).json({ error: "Status must be ACTIVE or BANNED" });
+    const parsed = adminUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: formatIssues(parsed.error) });
     }
-    if (role !== undefined && role !== "MODERATOR" && role !== "USER") {
-        return res.status(400).json({ error: "Role must be MODERATOR or USER" });
-    }
-    if (status === undefined && role === undefined) {
-        return res.status(400).json({ error: "Provide status and/or role" });
-    }
+    const data = parsed.data;
+    if (data.bio === "") data.bio = null;
     try {
         const target = await getManagedUser(userId);
         if (!target) return res.status(404).json({ error: "User not found" });
         if (target.role === "ADMIN") return res.status(403).json({ error: "Admin accounts cannot be managed here" });
-        if (req.user.role === "MODERATOR" && (target.role !== "USER" || role !== undefined)) {
+        if (req.user.role === "MODERATOR" && (target.role !== "USER" || Object.keys(data).some((key) => key !== "status"))) {
             return res.status(403).json({ error: "Moderators can only change the status of regular users" });
         }
-        const data = {};
-        if (status !== undefined) data.status = status;
-        if (role !== undefined) data.role = role;
         if (Object.entries(data).every(([key, value]) => target[key] === value)) {
             return res.status(400).json({ error: "No changes detected" });
         }
@@ -138,6 +132,7 @@ async function editUser(req, res, next) {
         if (!result.count) return res.status(404).json({ error: "User not found" });
         return res.json({ message: "User updated successfully" });
     } catch (error) {
+        if (error.code === "P2002") return res.status(409).json({ error: "Username already exists" });
         return next(error);
     }
 }

@@ -16,6 +16,16 @@ const registerSchema = z.object({
     status: z.never({ error: "Status is assigned by the server" }).optional(),
 }).strip();
 
+const adminUpdateSchema = registerSchema
+    .omit({ password: true, email: true, role: true, status: true })
+    .extend({
+        status: z.enum(["ACTIVE", "BANNED"]),
+        role: z.enum(["MODERATOR", "USER"]),
+    })
+    .partial()
+    .strict()
+    .refine((data) => Object.keys(data).length > 0, "Provide at least one change");
+
 const loginSchema = z.object({
     identifier: z.string().trim().min(1, "Username or email is required").max(254, "Username or email is too long").transform((value) => value.toLowerCase()),
     password: z.string().min(1, "Password is required").refine(passwordBytes, "Password must be at most 72 bytes"),
@@ -25,4 +35,4 @@ function formatIssues(error) {
     return Object.fromEntries(error.issues.map((issue) => [issue.path[0] || "form", issue.message]));
 }
 
-module.exports = { loginSchema, registerSchema, formatIssues };
+module.exports = { loginSchema, registerSchema, adminUpdateSchema, formatIssues };

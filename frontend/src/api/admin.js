@@ -12,6 +12,6 @@ export async function adminRequest(path, options = {}) {
     throw new Error('Could not reach the server. Check your connection and try again.')
   }
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error || data.message || 'Unable to complete this action.')
+  if (!response.ok) throw new Error(Object.values(data.details || {})[0] || data.error || data.message || 'Unable to complete this action.')
   return data
 }

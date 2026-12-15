@@ -133,7 +133,7 @@ async function getUserById(userId) {
 }
 
 async function getManagedUser(userId) {
-    return prisma.user.findUnique({ where: { id: userId }, select: { id: true, status: true, role: true } });
+    return prisma.user.findUnique({ where: { id: userId }, select: { ...userFields, firstName: true, lastName: true, bio: true } });
 }
 
 async function updateUser(userId, data, actorRole) {

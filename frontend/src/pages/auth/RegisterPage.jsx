@@ -1,3 +1,4 @@
+import AvatarPicker from '../../components/features/auth/AvatarPicker'
 import { useState } from 'react'
 import { API_URL, authRequest } from '../../api/client'
 import AuthPromoPanel from '../../components/features/auth/AuthPromoPanel'
@@ -53,20 +54,7 @@ export default function RegisterPage({ navigate }) {
           <p className="mb-1 text-[10px] font-extrabold tracking-[0.16em] text-admin-blue">GET STARTED</p>
           <h1 id="register-title" className="text-2xl font-bold tracking-tight text-admin-navy sm:text-3xl mb-8 mt-2">Create your account</h1>
           <form onSubmit={submit}>
-            <div className="mb-6 flex flex-col items-center gap-3">
-              <span className={labelClass}>Choose your avatar</span>
-              <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Choose your avatar">
-                {Array.from({ length: 8 }, (_, index) => {
-                  const avatar = `/avatars/avatar-${index + 1}.svg`
-                  const selected = form.avatar === avatar
-                  return (
-                    <button key={avatar} type="button" role="radio" aria-checked={selected} aria-label={`Avatar ${index + 1}`} onClick={() => setForm((current) => ({ ...current, avatar }))} className={`h-12 w-12 overflow-hidden rounded-full border-2 transition ${selected ? 'border-admin-blue ring-2 ring-admin-tint' : 'border-transparent hover:border-admin-blue'}`}>
-                      <img src={avatar} alt="" className="h-full w-full" />
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
+            <AvatarPicker value={form.avatar} onChange={(avatar) => setForm((current) => ({ ...current, avatar }))} />
             <div className="grid grid-cols-2 gap-x-3 gap-y-4.5">
               <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="firstName">First name</label><input className={inputClass} id="firstName" name="firstName" autoComplete="given-name" required maxLength="100" value={form.firstName} onChange={update} placeholder="First name" /></div>
               <div className="flex flex-col gap-1"><label className={labelClass} htmlFor="lastName">Last name</label><input className={inputClass} id="lastName" name="lastName" autoComplete="family-name" required maxLength="100" value={form.lastName} onChange={update} placeholder="Last name" /></div>
