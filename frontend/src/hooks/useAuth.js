@@ -1,9 +1,7 @@
-import { clearAuthSession, readStoredUser, saveAuthSession } from '../config/authStorage'
+import { clearLegacyStorage, clearAuthSession, readStoredUser, saveAuthSession } from '../config/authStorage'
 
 export default function useAuth() {
-  window.localStorage.removeItem('token')
-  window.localStorage.removeItem('learnhub_user')
-  window.sessionStorage.removeItem('token')
+  clearLegacyStorage()
   const user = readStoredUser()
   return {
     isAuthenticated: Boolean(user.id),

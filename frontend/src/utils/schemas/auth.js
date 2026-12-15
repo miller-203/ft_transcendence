@@ -35,3 +35,5 @@ export const registerSchema = z.object({
 export function firstSchemaError(error) {
   return error.issues[0]?.message || 'Please check the information you entered.'
 }
+
+export const editUserSchema = registerSchema.omit({ password: true, email: true }).partial()

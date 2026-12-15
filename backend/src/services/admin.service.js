@@ -8,6 +8,7 @@ const profileFields = {
     bio: true,
     avatar: true,
     email: true,
+    isOnline: true,
     status: true,
     role: true,
     type: true,
@@ -32,7 +33,9 @@ const profileFields = {
 };
 
 const userFields = {
+    id: true,
     username: true,
+    isOnline: true,
     status: true,
     role: true,
     type: true,
@@ -58,6 +61,20 @@ const reportsFields = {
     createdAt: true,
 };
 
+async function getLogins(now = new Date()) {
+    const hour = 3600000;
+    const start = new Date(now.getTime() - 24 * hour);
+    const users = await prisma.user.findMany({
+        where: { lastLoginAt: { gte: start, lt: now } },
+        select: { lastLoginAt: true },
+    });
+    const counts = Array(24).fill(0);
+    for (const user of users) {
+        counts[Math.floor((user.lastLoginAt - start) / hour)]++;
+    }
+    return { start, counts, total: users.length };
+}
+
 async function getAdminOverview() {
     const [totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/] = await Promise.all([
         prisma.user.count(),
@@ -75,12 +92,12 @@ async function getAdminOverview() {
     return { totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/ };
 }
 
-async function getAdminReports({ page, pageSize }) {
+async function getAdminReports({ page, pageSize, includeNext = false }) {
     const reports = await prisma.report.findMany({
         select: reportsFields,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
-        take: pageSize,
+        take: includeNext ? pageSize + 1 : pageSize,
     });
     return reports;
 }
@@ -98,12 +115,12 @@ async function updateReportStatus(reportId, status) {
     }
 }
 
-async function listUsers({ page, pageSize }) {
+async function listUsers({ page, pageSize, includeNext = false }) {
     const users = await prisma.user.findMany({
         select: userFields,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
-        take: pageSize,
+        take: includeNext ? pageSize + 1 : pageSize,
     });
     return users;
 }
@@ -116,7 +133,7 @@ async function getUserById(userId) {
 }
 
 async function getManagedUser(userId) {
-    return prisma.user.findUnique({ where: { id: userId }, select: { id: true, status: true, role: true } });
+    return prisma.user.findUnique({ where: { id: userId }, select: { ...userFields, firstName: true, lastName: true, bio: true } });
 }
 
 async function updateUser(userId, data, actorRole) {
@@ -125,16 +142,23 @@ async function updateUser(userId, data, actorRole) {
             id: userId,
             role: actorRole === "MODERATOR" ? "USER" : { not: "ADMIN" },
         },
-        data,
+        data: data.status === "BANNED" ? { ...data, isOnline: false } : data,
     });
 }
 
 
 async function deleteUser(userId) {
-    return prisma.user.deleteMany({ where: { id: userId, role: { not: "ADMIN" } } });
+    // A failed final delete (including a concurrent promotion) rolls back all cleanup.
+    await prisma.$transaction([
+        prisma.account.deleteMany({ where: { userId } }),
+        prisma.friend.deleteMany({ where: { OR: [{ userId }, { friendId: userId }] } }),
+        prisma.report.deleteMany({ where: { OR: [{ reporterId: userId }, { reportedUserId: userId }] } }),
+        prisma.course.deleteMany({ where: { teacherId: userId } }),
+        prisma.user.delete({ where: { id: userId, role: { not: "ADMIN" } } }),
+    ]);
 }
 
-async function listCourses({ page, pageSize }) {
+async function listCourses({ page, pageSize, includeNext = false }) {
     return prisma.course.findMany({
         select: {
             id: true,
@@ -143,9 +167,9 @@ async function listCourses({ page, pageSize }) {
             teacher: { select: { id: true, username: true } },
             createdAt: true,
         },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * pageSize,
-        take: pageSize,
+        take: includeNext ? pageSize + 1 : pageSize,
     });
 }
 
@@ -176,4 +200,4 @@ async function deleteCourse(courseId) {
     return prisma.course.deleteMany({ where: { id: courseId } });
 }
 
-module.exports = { getAdminOverview, getAdminReports, updateReportStatus, listUsers, getUserById, getManagedUser, updateUser, deleteUser, listCourses, getCourseById, updateCourse, deleteCourse };
+module.exports = { getLogins, getAdminOverview, getAdminReports, updateReportStatus, listUsers, getUserById, getManagedUser, updateUser, deleteUser, listCourses, getCourseById, updateCourse, deleteCourse };
