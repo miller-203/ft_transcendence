@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
-import { API_URL } from '../../../config/env'
+import { getFriends } from '../../../api/client'
 
 export default function RightNavbar({ user }) {
   const [friends, setFriends] = useState([])
 
   useEffect(() => {
     let active = true
-    fetch(`${API_URL}/api/users/friends`, { credentials: 'include' })
-      .then((response) => response.ok ? response.json() : [])
+    getFriends()
       .then((data) => { if (active && Array.isArray(data)) setFriends(data) })
       .catch(() => {})
     return () => { active = false }

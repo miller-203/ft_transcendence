@@ -1,9 +1,9 @@
-import { API_URL } from '../../../config/env'
+import { logoutRequest } from '../../../api/client'
 import { clearAuthSession, homePathFor } from '../../../config/authStorage'
 
 export default function SiteHeader({ user, isAuthenticated, navigate }) {
   function logout() {
-    fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {})
+    logoutRequest()
     clearAuthSession()
     window.dispatchEvent(new Event('auth-session-changed'))
     navigate('/login', { replace: true })

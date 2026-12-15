@@ -2,13 +2,13 @@ import { useState } from 'react'
 import LeftNavbar from '../../components/layout/navbar/LeftNavbar'
 import RightNavbar from '../../components/layout/navbar/RightNavbar'
 import useAuth from '../../hooks/useAuth'
-import { API_URL } from '../../config/env'
+import { logoutRequest } from '../../api/client'
 
 export default function DashboardPage({ navigate }) {
   const { user, signOut: clearSession } = useAuth()
   const [active, setActive] = useState('home')
   function signOut() {
-    fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {})
+    logoutRequest()
     clearSession()
     navigate('/login', { replace: true })
   }
