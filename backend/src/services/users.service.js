@@ -8,6 +8,7 @@ const publicUserSelect = {
     bio: true,
     avatar: true,
     email: true,
+    isOnline: true,
     status: true,
     type: true,
     role: true,
@@ -22,7 +23,7 @@ function toPublicUser(user) {
 
 async function getUserProfile(userId) {
     const user = await prisma.user.findUnique({
-        where: { id: Number(userId) },
+        where: { id: userId },
         select: { ...publicUserSelect, createdAt: true },
     });
 
@@ -47,20 +48,20 @@ async function getUserFriend(friendId) {
 
 async function addFriend(userId, friendId) {
     const user = await prisma.user.findUnique({
-        where: { id: Number(userId) }
+        where: { id: userId }
     });
     if (!user) return undefined;
 
     const friend = await prisma.user.findUnique({
-        where: { id: Number(friendId) }
+        where: { id: friendId }
     });
     if (!friend) return undefined;
 
     await prisma.friend.upsert({
-        where: { userId_friendId: { userId: Number(userId), friendId: Number(friendId) } },
+        where: { userId_friendId: { userId: userId, friendId: friendId } },
         create: {
-            userId: Number(userId),
-            friendId: Number(friendId)
+            userId: userId,
+            friendId: friendId
         },
         update: {},
     });
@@ -74,19 +75,19 @@ async function addFriend(userId, friendId) {
 
 async function removeFriend(userId, friendId) {
     const user = await prisma.user.findUnique({
-        where: { id: Number(userId) }
+        where: { id: userId }
     });
     if (!user) return undefined;
 
     const friend = await prisma.user.findUnique({
-        where: { id: Number(friendId) }
+        where: { id: friendId }
     });
     if (!friend) return undefined;
 
     await prisma.friend.deleteMany({
         where: {
-            userId: Number(userId),
-            friendId: Number(friendId)
+            userId: userId,
+            friendId: friendId
         }
     });
 
@@ -97,11 +98,13 @@ async function removeFriend(userId, friendId) {
     });
 }
 
-async function getAllUsersService({ page, limit }) {
+async function getAllUsersService({ page = 1, limit = 50 }) {
+    const p = Math.max(1, Number(page) || 1);
+    const l = Math.min(50, Math.max(1, Number(limit) || 50));
     const users = await prisma.user.findMany({
         select: { ...publicUserSelect, createdAt: true },
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: (p - 1) * l,
+        take: l,
     });
 
     return users.map(user => toPublicUser(user));
@@ -132,7 +135,7 @@ async function deleteAccount(userId) {
 
 async function editProfile(userId, profileData) {
     const user = await prisma.user.findUnique({
-        where: { id: Number(userId) }
+        where: { id: userId }
     });
     if (!user) return undefined;
 
@@ -143,7 +146,7 @@ async function editProfile(userId, profileData) {
     if (Object.keys(data).length === 0) return undefined;
 
     const updatedUser = await prisma.user.update({
-        where: { id: Number(userId) },
+        where: { id: userId },
         data
     });
 

@@ -1,5 +1,7 @@
 const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile, createReportById, updateUserPassword } = require("../services/users.service");
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 async function getProfileById(req, res) {
     if (!req.user) {
         return res.status(401).json({
@@ -29,10 +31,9 @@ async function getProfileById(req, res) {
 
 async function getFriendById(req, res) {
     const userId = req.user?.id;
-    if (typeof userId !== "string" || !userId) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
+    if (typeof userId !== "string" || !UUID_RE.test(userId))
+    {
+        return res.status(400).json({ error: "Invalid user id" });
     }
 
     try {
@@ -56,11 +57,10 @@ async function getFriendById(req, res) {
 }
 
 async function addFriendById(req, res) {
-    const friendId = parseInt(req.params.id, 10);
-    if (isNaN(friendId) || friendId <= 0) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
+    const friendId = req.params.id;
+    if (typeof friendId !== "string" || !UUID_RE.test(friendId))
+    {
+        return res.status(400).json({ error: "Invalid user id" });
     }
 
     try {
@@ -84,11 +84,10 @@ async function addFriendById(req, res) {
 }
 
 async function removeFriendById(req, res) {
-    const friendId = parseInt(req.params.id, 10);
-    if (isNaN(friendId) || friendId <= 0) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
+    const friendId = req.params.id;
+    if (typeof friendId !== "string" || !UUID_RE.test(friendId))
+    {
+        return res.status(400).json({ error: "Invalid user id" });
     }
 
     try {
@@ -202,12 +201,12 @@ async function deleteAccountById(req, res) {
 }
 
 async function editProfileById(req, res) {
-    const userId = parseInt(req.params.id, 10);
-    if (isNaN(userId) || userId <= 0) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
+    const userId = req.params.id;
+    if (typeof userId !== "string" || !UUID_RE.test(userId))
+    {
+        return res.status(400).json({ error: "Invalid user id" });
     }
+
     const requestingUserId = req.user.id;
     if (requestingUserId !== userId) {
         return res.status(403).json({
