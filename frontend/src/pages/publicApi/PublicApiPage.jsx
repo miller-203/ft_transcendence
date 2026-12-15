@@ -1,3 +1,4 @@
+import { showLoginError } from '../../utils/loginError'
 import { useEffect, useState } from 'react'
 import './PublicApiPage.css'
 import { getDocs, getKeys, createKey, revokeKey } from '../../api/publicApi'
@@ -41,7 +42,7 @@ function PublicApiPage() {
     setError('')
     const parsed = loginSchema.safeParse({ identifier, password })
     if (!parsed.success) {
-      setError(firstSchemaError(parsed.error))
+      showLoginError(firstSchemaError(parsed.error))
       return
     }
     try {
@@ -50,7 +51,7 @@ function PublicApiPage() {
       setIsAuthenticated(true)
       setPassword('')
     } catch (err) {
-      setError(err.message || 'Login failed')
+      showLoginError(err.message)
     }
   }
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import useAuth from './useAuth'
 import { firstSchemaError } from '../utils/schemas/auth'
 
-export default function useAuthForm(initialValues, schema, request, onSuccess) {
+export default function useAuthForm(initialValues, schema, request, onSuccess, onError) {
   const { signIn } = useAuth()
   const [form, setForm] = useState(initialValues)
   const [error, setError] = useState('')
@@ -10,12 +10,17 @@ export default function useAuthForm(initialValues, schema, request, onSuccess) {
   function update({ target: { name, value } }) {
     setForm((current) => ({ ...current, [name]: value }))
   }
+  function reportError(message) {
+    if (onError) onError(message)
+    else setError(message)
+  }
+
   async function submit(event) {
     event.preventDefault()
     setError('')
     const parsed = schema.safeParse(form)
     if (!parsed.success) {
-      setError(firstSchemaError(parsed.error))
+      reportError(firstSchemaError(parsed.error))
       return
     }
     setBusy(true)
@@ -24,7 +29,8 @@ export default function useAuthForm(initialValues, schema, request, onSuccess) {
       signIn(user)
       onSuccess(user)
     } catch (err) {
-      setError(err.message)
+      if (onError) setForm((current) => ({ ...current, password: '' }))
+      reportError(err.message)
     } finally {
       setBusy(false)
     }

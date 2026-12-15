@@ -1,10 +1,10 @@
+import { sessionRequest } from './session'
 import { API_URL } from '../config/env'
 
 export async function adminRequest(path, options = {}) {
   let response
   try {
-    response = await fetch(`${API_URL}/api/admin${path}`, {
-      credentials: 'include',
+    response = await sessionRequest(`${API_URL}/api/admin${path}`, {
       ...options,
       headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers },
     })

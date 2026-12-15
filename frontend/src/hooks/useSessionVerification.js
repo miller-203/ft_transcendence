@@ -1,16 +1,14 @@
 import { useState, useEffect } from 'react'
 import { verifySession } from '../api/client'
-import { clearAuthSession } from '../config/authStorage'
+import { bannedMessage, expiredMessage, showLoginError } from '../utils/loginError'
 
 export default function useSessionVerification(isAuthenticated, userId) {
   const [verifiedUserId, setVerifiedUserId] = useState(null)
-  const [rejectedUserId, setRejectedUserId] = useState(null)
   const [verificationError, setVerificationError] = useState('')
   const [verificationAttempt, setVerificationAttempt] = useState(0)
 
   useEffect(() => {
     const onSessionChanged = () => {
-      setRejectedUserId(null)
       setVerifiedUserId(null)
       setVerificationError('')
       setVerificationAttempt((attempt) => attempt + 1)
@@ -25,15 +23,9 @@ export default function useSessionVerification(isAuthenticated, userId) {
     let active = true
     verifySession()
       .then((verified) => {
-        if (!active || verified === null) return
-        if (verified === 'banned') {
-          window.dispatchEvent(new Event('account-banned'))
-          return
-        }
-        if (verified === false) {
-          clearAuthSession()
-          setRejectedUserId(userId)
-          setVerifiedUserId(null)
+        if (!active) return
+        if (verified !== true) {
+          showLoginError(verified === 'banned' ? bannedMessage : expiredMessage)
           return
         }
         setVerificationError('')
@@ -49,8 +41,8 @@ export default function useSessionVerification(isAuthenticated, userId) {
     }
   }, [isAuthenticated, userId, verificationAttempt])
 
-  const currentSession = isAuthenticated && rejectedUserId !== userId && verifiedUserId === userId
-  const verifying = isAuthenticated && rejectedUserId !== userId && !currentSession
+  const currentSession = isAuthenticated && verifiedUserId === userId
+  const verifying = isAuthenticated && !currentSession
   function retry() {
     setVerificationAttempt((attempt) => attempt + 1)
   }

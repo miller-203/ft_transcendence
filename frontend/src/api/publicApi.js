@@ -1,3 +1,4 @@
+import { sessionRequest } from './session'
 import { API_URL } from '../config/env'
 
 export async function getDocs() {
@@ -7,16 +8,15 @@ export async function getDocs() {
 }
 
 export async function getKeys() {
-  const response = await fetch(`${API_URL}/api/keys`, { credentials: 'include' })
+  const response = await sessionRequest(`${API_URL}/api/keys`)
   if (response.status === 401) return { unauthorized: true }
   const data = await response.json()
   return response.ok ? { keys: data.keys || [] } : {}
 }
 
 export async function createKey(name) {
-  const response = await fetch(`${API_URL}/api/keys`, {
+  const response = await sessionRequest(`${API_URL}/api/keys`, {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
   })
@@ -26,6 +26,6 @@ export async function createKey(name) {
 }
 
 export async function revokeKey(id) {
-  const response = await fetch(`${API_URL}/api/keys/${id}`, { method: 'DELETE', credentials: 'include' })
+  const response = await sessionRequest(`${API_URL}/api/keys/${id}`, { method: 'DELETE' })
   if (!response.ok) throw new Error('Failed to revoke API key')
 }

@@ -1,4 +1,4 @@
-import BannedDialog from './components/features/auth/BannedDialog'
+import LoginErrorDialog from './components/features/auth/LoginErrorDialog'
 import { clearAuthSession } from './config/authStorage'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { matchRoute } from './router'
@@ -9,18 +9,18 @@ import SiteHeader from './components/layout/header/SiteHeader'
 
 export default function App() {
   const { pathname, navigate } = useBrowserRouter()
-  const [showBan, setShowBan] = useState(false)
+  const [loginError, setLoginError] = useState(null)
 
   // Subscribe before the OAuth callback runs its first effect.
   useLayoutEffect(() => {
-    function handleBan() {
+    function handleLoginError({ detail }) {
       clearAuthSession()
       window.dispatchEvent(new Event('auth-session-changed'))
-      setShowBan(true)
+      setLoginError(detail)
       navigate('/login', { replace: true })
     }
-    window.addEventListener('account-banned', handleBan)
-    return () => window.removeEventListener('account-banned', handleBan)
+    window.addEventListener('login-error', handleLoginError)
+    return () => window.removeEventListener('login-error', handleLoginError)
   }, [navigate])
 
   const { isAuthenticated, user } = useAuth()
@@ -56,8 +56,8 @@ export default function App() {
   return (
     <>
       {showHeader && <SiteHeader user={user} isAuthenticated={currentSession} navigate={navigate} />}
-      <Page key={showBan ? 'banned' : route.profileId} navigate={navigate} profileId={route.profileId} />
-      {showBan && <BannedDialog onClose={() => setShowBan(false)} />}
+      <Page key={route.profileId} navigate={navigate} profileId={route.profileId} />
+      {loginError && <LoginErrorDialog {...loginError} onClose={() => setLoginError(null)} />}
     </>
   )
 }
