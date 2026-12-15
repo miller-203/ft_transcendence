@@ -32,7 +32,7 @@ async function getUserProfile(userId) {
 async function getUserFriend(friendId) {
     const user = await prisma.user.findUnique({
         where: {
-            id: Number(friendId),
+            id: friendId,
         },
         select: {
             id: true,

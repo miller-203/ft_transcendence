@@ -10,6 +10,7 @@ const publicUserSelect = {
     bio: true,
     avatar: true,
     email: true,
+    isOnline: true,
     status: true,
     role: true,
     type: true,
@@ -22,10 +23,10 @@ function toPublicUser(user) {
     };
 }
 
-async function registerUser({ firstName, lastName, username, bio = null, avatar = null, email, password, type }) {
+async function registerUser({ firstName, lastName, username, bio = null, avatar = null, email, password, type }, signedIn = false) {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await prisma.user.create({
-        data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, isOnline: true, status: "ACTIVE", role: "USER", type },
+        data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, isOnline: signedIn, status: "ACTIVE", role: "USER", type },
         select: publicUserSelect,
     });
 
@@ -38,19 +39,17 @@ async function loginUser(identifier, password) {
     });
 
     if (!user || !(await bcrypt.compare(password, user.password))) return undefined;
-    return toPublicUser({
-        id: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        username: user.username,
-        bio: user.bio,
-        avatar: user.avatar,
-        email: user.email,
-        status: user.status,
-        isOnline: user.isOnline,
-        role: user.role,
-        type: user.type,
+    if (user.status === "BANNED") return { status: user.status };
+    return markOnline(user.id);
+}
+
+async function markOnline(id) {
+    const user = await prisma.user.update({
+        where: { id },
+        data: { isOnline: true, lastLoginAt: new Date() },
+        select: publicUserSelect,
     });
+    return toPublicUser(user);
 }
 
 async function loginWithGoogle(profile) {
@@ -63,7 +62,7 @@ async function loginWithGoogle(profile) {
 
     if (existingAccount) {
         if (existingAccount.user.status === "BANNED") return { banned: true };
-        return { user: toPublicUser(existingAccount.user) };
+        return { user: await markOnline(existingAccount.user.id) };
     }
 
     let user = await prisma.user.findUnique({ where: { email } });
@@ -77,13 +76,13 @@ async function loginWithGoogle(profile) {
         const password = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
         user = await prisma.user.create({
             data: {
+                id: crypto.randomUUID(),
                 firstName,
                 lastName,
                 username: baseUsername,
                 email,
                 password,
                 avatar: profile.picture || null,
-                isOnline: true,
                 status: "ACTIVE",
                 role: "USER",
                 type: "STUDENT",
@@ -94,7 +93,7 @@ async function loginWithGoogle(profile) {
     await prisma.account.create({
         data: { provider: "google", providerAccountId, userId: user.id },
     });
-    return { user: toPublicUser(user) };
+    return { user: await markOnline(user.id) };
 }
 
 module.exports = { registerUser, loginUser, loginWithGoogle };
