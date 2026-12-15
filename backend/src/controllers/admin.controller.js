@@ -101,6 +101,9 @@ async function getUser(req, res, next) {
     try {
         const user = await getUserById(userId);
         if (!user) return res.status(404).json({ error: "User not found" });
+        if (req.user.role === "MODERATOR" && user.role !== "USER") {
+            return res.status(403).json({ error: "Moderators can only view regular user profiles" });
+        }
         return res.json(user);
     } catch (error) {
         return next(error);
@@ -122,8 +125,8 @@ async function editUser(req, res, next) {
         const target = await getManagedUser(userId);
         if (!target) return res.status(404).json({ error: "User not found" });
         if (target.role === "ADMIN") return res.status(403).json({ error: "Admin accounts cannot be managed here" });
-        if (req.user.role === "MODERATOR" && (target.role !== "USER" || Object.keys(data).some((key) => key !== "status"))) {
-            return res.status(403).json({ error: "Moderators can only change the status of regular users" });
+        if (req.user.role === "MODERATOR" && (target.role !== "USER" || data.role !== undefined || data.type !== undefined)) {
+            return res.status(403).json({ error: "Moderators can only edit regular user profiles and status, excluding roles and account types" });
         }
         if (Object.entries(data).every(([key, value]) => target[key] === value)) {
             return res.status(400).json({ error: "No changes detected" });

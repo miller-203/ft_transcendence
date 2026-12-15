@@ -9,11 +9,11 @@ export function matchRoute(path, isAuthenticated, userRole, userId) {
   if (!isAuthenticated && (profileId || path === '/dashboard' || path === '/admin')) {
     return { redirect: '/login' }
   }
-  if (isAuthenticated && userRole === 'ADMIN') {
-    if (profileId && profileId !== userId.toLowerCase()) {
-      return { component: AdminProfilePage, profileId }
-    }
-    if (path !== '/admin') return { redirect: '/admin' }
+  if (isAuthenticated && profileId && ['ADMIN', 'MODERATOR'].includes(userRole) && profileId !== userId.toLowerCase()) {
+    return { component: AdminProfilePage, profileId }
+  }
+  if (isAuthenticated && userRole === 'ADMIN' && path !== '/admin') {
+    return { redirect: '/admin' }
   }
   if (isAuthenticated && ['/', '/login', '/register'].includes(path)) {
     return { redirect: homePathFor(userRole) }

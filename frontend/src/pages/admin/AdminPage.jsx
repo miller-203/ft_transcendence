@@ -197,7 +197,7 @@ export default function AdminPage({ navigate }) {
         {tab !== 'Overview' && <div className="mt-[14px] flex items-center justify-end gap-2.5"><button disabled={page <= 1 || busy} onClick={() => setPage((value) => value - 1)} className={buttonClass}>← Previous</button><span className="text-[11px] text-admin-ink">Page {page}</span><button disabled={!hasNext || busy} onClick={() => setPage((value) => value + 1)} className={buttonClass}>Next →</button></div>}
       </div>
     </section>
-    {userDialog && <UserDialog key={userDialog.id || 'create'} user={userDialog} onClose={() => setUserDialog(null)} onSave={saveUser} />}
+    {userDialog && <UserDialog canChangeType={isAdmin} key={userDialog.id || 'create'} user={userDialog} onClose={() => setUserDialog(null)} onSave={saveUser} />}
     {pendingAction && <ConfirmationDialog {...pendingAction} onClose={() => setPendingAction(null)} onConfirm={async () => { await pendingAction.onConfirm(); setPendingAction(null) }} />}
   </main>
 }
