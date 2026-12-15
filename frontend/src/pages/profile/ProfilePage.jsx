@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import useAuth from "../../hooks/useAuth";
-import { fetchProfile, updateProfile } from "../../api/profileApi";
+import { fetchProfile, updateProfile, fetchFriends, fetchAllUsers, addFriend, removeFriend } from "../../api/profileApi";
 import "./ProfilePage.css";
 
 export default function ProfilePage()
@@ -8,6 +8,8 @@ export default function ProfilePage()
 	const { isAuthenticated, user } = useAuth();
 	const [profile, setProfile] = useState(null);
 	const [form, setForm] = useState({ firstName: "", lastName: "", username: "", bio: "" });
+    const [friends, setFriends] = useState([]);
+    const [users, setUsers] = useState([]);
 	const [avatarFailed, setAvatarFailed] = useState(false);
 	const [error, setError] = useState("");
 	const [success, setSuccess] = useState("");
@@ -18,26 +20,32 @@ export default function ProfilePage()
 		{
 			return;
 		}
-		async function loadProfile()
+		async function loadData()
 		{
 			try
 			{
-				const data = await fetchProfile(user.id);
-				setProfile(data);
+				const [profileData, friendsData, usersData] = await Promise.all([
+                    fetchProfile(user.id),
+                    fetchFriends(),
+                    fetchAllUsers()
+                ]);
+				setProfile(profileData);
 				setAvatarFailed(false);
 				setForm({
-					firstName: data.firstName || "",
-					lastName: data.lastName || "",
-					username: data.username || "",
-					bio: data.bio || ""
+					firstName: profileData.firstName || "",
+					lastName: profileData.lastName || "",
+					username: profileData.username || "",
+					bio: profileData.bio || ""
 				});
+                setFriends(Array.isArray(friendsData) ? friendsData : []);
+                setUsers(Array.isArray(usersData) ? usersData : []);
 			}
 			catch (err)
 			{
 				setError(err.message);
 			}
 		}
-		loadProfile();
+		loadData();
 	}, [isAuthenticated, user?.id]);
 
 	async function handleSaveProfile(e)
@@ -62,6 +70,35 @@ export default function ProfilePage()
 		}
 	}
 
+    async function handleAddFriend(friendId)
+    {
+        setError("");
+        try
+        {
+            await addFriend(friendId);
+            const updated = await fetchFriends();
+            setFriends(Array.isArray(updated) ? updated : []);
+        }
+        catch (err)
+        {
+            setError(err.message);
+        }
+    }
+
+    async function handleRemoveFriend(friendId)
+    {
+        setError("");
+        try
+        {
+            await removeFriend(friendId);
+            setFriends((prev) => prev.filter((f) => f.id !== friendId));
+        }
+        catch (err)
+        {
+            setError(err.message);
+        }
+    }
+
 	if (!isAuthenticated)
 	{
 		return (
@@ -70,6 +107,9 @@ export default function ProfilePage()
 			</div>
 		);
 	}
+
+    const friendIds = new Set(friends.map((f) => f.id));
+    const otherUsers = users.filter((u) => u.id !== user.id && !friendIds.has(u.id));
 
 	return (
 		<div className="profile-page">
@@ -108,6 +148,35 @@ export default function ProfilePage()
 							<button className="profile-btn" type="submit">Save Changes</button>
 						</div>
 					</form>
+
+                    <div className="profile-card">
+                        <h3>Friends ({friends.length})</h3>
+                        {friends.length === 0 ? (
+                            <p>No friends yet.</p>
+                        ) : (
+                            friends.map((f) => (
+								<div key={f.id} className="profile-row">
+									<span className={`status-dot ${f.isOnline ? "status-online" : "status-offline"}`} />
+									<span> {f.firstName} {f.lastName} (@{f.username}) - {f.isOnline ? "Online" : "offline"}</span>
+									<button className="profile-btn" type="button" onClick={() => handleRemoveFriend(f.id)}>Remove</button>
+								</div>
+							))
+						)}
+                    </div>
+
+					<div className="profile-card">
+						<h3>Add Friends</h3>
+						{otherUsers.length === 0 ? (
+							<p>No other users available.</p>
+						) : (
+							otherUsers.map((u) => (
+								<div key={u.id} className="profile-row">
+									<span>{u.firstName} {u.lastName} (@{u.username})</span>
+									<button className="profile-btn" type="button" onClick={() => handleAddFriend(u.id)}>Add Friend</button>
+									</div>
+							))
+						)}
+					</div>
 				</>
 			)}
 		</div>
