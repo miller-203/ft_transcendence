@@ -2,6 +2,11 @@ import { API_URL } from '../config/env'
 
 export { API_URL }
 
+// Login and the Google callback use the same ban message with different punctuation.
+export function isBanMessage(message) {
+  return message === 'This account is not allowed to sign in' || message === 'This account is not allowed to sign in.'
+}
+
 export async function authRequest(path, payload) {
   const isFormData = payload instanceof FormData
   let response
@@ -18,6 +23,10 @@ export async function authRequest(path, payload) {
   const body = await response.json().catch(() => ({}))
   const data = body && typeof body === 'object' ? body : {}
   if (!response.ok) {
+    if (path === 'login' && response.status === 403 && isBanMessage(data.error)) {
+      window.dispatchEvent(new Event('account-banned'))
+      throw new Error(data.error)
+    }
     const detail = data.details && Object.values(data.details).filter((value) => typeof value === 'string').join(' ')
     throw new Error(detail || data.error || data.message || 'Unable to complete your request.')
   }
@@ -40,7 +49,9 @@ export function register(fields, avatar) {
 
 export async function verifySession() {
   const response = await fetch(`${API_URL}/api/auth/verify`, { credentials: 'include' })
-  if (response.status === 401 || response.status === 403) return false
+  // GET /verify has no role check. Its only 403 is a banned account.
+  if (response.status === 403) return 'banned'
+  if (response.status === 401) return false
   if (!response.ok) throw new Error('Could not verify your session. Please try again.')
   return (await response.json()) === null ? null : true
 }

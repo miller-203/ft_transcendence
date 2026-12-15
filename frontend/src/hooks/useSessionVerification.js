@@ -25,13 +25,17 @@ export default function useSessionVerification(isAuthenticated, userId) {
     let active = true
     verifySession()
       .then((verified) => {
+        if (!active || verified === null) return
+        if (verified === 'banned') {
+          window.dispatchEvent(new Event('account-banned'))
+          return
+        }
         if (verified === false) {
           clearAuthSession()
           setRejectedUserId(userId)
           setVerifiedUserId(null)
           return
         }
-        if (!active || verified === null) return
         setVerificationError('')
         setVerifiedUserId(userId)
       })

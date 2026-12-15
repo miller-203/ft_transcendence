@@ -1,3 +1,4 @@
+import { isBanMessage } from '../../api/client'
 import { useEffect, useState } from 'react'
 import { homePathFor } from '../../config/authStorage'
 import useAuth from '../../hooks/useAuth'
@@ -15,6 +16,10 @@ export default function OAuthCallbackPage({ navigate }) {
 
   useEffect(() => {
     window.history.replaceState({}, '', '/auth/callback')
+    if (isBanMessage(callbackData.error)) {
+      window.dispatchEvent(new Event('account-banned'))
+      return
+    }
     if (!callbackData.user) return
 
     let active = true
