@@ -45,11 +45,10 @@ export async function login(credentials) {
 }
 
 export function register(fields, avatar) {
-  const payload = new FormData()
-  Object.entries({ ...fields, avatar }).forEach(([key, value]) => {
-    if (value !== null && value !== '') payload.append(key, value)
-  })
-  return authRequest('register', payload)
+  // Registration only sends text fields and an avatar preset path, so JSON is
+  // appropriate here. The auth route validates req.body and has no multipart
+  // parser; sending FormData left every field undefined.
+  return authRequest('register', { ...fields, avatar })
 }
 
 export async function verifySession() {
