@@ -1,6 +1,6 @@
 const studentNavigationItems = [
   { id: 'home', label: 'Home', icon: '⌂', href: '/dashboard' },
-  { id: 'lessons', label: 'My lessons', icon: '▤', href: '/dashboard' },
+  // { id: 'lessons', label: 'My lessons', icon: '▤', href: '/dashboard' },
   { id: 'friends', label: 'Friends', icon: '♧', href: '/dashboard' },
   { id: 'settings', label: 'Profile and settings', icon: '⚙', href: '/dashboard' },
 ]
@@ -28,19 +28,7 @@ function Sidebar({ navigate, userType }) {
       ))}
 
       <div className="switch-views">
-        <p>Switch views to see how teachers and admins use LearnHub:</p>
-
-        <a
-          href="/teacher"
-          onClick={(e) => {
-            if (navigate) {
-              e.preventDefault()
-              navigate('/teacher')
-            }
-          }}
-        >
-          Teacher dashboard
-        </a>
+        <p>Switch views to see how admins use LearnHub:</p>
 
         {userType === 'ADMIN' && (
           <a

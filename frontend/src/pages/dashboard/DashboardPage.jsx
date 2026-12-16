@@ -30,6 +30,7 @@ export default function DashboardPage({ navigate }) {
       <Header
         user={user}
         // viewBadge="3 · Home (student)"
+        
         onSignOut={handleSignOut}
         navigate={navigate}
       />
