@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import useAuth from "../../hooks/useAuth";
+import { Link } from "react-router-dom";
+import { adminRequest } from "../../api/admin";
 import { fetchProfile, updateProfile, fetchFriends, fetchAllUsers, addFriend, removeFriend } from "../../api/profileApi";
 import "./ProfilePage.css";
 
-export default function ProfilePage()
+export default function ProfilePage({ user, profileId })
 {
-	const { isAuthenticated, user } = useAuth();
 	const [profile, setProfile] = useState(null);
 	const [form, setForm] = useState({ firstName: "", lastName: "", username: "", bio: "" });
     const [friends, setFriends] = useState([]);
@@ -16,9 +16,15 @@ export default function ProfilePage()
 
 	useEffect(() =>
 	{
-		if (!isAuthenticated || !user?.id)
+		if (profileId)
 		{
-			return;
+			const controller = new AbortController();
+			adminRequest(`/users/${profileId}`, { signal: controller.signal })
+				.then(setProfile)
+				.catch((err) => {
+					if (!controller.signal.aborted) setError(err.message);
+				});
+			return () => controller.abort();
 		}
 		async function loadData()
 		{
@@ -46,7 +52,7 @@ export default function ProfilePage()
 			}
 		}
 		loadData();
-	}, [isAuthenticated, user?.id]);
+	}, [profileId, user.id]);
 
 	async function handleSaveProfile(e)
 	{
@@ -99,25 +105,17 @@ export default function ProfilePage()
         }
     }
 
-	if (!isAuthenticated)
-	{
-		return (
-			<div className="profile-page">
-				<p>Please log in to view your profile.</p>
-			</div>
-		);
-	}
-
     const friendIds = new Set(friends.map((f) => f.id));
     const otherUsers = users.filter((u) => u.id !== user.id && !friendIds.has(u.id));
 
 	return (
 		<div className="profile-page">
-			<h2>My Profile</h2>
+			{profileId && <Link to="/admin" state={{ adminTab: "Users" }}>← Back to users</Link>}
+			<h2>{profileId ? "User profile" : "My Profile"}</h2>
 			{error && <p className="profile-error">{error}</p>}
 			{success && <p className="profile-success">{success}</p>}
 			{!profile ? (
-				<p>Loading profile...</p>
+				!error && <p>Loading profile...</p>
 			) : (
 				<>
 					<div className="profile-card">
@@ -136,6 +134,7 @@ export default function ProfilePage()
 						<p style={{ marginTop: "12px" }}>{profile.bio || "No bio yet."}</p>
 					</div>
 
+					{!profileId && <>
 					<form className="profile-card" onSubmit={handleSaveProfile}>
 						<h3>Edit Profile</h3>
 						<div className="profile-row">
@@ -177,6 +176,7 @@ export default function ProfilePage()
 							))
 						)}
 					</div>
+					</>}
 				</>
 			)}
 		</div>

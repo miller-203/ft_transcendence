@@ -13,7 +13,6 @@ import TermsOfServicePage from './pages/static/TermsOfServicePage.jsx'
 
 import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom'
 import { homePathFor } from './config/authStorage'
-import AdminProfilePage from './pages/admin/AdminProfilePage'
 import SiteHeader from './components/layout/header/SiteHeader'
 
 function ProtectedRoute({ user, staff = false }) {
@@ -27,7 +26,7 @@ function StaffProfile({ user }) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(profileId))
     return <NotFoundPage />
   if (profileId === user.id) return <Navigate replace to={homePathFor(user.role)} />
-  return <AdminProfilePage profileId={profileId} />
+  return <ProfilePage user={user} profileId={profileId} />
 }
 
 function Layout({ user, signOut }) {

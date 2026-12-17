@@ -4,15 +4,12 @@ import './PublicApiPage.css'
 import { getDocs, getKeys, createKey, revokeKey } from '../../api/publicApi'
 import ApiKeyPanel from '../../components/features/publicApi/ApiKeyPanel'
 import ApiDocs from '../../components/features/publicApi/ApiDocs'
-import { clearAuthSession } from '../../config/authStorage'
-import useAuth from '../../hooks/useAuth'
-import { login, logoutRequest } from '../../api/client'
+import { saveAuthSession } from '../../config/authStorage'
+import { login } from '../../api/client'
 import { firstSchemaError, loginSchema } from '../../utils/schemas/auth'
 
-function PublicApiPage() {
-  const { user, signIn } = useAuth()
+function PublicApiPage({ isAuthenticated, signOut, onLogin }) {
   const [docs, setDocs] = useState(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(user.id))
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [keys, setKeys] = useState([])
@@ -28,13 +25,7 @@ function PublicApiPage() {
   useEffect(() => {
     if (!isAuthenticated) return
     getKeys()
-      .then(({ unauthorized, keys }) => {
-        if (unauthorized) {
-          clearAuthSession()
-          setKeys([])
-          setIsAuthenticated(false)
-        } else if (keys) setKeys(keys)
-      })
+      .then(({ keys }) => setKeys(keys))
       .catch((err) => setError(err.message))
   }, [isAuthenticated])
   async function handleLogin(e) {
@@ -47,8 +38,8 @@ function PublicApiPage() {
     }
     try {
       const data = await login(parsed.data)
-      signIn(data.user || {})
-      setIsAuthenticated(true)
+      saveAuthSession(data.user)
+      onLogin()
       setPassword('')
     } catch (err) {
       showLoginError(err.message)
@@ -78,11 +69,7 @@ function PublicApiPage() {
     }
   }
   function handleLogout() {
-    logoutRequest()
-    clearAuthSession()
-    setIsAuthenticated(false)
-    setKeys([])
-    setNewKey('')
+    signOut(false)
   }
 
   return (
