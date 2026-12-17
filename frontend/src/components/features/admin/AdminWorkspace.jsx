@@ -29,11 +29,7 @@ export default function AdminWorkspace({ user, tab, page, children }) {
             <p className="m-0 text-[13px] text-admin-ink max-[700px]:max-w-[290px] max-[700px]:text-[11px] max-[700px]:leading-relaxed">
               {tab === 'Overview'
                 ? 'Here’s what’s happening across your learning community.'
-                : tab === 'Users'
-                  ? 'Manage accounts, roles, and access.'
-                  : tab === 'Courses'
-                    ? 'Keep course information up to date.'
-                    : 'Review and resolve community reports.'}
+                : 'Manage accounts, roles, and access.'}
             </p>
           </div>
           {tab === 'Overview' ? (

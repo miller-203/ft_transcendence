@@ -9,9 +9,9 @@ export async function getDocs() {
 
 export async function getKeys() {
   const response = await sessionRequest(`${API_URL}/api/keys`)
-  if (response.status === 401) return { unauthorized: true }
+  if (!response.ok) throw new Error('Failed to load API keys')
   const data = await response.json()
-  return response.ok ? { keys: data.keys || [] } : {}
+  return { keys: data.keys || [] }
 }
 
 export async function createKey(name) {
