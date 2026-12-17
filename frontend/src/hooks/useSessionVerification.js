@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react'
 import { verifySession } from '../api/client'
 import { readStoredUser } from '../config/authStorage'
 import { showLoginError } from '../utils/loginError'
-import { RequestError, reportError } from '../utils/notifications'
+import { RequestError } from '../utils/notifications'
 
 export default function useSessionVerification() {
   const [cached, setCached] = useState(readStoredUser)
   const [user, setUser] = useState(null)
-  const [error, setError] = useState('')
   useEffect(() => {
     if (!cached.id) return
     const controller = new AbortController()
@@ -26,14 +25,11 @@ export default function useSessionVerification() {
       })
       .catch((err) => {
         if (controller.signal.aborted) return
-        if (err instanceof RequestError) showLoginError(err.message)
-        else setError(reportError(err, 'Could not verify your session. Please try again.'))
+        showLoginError(
+          err instanceof RequestError ? err.message : 'Could not verify your session. Please try again.',
+        )
       })
     return () => controller.abort()
   }, [cached])
-  function retry() {
-    setError('')
-    setCached({ ...cached })
-  }
-  return { user, verifying: Boolean(cached.id && !user), error, retry }
+  return { user, verifying: Boolean(cached.id && !user) }
 }

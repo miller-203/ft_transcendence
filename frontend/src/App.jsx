@@ -9,7 +9,7 @@ import Toast from './components/ui/Toast'
 import AppRoutes from './router'
 
 function Session({ refresh }) {
-  const { user, verifying, error, retry } = useSessionVerification()
+  const { user, verifying } = useSessionVerification()
   const navigate = useNavigate()
   async function signOut(redirect = true) {
     try {
@@ -22,15 +22,6 @@ function Session({ refresh }) {
       reportError(err, 'Could not sign out. Please try again.')
     }
   }
-  if (error)
-    return (
-      <main className="p-8 text-center">
-        {error}{' '}
-        <button className="underline" onClick={retry}>
-          Try again
-        </button>
-      </main>
-    )
   if (verifying)
     return (
       <p role="status" className="p-8 text-center">
