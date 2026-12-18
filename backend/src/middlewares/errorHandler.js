@@ -5,6 +5,12 @@ function errorHandler(error, req, res, next)
         return next(error);
     }
 
+    if (error.status === 413)
+    {
+        return res.status(413).json({
+            error: "Payload Too Large"
+        });
+    }
     if (error.code === "P2003")
     {
         return res.status(409).json({
