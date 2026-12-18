@@ -174,13 +174,13 @@ async function deleteCourse(req, res, next) {
 async function getPublicCourses(req, res, next){
 
     try {
-        
+
         const courses = await getAllCoursesService();
         return res.status(200).json(courses);
 
     } catch (error) {
-    
-        next(error);        
+
+        next(error);
     }
 }
 
