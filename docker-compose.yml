@@ -1,7 +1,8 @@
+
 services:
   postgres:
     image: postgres:17
-    restart: unless-stopped
+    restart: on-failure
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-learnhub_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-learnhub_dev_password}
@@ -10,27 +11,33 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
 
   backend:
     build:
       context: ./backend
     env_file:
       - ./backend/.env
-    restart: unless-stopped
+    restart: on-failure
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "8000:8000"
     environment:
       PORT: 8000
+      NODE_ENV: development
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:${FRONTEND_PORT:-5174}}
       DATABASE_URL: postgresql://${POSTGRES_USER:-learnhub_user}:${POSTGRES_PASSWORD:-learnhub_dev_password}@postgres:5432/${POSTGRES_DB:-learnhub}?schema=public
     depends_on:
-      postgres:
-        condition: service_healthy
+      - postgres
+
+  frontend:
+    build: ./frontend
+    restart: on-failure
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    environment:
+      VITE_API_URL: "/"
+      API_PROXY_TARGET: http://backend:8000
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
-
