@@ -37,6 +37,12 @@ app.use("/uploads", express.static(uploadPath, {
 }));
 
 // Parse JSON requests
+app.post("/api/lessons/:courseId/lessons",
+    express.json({ limit: "100kb" }));
+
+app.patch("/api/lessons/:courseId/lessons/:lessonId",
+    express.json({ limit: "100kb" }));
+
 app.use(express.json({ limit: "10kb" }));
 
 // Health check
