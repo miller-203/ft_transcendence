@@ -75,7 +75,7 @@ const upload = multer({
     fileFilter: (req, file, cb)=>{
         const extension =  path.extname(file.originalname).toLowerCase();
 
-        if ((file.mimetype === "image/png" &&  extension === ".png")|| 
+        if ((file.mimetype === "image/png" &&  extension === ".png")||
             (file.mimetype === "image/jpeg" && ( extension === ".jpeg" || extension === ".jpg"))) 
             cb(null, true); 
         else
