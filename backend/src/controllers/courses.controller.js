@@ -1,4 +1,4 @@
-const { findCourseById, createCourse, updateCourse, deleteCourseById, validateGetCourse} = require("../services/courses.services");
+const { findCourseById, createCourse, updateCourse, deleteCourseById, validateGetCourse, getAllCoursesService} = require("../services/courses.services");
 
 const allowLevels = [
     "beginner",
@@ -171,7 +171,21 @@ async function deleteCourse(req, res, next) {
     }
 };
 
+async function getPublicCourses(req, res, next){
+
+    try {
+        
+        const courses = await getAllCoursesService();
+        return res.status(200).json(courses);
+
+    } catch (error) {
+    
+        next(error);        
+    }
+}
+
 module.exports = {
+    getPublicCourses,
     getCourses,
     getCoursebyId,
     patchCourse,
