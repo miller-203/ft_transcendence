@@ -28,7 +28,7 @@ export default function App() {
     isAuthenticated,
     user.id,
   )
-  const route = matchRoute(pathname, currentSession, user.role, user.id)
+  const route = matchRoute(pathname, currentSession, user.role, user.id, user.type)
   useEffect(() => {
     if (!verifying && route.redirect) navigate(route.redirect, { replace: true })
   }, [verifying, route.redirect, navigate])
@@ -52,7 +52,7 @@ export default function App() {
   }
   if (verifying || route.redirect) return null
   const Page = route.component
-  const showHeader = !['/login', '/register'].includes(pathname)
+  const showHeader = !['/login', '/register', '/dashboard'].includes(pathname)
   return (
     <>
       {showHeader && <SiteHeader user={user} isAuthenticated={currentSession} navigate={navigate} />}

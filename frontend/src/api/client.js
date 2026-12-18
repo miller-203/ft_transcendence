@@ -71,5 +71,6 @@ export function logoutRequest() {
 
 export async function getFriends() {
   const response = await sessionRequest(`${API_URL}/api/users/friends`)
-  return response.ok ? response.json() : []
+  if (!response.ok) throw new Error('Unable to load friends.')
+  return response.json()
 }

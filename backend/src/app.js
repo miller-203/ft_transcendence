@@ -6,12 +6,10 @@ const coursesRouter = require("./routes/courses.routes");
 const courseLessonsRouter = require("./routes/lessons.routes");
 const adminRouter = require("./routes/admin.routes.js");
 const { errorHandler } = require("./middlewares/errorHandler");
-const { uploadPath } = require("./middlewares/upload.middleware");
 const progressRouter = require("./routes/progress.routes.js");
 const apiKeysRouter = require("./routes/apiKeys.routes");
 const publicRouter = require("./routes/public.routes");
 const fileRouter = require("./routes/files.routes.js");
-const lessonContentRouter = require("./routes/lessonContent.routes.js");
 
 const app = express();
 
@@ -31,13 +29,14 @@ const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,https
     .filter(Boolean);
 
 app.use(cors({ origin: allowedOrigins, credentials: true }));
-app.use("/uploads", express.static(uploadPath, {
-    fallthrough: false,
-    index: false,
-    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
-}));
 
 // Parse JSON requests
+app.post("/api/lessons/:courseId/lessons",
+    express.json({ limit: "100kb" }));
+
+app.patch("/api/lessons/:courseId/lessons/:lessonId",
+    express.json({ limit: "100kb" }));
+
 app.use(express.json({ limit: "10kb" }));
 
 // Health check
@@ -49,7 +48,6 @@ app.get("/", (req, res) => {
 });
 
 // API routes
-app.use("/api/lessons", lessonContentRouter);
 app.use("/api/lessons", fileRouter);
 app.use("/api/courses", progressRouter);
 app.use("/api/auth", authRouter);

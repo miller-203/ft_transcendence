@@ -16,7 +16,7 @@ const { requireTrustedOrigin } = require("../lib/authCookie");
 
 authRouter.post("/register", requireTrustedOrigin, registerLimiter, validateRegister, register);
 authRouter.post("/login", requireTrustedOrigin, loginLimiter, validateLogin, login);
-authRouter.get("/verify", requireAuth, (req, res) => res.status(200).json({ valid: true }));
+authRouter.get("/verify", requireAuth, (req, res) => res.status(200).json({ valid: true, user: req.user }));
 authRouter.post("/logout", logoutLimiter, requireAuth, logout);
 authRouter.get("/google", requireGoogleOAuth, startGoogleSignIn);
 authRouter.get("/google/callback", requireGoogleOAuth, completeGoogleSignIn);
