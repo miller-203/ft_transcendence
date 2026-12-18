@@ -1,13 +1,18 @@
-import { readStoredUser } from '../config/authStorage'
 import { expiredMessage, showLoginError } from '../utils/loginError'
+import { RequestError } from '../utils/notifications'
 
-// Only use for authenticated requests. A 401 on /login means invalid credentials.
+let generation = 0
+export function resetRequests() {
+  generation++
+}
+
 export async function sessionRequest(url, options = {}) {
-  const userId = readStoredUser()?.id
+  const current = generation
   const response = await fetch(url, { credentials: 'include', ...options })
-  if (response.status === 401 && userId && readStoredUser()?.id === userId) {
+  if (current !== generation) throw new Error('Session changed')
+  if (response.status === 401) {
     showLoginError(expiredMessage)
-    throw new Error(expiredMessage)
+    throw new RequestError(expiredMessage)
   }
   return response
 }

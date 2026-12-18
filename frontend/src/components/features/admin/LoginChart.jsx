@@ -20,7 +20,7 @@ export default function LoginChart({ data }) {
         </div>)}
         {counts.map((count, i) => {
           const label = `${hourLabel(data.start, i)} – ${hourLabel(data.start, i + 1)} · ${count}`
-          return <div key={i} tabIndex={0} aria-label={label} className="group relative flex h-full flex-1 items-end">
+          return <div key={i} role="img" tabIndex={0} aria-label={label} className="group relative flex h-full flex-1 items-end">
             <div className="w-full rounded-t bg-blue-400 group-hover:bg-white group-focus:bg-white" style={{ height: count / (4 * step) * 100 + '%' }} />
             <span className={`absolute top-0 z-10 hidden whitespace-nowrap rounded bg-admin-navy px-2 py-1 text-[11px] text-white group-hover:block group-focus:block ${i < 12 ? 'left-0' : 'right-0'}`}>{label}</span>
           </div>

@@ -1,4 +1,4 @@
-export default function AdminFeedback({ notice, error, busy, tab, load }) {
+export default function AdminFeedback({ error, busy, tab, load }) {
   return (
     <>
       {error && (
@@ -10,14 +10,6 @@ export default function AdminFeedback({ notice, error, busy, tab, load }) {
           <button className="cursor-pointer border-0 bg-transparent font-bold" onClick={() => load()}>
             Retry
           </button>
-        </div>
-      )}
-      {notice && (
-        <div
-          role={notice.failed ? 'alert' : 'status'}
-          className={`mb-4 rounded-lg border px-[15px] py-3 text-[13px] ${notice.failed ? 'border-red-200 bg-red-100 text-red-800' : 'border-blue-200 bg-admin-mist text-admin-navy'}`}
-        >
-          {notice.message}
         </div>
       )}
       {busy && (

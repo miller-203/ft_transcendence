@@ -1,28 +1,114 @@
-import { logoutRequest } from '../../../api/client'
-import { clearAuthSession, homePathFor } from '../../../config/authStorage'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { homePathFor } from '../../../config/authStorage'
 
-export default function SiteHeader({ user, isAuthenticated, navigate }) {
-  function logout() {
-    logoutRequest()
-    clearAuthSession()
-    window.dispatchEvent(new Event('auth-session-changed'))
-    navigate('/login', { replace: true })
-  }
+const navLink =
+  'rounded-lg px-3 py-2 text-sm font-medium text-blue-100 transition hover:bg-admin-panel hover:text-white'
 
-  const homePath = isAuthenticated ? homePathFor(user.role) : '/'
-  return <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm shadow-slate-900/[.02] backdrop-blur">
-    <div className="mx-auto flex min-h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-      <a href={homePath} onClick={(event) => { event.preventDefault(); navigate(homePath) }} className="shrink-0 text-xl font-extrabold tracking-tight text-violet-950">
-        LearnHub<span className="text-violet-600">.</span>
-      </a>
+export default function SiteHeader({ user, signOut }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  const landing = pathname === '/'
+  const homePath = user ? homePathFor(user.role) : '/'
 
-      {user.role !== 'ADMIN' && <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
-        <a href="/public-api" onClick={(event) => { event.preventDefault(); navigate('/public-api') }} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-violet-50 hover:text-violet-800">Public API</a>
-        <a href="/privacy-policy" onClick={(event) => { event.preventDefault(); navigate('/privacy-policy') }} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-violet-50 hover:text-violet-800">Privacy</a>
-        <a href="/terms-of-service" onClick={(event) => { event.preventDefault(); navigate('/terms-of-service') }} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-violet-50 hover:text-violet-800">Terms</a>
-      </nav>}
-
-      <button onClick={logout} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-800 sm:text-sm">Log out</button>
-    </div>
-  </header>
+  return (
+    <header
+      className="sticky top-0 z-20 bg-admin-navy text-white shadow-sm"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setMenuOpen(false)
+      }}
+    >
+      <div
+        className={`relative mx-auto flex min-h-[72px] items-center justify-between gap-2 px-4 sm:px-8 ${landing ? 'max-w-7xl' : 'max-w-[1440px]'}`}
+      >
+        <Link
+          to={homePath}
+          className="flex items-center gap-2.5 text-xl font-bold tracking-tight sm:text-2xl"
+          onClick={() => setMenuOpen(false)}
+        >
+          <img src="/favicon.svg" alt="" className="size-9" />
+          LearnHub
+        </Link>
+        {user?.role !== 'ADMIN' && (
+          <nav
+            id="main-navigation"
+            aria-label="Main navigation"
+            onClick={() => setMenuOpen(false)}
+            className={`${menuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-1 bg-admin-navy p-4 shadow-lg md:static md:flex md:flex-row md:items-center md:p-0 md:shadow-none lg:gap-4`}
+          >
+            {landing ? (
+              <>
+                <a className={navLink} href="#features">
+                  Features
+                </a>
+                <a className={navLink} href="#how-it-works">
+                  How it works
+                </a>
+                <a className={navLink} href="#faq">
+                  FAQ
+                </a>
+              </>
+            ) : (
+              <>
+                <Link className={navLink} to="/privacy-policy">
+                  Privacy
+                </Link>
+                <Link className={navLink} to="/terms-of-service">
+                  Terms
+                </Link>
+              </>
+            )}
+            <Link className={navLink} to="/public-api">
+              Public API
+            </Link>
+          </nav>
+        )}
+        <div className="flex items-center gap-2 sm:gap-5">
+          {user ? (
+            <button
+              onClick={() => signOut()}
+              className="cursor-pointer rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-admin-panel"
+            >
+              Log out
+            </button>
+          ) : (
+            <>
+              <Link to="/login" className="text-sm font-semibold hover:text-admin-sky">
+                Sign in
+              </Link>
+              <Link
+                to="/register"
+                className="hidden rounded-lg bg-admin-blue px-5 py-2.5 text-sm font-semibold transition hover:bg-blue-500 sm:block"
+              >
+                Get started
+              </Link>
+            </>
+          )}
+          {user?.role !== 'ADMIN' && (
+            <button
+              type="button"
+              aria-label="Toggle navigation"
+              aria-controls="main-navigation"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="rounded-lg p-2 hover:bg-admin-panel md:hidden"
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d={menuOpen ? 'M5 5l14 14M5 19 19 5' : 'M3 6h18M3 12h18M3 18h18'} />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  )
 }

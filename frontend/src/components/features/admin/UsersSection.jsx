@@ -1,7 +1,7 @@
 import dateLabel from '../../../utils/dateLabel'
 import { tableCellClass as cellClass, tableHeadClass } from './tableStyles'
 import Presence from './Presence'
-import { StatusBadge } from './DataTable'
+import StatusBadge from './StatusBadge'
 
 const actionClass =
   'min-h-[27px] cursor-pointer rounded-lg border border-admin-line bg-white px-2 text-[11px] font-semibold text-admin-navy transition hover:border-admin-line hover:bg-admin-canvas'

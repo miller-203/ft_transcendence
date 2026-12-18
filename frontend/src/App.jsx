@@ -1,63 +1,59 @@
-import LoginErrorDialog from './components/features/auth/LoginErrorDialog'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { clearAuthSession } from './config/authStorage'
-import { useEffect, useLayoutEffect, useState } from 'react'
-import { matchRoute } from './router'
-import useAuth from './hooks/useAuth'
-import useBrowserRouter from './hooks/useBrowserRouter'
+import { logoutRequest } from './api/client'
+import { resetRequests } from './api/session'
+import { notify, reportError } from './utils/notifications'
 import useSessionVerification from './hooks/useSessionVerification'
-import SiteHeader from './components/layout/header/SiteHeader'
+import Toast from './components/ui/Toast'
+import AppRoutes from './router'
+
+function Session({ refresh }) {
+  const { user, verifying } = useSessionVerification()
+  const navigate = useNavigate()
+  async function signOut(redirect = true) {
+    try {
+      await logoutRequest()
+      clearAuthSession()
+      refresh()
+      if (redirect) navigate('/login', { replace: true })
+      notify('Signed out.', false)
+    } catch (err) {
+      reportError(err, 'Could not sign out. Please try again.')
+    }
+  }
+  if (verifying)
+    return (
+      <p role="status" className="p-8 text-center">
+        Checking session…
+      </p>
+    )
+  return <AppRoutes user={user} signOut={signOut} onApiLogin={refresh} />
+}
 
 export default function App() {
-  const { pathname, navigate } = useBrowserRouter()
-  const [loginError, setLoginError] = useState(null)
-
-  // Subscribe before the OAuth callback runs its first effect.
-  useLayoutEffect(() => {
-    function handleLoginError({ detail }) {
-      clearAuthSession()
-      window.dispatchEvent(new Event('auth-session-changed'))
-      setLoginError(detail)
-      navigate('/login', { replace: true })
-    }
-    window.addEventListener('login-error', handleLoginError)
-    return () => window.removeEventListener('login-error', handleLoginError)
-  }, [navigate])
-
-  const { isAuthenticated, user } = useAuth()
-  const { currentSession, verifying, verificationError, retry } = useSessionVerification(
-    isAuthenticated,
-    user.id,
-  )
-  const route = matchRoute(pathname, currentSession, user.role, user.id)
-  useEffect(() => {
-    if (!verifying && route.redirect) navigate(route.redirect, { replace: true })
-  }, [verifying, route.redirect, navigate])
-
-  if (verifying && verificationError) {
-    return (
-      <main className="grid min-h-svh place-items-center p-6 text-center">
-        <div className="max-w-md">
-          <p className="mb-4 text-sm text-rose-700" role="alert">
-            {verificationError}
-          </p>
-          <button
-            className="rounded-lg bg-violet-700 px-5 py-3 text-sm font-bold text-white hover:bg-violet-800"
-            onClick={retry}
-          >
-            Try again
-          </button>
-        </div>
-      </main>
-    )
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [version, setVersion] = useState(0)
+  function refresh() {
+    resetRequests()
+    setVersion((value) => value + 1)
   }
-  if (verifying || route.redirect) return null
-  const Page = route.component
-  const showHeader = !['/login', '/register'].includes(pathname)
+  useEffect(() => {
+    function expire({ detail }) {
+      clearAuthSession()
+      resetRequests()
+      if (pathname === '/login') setVersion((value) => value + 1)
+      navigate('/login', { replace: true })
+      notify(detail.message)
+    }
+    window.addEventListener('login-error', expire)
+    return () => window.removeEventListener('login-error', expire)
+  }, [navigate, pathname])
   return (
     <>
-      {showHeader && <SiteHeader user={user} isAuthenticated={currentSession} navigate={navigate} />}
-      <Page key={route.profileId} navigate={navigate} profileId={route.profileId} />
-      {loginError && <LoginErrorDialog {...loginError} onClose={() => setLoginError(null)} />}
+      <Toast />
+      <Session key={pathname + version} refresh={refresh} />
     </>
   )
 }

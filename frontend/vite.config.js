@@ -1,8 +1,13 @@
+import process from 'node:process'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+const target = process.env.API_PROXY_TARGET
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: target ? { '/api': target, '/uploads': target } : undefined,
+  },
 })
