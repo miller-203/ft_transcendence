@@ -51,3 +51,9 @@ export async function logoutRequest() {
   const response = await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' })
   if (!response.ok && response.status !== 401) throw new Error('Logout failed')
 }
+
+export async function getFriends() {
+  const response = await sessionRequest(`${API_URL}/api/users/friends`)
+  if (!response.ok) throw new Error('Unable to load friends.')
+  return response.json()
+}
