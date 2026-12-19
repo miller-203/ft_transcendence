@@ -49,7 +49,6 @@ app.get("/", (req, res) => {
 
 // API routes
 app.use("/api/lessons", fileRouter);
-app.use("/api/courses", progressRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/courses", coursesRouter);

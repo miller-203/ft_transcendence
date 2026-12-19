@@ -3,7 +3,7 @@ const LEGACY_TOKEN_KEY = 'token'
 
 export function readStoredUser() {
   try {
-    return JSON.parse(window.sessionStorage.getItem(AUTH_USER_KEY) || '{}')
+    return JSON.parse(window.sessionStorage.getItem(AUTH_USER_KEY) || '{}') || {}
   } catch {
     return {}
   }
@@ -12,7 +12,6 @@ export function readStoredUser() {
 export function saveAuthSession(user) {
   clearLegacyStorage()
   window.sessionStorage.setItem(AUTH_USER_KEY, typeof user === 'string' ? user : JSON.stringify(user))
-  window.dispatchEvent(new Event('auth-session-changed'))
 }
 
 export function clearAuthSession() {

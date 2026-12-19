@@ -1,13 +1,9 @@
-import { logoutRequest } from '../../../api/client'
-import { clearAuthSession, homePathFor } from '../../../config/authStorage'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { homePathFor } from '../../../config/authStorage'
 
-export default function SiteHeader({ user, isAuthenticated, navigate }) {
-  function logout() {
-    logoutRequest()
-    clearAuthSession()
-    window.dispatchEvent(new Event('auth-session-changed'))
-    navigate('/login', { replace: true })
-  }
+const navLink =
+  'rounded-lg px-3 py-2 text-sm font-medium text-blue-100 transition hover:bg-admin-panel hover:text-white'
 
   const homePath = isAuthenticated ? homePathFor(user.role, user.type) : '/'
   return <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm shadow-slate-900/[.02] backdrop-blur">

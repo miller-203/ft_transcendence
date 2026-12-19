@@ -1,17 +1,17 @@
+import { useLocation, useNavigate } from 'react-router-dom'
 import { showLoginError, bannedMessage } from '../../utils/loginError'
 import { useEffect, useState } from 'react'
-import { homePathFor } from '../../config/authStorage'
-import useAuth from '../../hooks/useAuth'
+import { saveAuthSession } from '../../config/authStorage'
 
-export default function OAuthCallbackPage({ navigate }) {
-  const { signIn } = useAuth()
+export default function OAuthCallbackPage() {
+  const navigate = useNavigate()
+  const { hash } = useLocation()
   const [callbackData] = useState(() => {
-    const values = new URLSearchParams(window.location.hash.slice(1))
+    const values = new URLSearchParams(hash.slice(1))
     return { user: values.get('user'), error: values.get('error') }
   })
 
   useEffect(() => {
-    window.history.replaceState({}, '', '/auth/callback')
     let active = true
     queueMicrotask(() => {
       if (!active) return
@@ -20,6 +20,7 @@ export default function OAuthCallbackPage({ navigate }) {
         const message = callbackData.error
         if (message === bannedMessage || message === bannedMessage + '.') showLoginError(bannedMessage)
         else if (
+          message === 'Please register and accept the Privacy Policy first.' ||
           message === 'Google sign-in was cancelled.' ||
           message === 'Your Google account must have a verified email.'
         )
@@ -39,7 +40,7 @@ export default function OAuthCallbackPage({ navigate }) {
     return () => {
       active = false
     }
-  }, [callbackData, navigate, signIn])
+  }, [callbackData, navigate])
 
   return (
     <main className="grid min-h-screen place-items-center px-6 text-center">

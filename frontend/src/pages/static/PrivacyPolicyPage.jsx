@@ -1,68 +1,72 @@
-import BrandLink from '../../components/ui/BrandLink'
+import LegalPage from './LegalPage'
 
-export default function PrivacyPolicyPage({ navigate }) {
+const sections = [
+  {
+    id: 'account',
+    heading: 'Account information',
+    paragraphs: [
+      'When you register, LearnHub collects your first and last name, username, email address and account type. You can also choose an avatar and write a short bio. We use these details to create your profile and identify you across the platform.',
+      'For email sign-in, we store a hash of your password. If you choose Google, we use your verified email and Google account identifier to find or link your account. We may also use your Google name and picture to set up your profile.',
+    ],
+  },
+  {
+    id: 'visibility',
+    heading: 'Who can see your data',
+    paragraphs: [
+      'Other signed-in members can access your name, username, email address, avatar, bio, online status, account type, role and account status through the member directory and profile services. You do not have to be friends for them to see these details.',
+      'Administrators and moderators can review account information to manage access and investigate reports. LearnHub records the time of your last sign-in and uses it to show recent login activity in the administration dashboard.',
+    ],
+  },
+  {
+    id: 'activity',
+    heading: 'Learning and activity',
+    paragraphs: [
+      'We store courses, lessons and student progress so teachers can organise materials and students can track their learning. Lesson uploads include the file itself, its original name, file type, size and associated lesson.',
+      'We record the people you add to your friends list. Reports can include the accounts involved, the reason, additional details and the review status.',
+      'Course information can also be available through the public API. Avoid putting personal or confidential information in course titles, descriptions and lesson materials.',
+    ],
+  },
+  {
+    id: 'sessions',
+    heading: 'Cookies and sessions',
+    paragraphs: [
+      'LearnHub sets an HTTP-only cookie when you sign in. It expires after one hour. The server checks it to confirm your identity and permissions. Blocking this cookie can prevent sign-in and access to protected pages.',
+      'Your browser also keeps a copy of your profile in session storage for the current tab. Signing out clears that copy and the sign-in cookie. On a shared device, sign out before leaving.',
+    ],
+  },
+  {
+    id: 'keys',
+    heading: 'API keys',
+    paragraphs: [
+      'When you create an API key, we show the full key once. We store its hash, name, prefix, account association and timestamps for creation, use and revocation. These records let us authenticate requests and disable revoked keys.',
+      'You can revoke a key from the Public API page. Revoking a key stops future access with that key. Its record can remain in the database.',
+    ],
+  },
+  {
+    id: 'retention',
+    heading: 'Storage and deletion',
+    paragraphs: [
+      'Account and learning records remain in the LearnHub database between sessions. Signing out does not delete your account or learning history.',
+      'When an administrator deletes an account, LearnHub removes the profile, linked sign-in records, friendships, associated reports, API keys and progress records. Deleting a teacher’s account also removes their courses, lessons and the progress students recorded in those courses.',
+    ],
+  },
+  {
+    id: 'choices',
+    heading: 'Your choices',
+    paragraphs: [
+      'Open Profile settings to change your name, username or bio and to add or remove friends. If you use Google, you can also manage LearnHub’s access in your Google account settings.',
+      'For account deletion or corrections you cannot make in your profile, contact the administrator of your LearnHub instance. Never send a password or API key with your request.',
+      'We update this page when our data practices change. The date above shows the latest revision.',
+    ],
+  },
+]
+
+export default function PrivacyPolicyPage() {
   return (
-    <main className="min-h-svh bg-slate-50 px-5 py-8 text-slate-700 sm:px-8 sm:py-12">
-      <article className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
-        <header className="border-b border-slate-100 px-6 py-6 sm:px-10">
-          <BrandLink navigate={navigate} />
-          <p className="mt-8 text-xs font-extrabold tracking-[0.16em] text-violet-700">LEARNHUB</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Privacy Policy</h1>
-          <p className="mt-3 text-sm text-slate-500">Effective 12 December 2026</p>
-        </header>
-
-        <div className="space-y-8 px-6 py-8 leading-7 sm:px-10">
-          <section>
-            <h2 className="mb-2 text-xl font-bold text-slate-900">Overview</h2>
-            <p>LearnHub provides tools for creating courses, sharing lesson content, tracking learning progress, and connecting users. This policy explains what information we process and why.</p>
-          </section>
-
-          <section>
-            <h2 className="mb-2 text-xl font-bold text-slate-900">Information we collect</h2>
-            <ul className="list-disc space-y-2 pl-5">
-              <li><strong className="text-slate-900">Account information:</strong> name, username, email address, password, avatar, biography, account role, and account type.</li>
-              <li><strong className="text-slate-900">Google sign-in information:</strong> when you choose Google sign-in, your verified Google email and provider account identifier.</li>
-              <li><strong className="text-slate-900">Learning activity:</strong> course and lesson records, course progress, friendships, reports, and API key metadata.</li>
-              <li><strong className="text-slate-900">Uploaded content:</strong> lesson files and their names, formats, sizes, and associated lesson records.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="mb-2 text-xl font-bold text-slate-900">How we use information</h2>
-            <p>We use information to authenticate you, provide and secure the service, manage courses and lessons, calculate progress, support account and role management, prevent abuse, and operate LearnHub features you request.</p>
-          </section>
-
-          <section>
-            <h2 className="mb-2 text-xl font-bold text-slate-900">Cookies and sessions</h2>
-            <p>LearnHub uses an authentication session cookie to keep you signed in. The cookie is HTTP-only and is used for session verification and protected actions. Blocking the cookie may prevent sign-in and account features from working.</p>
-          </section>
-
-          <section>
-            <h2 className="mb-2 text-xl font-bold text-slate-900">Storage and security</h2>
-            <p>Account and application data is stored in the LearnHub database. Passwords are hashed, API key values are hashed, and access to protected resources is checked by authentication and role permissions. No method of storage or transmission is completely secure, so sensitive information should not be shared through public course content or lesson files.</p>
-          </section>
-
-          <section>
-            <h2 className="mb-2 text-xl font-bold text-slate-900">Retention and deletion</h2>
-            <p>We retain account and application records while an account is active or while they are needed to operate the service. Users can delete their own account from the account controls where this feature is enabled. Deleting an account removes its associated profile and related records according to the application deletion rules.</p>
-          </section>
-
-          <section>
-            <h2 className="mb-2 text-xl font-bold text-slate-900">Your choices</h2>
-            <p>You can update supported profile information, revoke API keys, sign out, and delete your account through the available application controls. Google sign-in can be revoked independently through your Google account settings.</p>
-          </section>
-
-          <section>
-            <h2 className="mb-2 text-xl font-bold text-slate-900">Policy updates</h2>
-            <p>We may update this policy as LearnHub changes. The effective date at the top will reflect the latest revision.</p>
-          </section>
-
-          <footer className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-6 text-sm font-semibold">
-            <a className="text-violet-700 hover:underline" href="/" onClick={(event) => { event.preventDefault(); navigate('/') }}>Home</a>
-            <a className="text-violet-700 hover:underline" href="/terms-of-service" onClick={(event) => { event.preventDefault(); navigate('/terms-of-service') }}>Terms of Service</a>
-          </footer>
-        </div>
-      </article>
-    </main>
+    <LegalPage
+      privacy
+      summary="What LearnHub stores about you, who can see it and how to manage your information."
+      sections={sections}
+    />
   )
 }

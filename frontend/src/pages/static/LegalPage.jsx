@@ -1,0 +1,208 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+
+const container = 'mx-auto w-full max-w-6xl px-5 sm:px-8'
+
+function LegalArtwork({ privacy }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 280 200"
+      fill="none"
+      className="hidden w-56 shrink-0 md:block lg:w-72"
+    >
+      <defs>
+        <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#71afff" />
+          <stop offset=".6" stopColor="#225bd6" />
+          <stop offset="1" stopColor="#163b92" />
+        </linearGradient>
+      </defs>
+      <circle cx="140" cy="100" r="92" fill="#d3e5ff" />
+      <ellipse
+        cx="140"
+        cy="100"
+        rx="139"
+        ry="55"
+        transform="rotate(-22 140 100)"
+        stroke="#77a8f1"
+        strokeDasharray="4 6"
+      />
+      <g transform="rotate(10 140 100)" className="drop-shadow-lg">
+        {privacy ? (
+          <>
+            <path d="M140 22Q103 47 67 49v47q0 55 73 89 73-34 73-89V49q-36-2-73-27Z" fill="#173f9b" />
+            <path d="M140 15Q103 40 67 42v47q0 55 73 89 73-34 73-89V42q-36-2-73-27Z" fill="url(#cover)" />
+            <path
+              d="M140 30Q111 49 80 53v36q0 44 60 74 60-30 60-74V53q-31-4-60-23Z"
+              stroke="#fff"
+              strokeOpacity=".55"
+              strokeWidth="2"
+            />
+            <path
+              d="m111 92 20 20 39-43"
+              stroke="white"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </>
+        ) : (
+          <>
+            <rect
+              x="66"
+              y="31"
+              width="115"
+              height="152"
+              rx="13"
+              fill="#173f9b"
+              transform="rotate(-19 125 107)"
+            />
+            <path d="M95 18h78l32 32v111q0 13-13 13H95q-13 0-13-13V31q0-13 13-13Z" fill="url(#cover)" />
+            <path d="M173 18v22q0 10 10 10h22" fill="#bcdcff" />
+            <path
+              d="M106 60h35m-35 24h73m-73 19h73m-73 19h46"
+              stroke="#fff"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
+            <circle cx="192" cy="148" r="29" fill="white" />
+            <path
+              d="m180 148 8 8 16-17"
+              stroke="#225bd6"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </>
+        )}
+      </g>
+      <path
+        d="M47 32q2 14 14 15-12 2-14 15-2-13-14-15 12-1 14-15M231 132q1 12 12 13-11 1-12 13-2-12-12-13 10-1 12-13"
+        fill="#225bd6"
+      />
+      <circle cx="235" cy="40" r="5" fill="#84aff7" />
+    </svg>
+  )
+}
+
+export default function LegalPage({ privacy = false, summary, sections }) {
+  const title = privacy ? 'Privacy Policy' : 'Terms of Service'
+  const related = privacy ? 'Terms of Service' : 'Privacy Policy'
+  const [active, setActive] = useState(sections[0].id)
+
+  useEffect(() => {
+    const previousTitle = document.title
+    document.title = title + ' · LearnHub'
+    const items = sections.map((section) => document.getElementById(section.id))
+    const target = document.getElementById(window.location.hash.slice(1))
+    if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+
+    function updateSection() {
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      const current = atBottom
+        ? items.at(-1)
+        : items.findLast((item) => item.getBoundingClientRect().top <= 120)
+      setActive((current || items[0]).id)
+    }
+    updateSection()
+    window.addEventListener('scroll', updateSection)
+    return () => {
+      window.removeEventListener('scroll', updateSection)
+      document.title = previousTitle
+    }
+  }, [sections, title])
+
+  return (
+    <main className="min-h-screen bg-admin-canvas text-admin-navy">
+      <header
+        id="top"
+        className="scroll-mt-[72px] border-b border-admin-line bg-linear-to-br from-white via-admin-canvas to-admin-tint"
+      >
+        <div className={`${container} flex items-center justify-between gap-8 py-10 sm:py-12`}>
+          <div>
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-6 flex items-center gap-3 text-sm font-semibold text-admin-muted"
+            >
+              <Link to="/" className="text-admin-blue hover:underline">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              {title}
+            </nav>
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-admin-muted sm:text-lg">{summary}</p>
+            <p className="mt-5 flex items-center gap-2 text-sm text-admin-muted">
+              <svg
+                aria-hidden="true"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="3" />
+                <path d="M7 3v4m10-4v4M3 10h18" />
+              </svg>
+              Last updated <time dateTime="2026-12-17">17 December 2026</time>
+            </p>
+          </div>
+          <LegalArtwork privacy={privacy} />
+        </div>
+      </header>
+      <div className={`${container} grid items-start gap-6 py-8 lg:grid-cols-[275px_1fr] lg:gap-9 lg:py-12`}>
+        <nav
+          aria-label="On this page"
+          className="rounded-2xl border border-admin-line bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto"
+        >
+          <h2 className="px-3 py-2 text-xs font-bold uppercase tracking-[.14em] text-admin-muted">
+            On this page
+          </h2>
+          <ol className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
+            {sections.map(({ id, heading }, index) => (
+              <li key={id}>
+                <a
+                  href={'#' + id}
+                  aria-current={active === id ? 'location' : undefined}
+                  className="flex gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-admin-muted transition hover:bg-admin-canvas aria-[current=location]:bg-admin-tint aria-[current=location]:font-semibold aria-[current=location]:text-admin-blue"
+                >
+                  <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+                  {heading}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <article className="divide-y divide-admin-line rounded-2xl border border-admin-line bg-white px-5 shadow-sm sm:px-10">
+          {sections.map(({ id, heading, paragraphs }, index) => (
+            <section key={id} id={id} tabIndex={-1} className="scroll-mt-24 py-8">
+              <h2 className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-admin-tint text-sm font-bold text-admin-blue">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {heading}
+              </h2>
+              {paragraphs.map((text, i) => (
+                <p key={i} className="mt-3 leading-7 text-admin-ink">
+                  {text}
+                </p>
+              ))}
+            </section>
+          ))}
+          <footer className="flex flex-wrap justify-between gap-5 py-7 text-sm font-semibold text-admin-blue">
+            <a className="hover:underline" href="#top">
+              ↑ Back to top
+            </a>
+            <Link className="hover:underline" to={privacy ? '/terms-of-service' : '/privacy-policy'}>
+              {related} →
+            </Link>
+          </footer>
+        </article>
+      </div>
+    </main>
+  )
+}

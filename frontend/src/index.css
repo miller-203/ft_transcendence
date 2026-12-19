@@ -57,3 +57,22 @@ select {
     font-weight: 600;
   }
 }
+
+:focus-visible {
+  outline: 3px solid var(--color-admin-blue);
+  outline-offset: 3px;
+}
+
+header.bg-admin-navy :focus-visible,
+section.bg-admin-navy :focus-visible {
+  outline-color: var(--color-admin-sky);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

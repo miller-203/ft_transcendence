@@ -2,7 +2,7 @@ const fs = require("fs/promises");
 const path = require("path");
 const {uploadPath} = require("../middlewares/upload.middleware");
 
-const { getCourseById, addCourseToCourses, UpdateCourseByTeacherId, getAllCoursesByTeacherId, deleteCourseByTeacherId, getFilesByCourseId} = require("../repositories/courses.repository");
+const { getCourseById, addCourseToCourses, UpdateCourseByTeacherId, getAllCoursesByTeacherId, deleteCourseByTeacherId, getFilesByCourseId, getAllCourses} = require("../repositories/courses.repository");
 const { isValidCourse } = require("../repositories/lessons.repository");
 
 
@@ -109,10 +109,16 @@ async function validateGetCourse(
     return result;
 };
 
+async function getAllCoursesService()
+{
+    return getAllCourses();
+}
+
 module.exports = {
     findCourseById,
     createCourse,
     updateCourse,
     deleteCourseById,
-    validateGetCourse
+    validateGetCourse,
+    getAllCoursesService
 };

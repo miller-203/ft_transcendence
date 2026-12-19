@@ -1,50 +1,35 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { verifySession } from '../api/client'
-import { bannedMessage, expiredMessage, showLoginError } from '../utils/loginError'
+import { readStoredUser } from '../config/authStorage'
+import { showLoginError } from '../utils/loginError'
+import { RequestError } from '../utils/notifications'
 
-export default function useSessionVerification(isAuthenticated, userId) {
-  const [verifiedUserId, setVerifiedUserId] = useState(null)
-  const [verificationError, setVerificationError] = useState('')
-  const [verificationAttempt, setVerificationAttempt] = useState(0)
-
+export default function useSessionVerification() {
+  const [cached, setCached] = useState(readStoredUser)
+  const [user, setUser] = useState(null)
   useEffect(() => {
-    const onSessionChanged = () => {
-      setVerifiedUserId(null)
-      setVerificationError('')
-      setVerificationAttempt((attempt) => attempt + 1)
-    }
-    window.addEventListener('auth-session-changed', onSessionChanged)
-    return () => window.removeEventListener('auth-session-changed', onSessionChanged)
-  }, [])
-
-  useEffect(() => {
-    if (!isAuthenticated) return
-
-    let active = true
-    verifySession()
-      .then((verified) => {
-        if (!active) return
-        if (verified !== true) {
-          showLoginError(verified === 'banned' ? bannedMessage : expiredMessage)
+    if (!cached.id) return
+    const controller = new AbortController()
+    verifySession(controller.signal)
+      .then((identity) => {
+        if (controller.signal.aborted) return
+        if (identity.id !== cached.id) {
+          showLoginError('Your account changed. Please sign in again.')
           return
         }
-        setVerificationError('')
-        setVerifiedUserId(userId)
+        const user = { ...identity }
+        for (const field of ['firstName', 'lastName', 'username', 'email', 'avatar', 'bio']) {
+          if (typeof cached[field] === 'string') user[field] = cached[field]
+        }
+        setUser(user)
       })
-      .catch((error) => {
-        if (!active) return
-        setVerificationError(error.message || 'Could not verify your session. Please try again.')
+      .catch((err) => {
+        if (controller.signal.aborted) return
+        showLoginError(
+          err instanceof RequestError ? err.message : 'Could not verify your session. Please try again.',
+        )
       })
-
-    return () => {
-      active = false
-    }
-  }, [isAuthenticated, userId, verificationAttempt])
-
-  const currentSession = isAuthenticated && verifiedUserId === userId
-  const verifying = isAuthenticated && !currentSession
-  function retry() {
-    setVerificationAttempt((attempt) => attempt + 1)
-  }
-  return { currentSession, verifying, verificationError, retry }
+    return () => controller.abort()
+  }, [cached])
+  return { user, verifying: Boolean(cached.id && !user) }
 }
