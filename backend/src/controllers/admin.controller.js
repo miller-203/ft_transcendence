@@ -36,8 +36,8 @@ async function logins(req, res, next) {
 }
 
 async function sendPage(req, res, next, list) {
-    const page = Number(req.query.page ?? 1);
-    const pageSize = Number(req.query.pageSize ?? 10);
+    const page = Number(req.query?.page ?? 1);
+    const pageSize = Number(req.query?.pageSize ?? 10);
     if (!Number.isSafeInteger(page) || page < 1 ||
         !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 20) {
         return res.status(400).json({ error: "Invalid query parameters" });
