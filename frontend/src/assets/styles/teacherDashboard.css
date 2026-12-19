@@ -77,3 +77,120 @@
 }
 
 
+.teacher-courses {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.teacher-course-card {
+  background: white;
+  border: 1px solid #E4E6EF;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.teacher-course-card h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.teacher-course-card p {
+  font-size: 14px;
+  color: #52557A;
+}
+
+.teacher-course-form {
+  max-width: 700px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #E4E6EF;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.teacher-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.teacher-form-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.teacher-form-field input,
+.teacher-form-field select {
+  padding: 12px;
+  border: 1px solid #E4E6EF;
+  border-radius: 8px;
+  width: 100%;
+}
+
+.teacher-primary-button {
+  align-self: flex-end;
+  background: #4338CA;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+}
+
+.teacher-primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.teacher-form-error {
+  color: #DC2626;
+  font-size: 14px;
+}
+
+.teacher-edit-button,
+.teacher-cancel-button {
+  border: 1px solid #E4E6EF;
+  border-radius: 8px;
+  background: white;
+  color: #4338CA;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.teacher-edit-button:hover,
+.teacher-cancel-button:hover {
+  background: #EEF0FF;
+}
+
+.teacher-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.teacher-cancel-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.teacher-course-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.teacher-delete-button {
+  background: white;
+  border: 1px solid #FECACA;
+  color: #DC2626;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.teacher-delete-button:hover {
+  background: #FEE2E2;
+}
