@@ -59,7 +59,7 @@ function startGoogleSignIn(req, res) {
     res.cookie("google_oauth_state", cookie, {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: true,
         maxAge: 10 * 60 * 1000,
         path: "/api/auth/google/callback",
     });

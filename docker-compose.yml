@@ -22,7 +22,6 @@ services:
       - "8000:8000"
     environment:
       PORT: 8000
-      NODE_ENV: development
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:${FRONTEND_PORT:-5173}}
       DATABASE_URL: postgresql://${POSTGRES_USER:-learnhub_user}:${POSTGRES_PASSWORD:-learnhub_dev_password}@postgres:5432/${POSTGRES_DB:-learnhub}?schema=public
     depends_on:

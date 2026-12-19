@@ -1,11 +1,8 @@
-const AUTH_COOKIE_NAME = process.env.NODE_ENV === "production" ? "__Host-learnhub_auth" : "learnhub_auth";
 
 function cookieOptions() {
-    const configuredSameSite = (process.env.AUTH_COOKIE_SAME_SITE || "lax").toLowerCase();
-    const sameSite = ["lax", "strict", "none"].includes(configuredSameSite) ? configuredSameSite : "lax";
     return {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production" || sameSite === "none",
+        secure: true,
         sameSite,
         path: "/",
         maxAge: 60 * 60 * 1000,
