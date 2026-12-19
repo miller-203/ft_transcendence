@@ -31,8 +31,8 @@ export default function OAuthCallbackPage() {
       try {
         const user = JSON.parse(callbackData.user)
         if (typeof user?.id !== 'string' || !user.id) throw new Error('Missing user')
-        signIn(user)
-        navigate(homePathFor(user.role, user.type), { replace: true })
+        saveAuthSession(user)
+        navigate('/dashboard', { replace: true })
       } catch {
         showLoginError('Could not save your sign-in. Please try again.')
       }
