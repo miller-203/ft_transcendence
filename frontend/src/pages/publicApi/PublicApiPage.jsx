@@ -1,103 +1,158 @@
-import { showLoginError } from '../../utils/loginError'
-import { useEffect, useState } from 'react'
-import './PublicApiPage.css'
-import { getDocs, getKeys, createKey, revokeKey } from '../../api/publicApi'
-import ApiKeyPanel from '../../components/features/publicApi/ApiKeyPanel'
-import ApiDocs from '../../components/features/publicApi/ApiDocs'
-import { saveAuthSession } from '../../config/authStorage'
-import { login } from '../../api/client'
-import { firstSchemaError, loginSchema } from '../../utils/schemas/auth'
+import { useEffect, useState } from "react";
+import { getDocs, getKeys, createKey, revokeKey } from "../../api/publicApi";
+import { login } from "../../api/client";
+import { saveAuthSession } from "../../config/authStorage";
+import { showLoginError } from "../../utils/loginError";
+import { firstSchemaError, loginSchema } from "../../utils/schemas/auth";
+import ApiKeyPanel from "../../components/features/publicApi/ApiKeyPanel";
+import ApiDocs from "../../components/features/publicApi/ApiDocs";
+import "./PublicApiPage.css";
 
-function PublicApiPage({ isAuthenticated, signOut, onLogin }) {
-  const [docs, setDocs] = useState(null)
-  const [identifier, setIdentifier] = useState('')
-  const [password, setPassword] = useState('')
-  const [keys, setKeys] = useState([])
-  const [keyName, setKeyName] = useState('')
-  const [newKey, setNewKey] = useState('')
-  const [error, setError] = useState('')
+export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
+{
+	const [docs, setDocs] = useState(null);
+	const [identifier, setIdentifier] = useState("");
+	const [password, setPassword] = useState("");
+	const [keys, setKeys] = useState([]);
+	const [keyName, setKeyName] = useState("");
+	const [newKey, setNewKey] = useState("");
+	const [error, setError] = useState("");
 
-  useEffect(() => {
-    getDocs()
-      .then(setDocs)
-      .catch((err) => setError(err.message))
-  }, [])
-  useEffect(() => {
-    if (!isAuthenticated) return
-    getKeys()
-      .then(({ keys }) => setKeys(keys))
-      .catch((err) => setError(err.message))
-  }, [isAuthenticated])
-  async function handleLogin(e) {
-    e.preventDefault()
-    setError('')
-    const parsed = loginSchema.safeParse({ identifier, password })
-    if (!parsed.success) {
-      showLoginError(firstSchemaError(parsed.error))
-      return
-    }
-    try {
-      const data = await login(parsed.data)
-      saveAuthSession(data.user)
-      onLogin()
-      setPassword('')
-    } catch (err) {
-      showLoginError(err.message)
-    }
-  }
+	async function loadDocs()
+	{
+		try
+		{
+			const data = await getDocs();
+			setDocs(data);
+		}
+		catch (err)
+		{
+			setError(err.message);
+		}
+	}
 
-  async function handleCreateKey(e) {
-    e.preventDefault()
-    setError('')
-    setNewKey('')
-    try {
-      const data = await createKey(keyName)
-      setNewKey(data.apiKey)
-      setKeyName('')
-      setKeys((prev) => [data, ...prev])
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-  async function handleRevokeKey(id) {
-    setError('')
-    try {
-      await revokeKey(id)
-      setKeys((prev) => prev.filter((key) => key.id !== id))
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-  function handleLogout() {
-    signOut(false)
-  }
+	async function loadKeys()
+	{
+		try
+		{
+			const data = await getKeys();
+			setKeys(data.keys);
+		}
+		catch (err)
+		{
+			setError(err.message);
+		}
+	}
 
-  return (
-    <div className="public-api-page">
-      <h1>API Keys</h1>
-      {error && (
-        <p className="api-error" role="alert">
-          {error}
-        </p>
-      )}
-      <ApiKeyPanel
-        isAuthenticated={isAuthenticated}
-        identifier={identifier}
-        setIdentifier={setIdentifier}
-        password={password}
-        setPassword={setPassword}
-        onLogin={handleLogin}
-        onLogout={handleLogout}
-        keyName={keyName}
-        setKeyName={setKeyName}
-        onCreateKey={handleCreateKey}
-        newKey={newKey}
-        keys={keys}
-        onRevokeKey={handleRevokeKey}
-      />
-      <ApiDocs docs={docs} />
-    </div>
-  )
+	useEffect(function ()
+	{
+		loadDocs();
+	}, []);
+
+	useEffect(function ()
+	{
+		if (!isAuthenticated)
+		{
+			setKeys([]);
+			setNewKey("");
+			return;
+		}
+		loadKeys();
+	}, [isAuthenticated]);
+
+	async function handleLogin(e)
+	{
+		e.preventDefault();
+		setError("");
+
+		const parsed = loginSchema.safeParse({ identifier, password });
+		if (!parsed.success)
+		{
+			showLoginError(firstSchemaError(parsed.error));
+			return;
+		}
+
+		try
+		{
+			const data = await login(parsed.data);
+			saveAuthSession(data.user);
+			onLogin();
+			setPassword("");
+		}
+		catch (err)
+		{
+			showLoginError(err.message);
+		}
+	}
+
+	async function handleCreateKey(e)
+	{
+		e.preventDefault();
+		setError("");
+		setNewKey("");
+
+		try
+		{
+			const data = await createKey(keyName);
+			setNewKey(data.apiKey);
+			setKeyName("");
+			await loadKeys();
+		}
+		catch (err)
+		{
+			setError(err.message);
+		}
+	}
+
+	async function handleRevokeKey(id)
+	{
+		setError("");
+
+		try
+		{
+			await revokeKey(id);
+			await loadKeys();
+		}
+		catch (err)
+		{
+			setError(err.message);
+		}
+	}
+
+	function handleLogout()
+	{
+		signOut(false);
+	}
+
+	return (
+		<div className="api-shell">
+			<div className="public-api-page">
+				<h1>API Keys</h1>
+
+				{error && (
+					<p className="api-error" role="alert">
+						{error}
+					</p>
+				)}
+
+				<ApiKeyPanel
+					isAuthenticated={isAuthenticated}
+					identifier={identifier}
+					setIdentifier={setIdentifier}
+					password={password}
+					setPassword={setPassword}
+					onLogin={handleLogin}
+					onLogout={handleLogout}
+					keyName={keyName}
+					setKeyName={setKeyName}
+					onCreateKey={handleCreateKey}
+					newKey={newKey}
+					keys={keys}
+					onRevokeKey={handleRevokeKey}
+				/>
+
+				<ApiDocs docs={docs} />
+			</div>
+		</div>
+	);
 }
-
-export default PublicApiPage
