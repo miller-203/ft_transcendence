@@ -1,10 +1,10 @@
 function Sidebar({ navigate, userType, userRole }) {
   const canManage =
-    userType === 'STUDENT' &&
-    (userRole === 'ADMIN' || userRole === 'MODERATOR')
+    userRole === 'ADMIN' || userRole === 'MODERATOR'
 
   const navigationItems = [
     { id: 'home', label: 'Home', icon: '⌂', href: '/dashboard' },
+    { id: 'api', label: 'Public API', icon: '↗', href: '/public-api' },
     { id: 'settings', label: 'Profile and settings', icon: '⚙', href: '/profile' },
     ...(canManage
       ? [{ id: 'admin', label: 'Admin', icon: '▤', href: '/admin' }]
@@ -13,7 +13,7 @@ function Sidebar({ navigate, userType, userRole }) {
 
   return (
     <nav className="sidebar" aria-label="Main navigation">
-      <p className="sidebar-label">STUDENT</p>
+      <p className="sidebar-label">{userType || 'LEARNER'}</p>
 
       {navigationItems.map((item) => (
         <a

@@ -31,51 +31,36 @@ function CourseCard({ course, onInspectLessons }) {
   )
 }
 
-function BrowseCourses({ onSelectCourse, navigate }) {
+function BrowseCourses({ onSelectCourse }) {
   const [courses, setCourses] = useState([])
   const [selectedLevel, setSelectedLevel] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    let isCancelled = false
+    const controller = new AbortController()
 
-    async function loadCourses() {
-      setLoading(true)
-      setError('')
+    fetchPublicCourses({ signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setCourses(data)
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message || 'Failed to load courses.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
 
-      try {
-        const data = await fetchPublicCourses({
-          page: currentPage,
-          limit: 6,
-          level: selectedLevel,
-        })
+    return () => controller.abort()
+  }, [])
 
-        if (isCancelled) return
-
-        setCourses(Array.isArray(data.courses) ? data.courses : [])
-        setTotalPages(data.pagination?.totalPages || 1)
-      } catch (err) {
-        if (isCancelled) return
-
-        setCourses([])
-        setTotalPages(1)
-        setError(err.message || 'Failed to load courses.')
-      } finally {
-        if (!isCancelled) {
-          setLoading(false)
-        }
-      }
-    }
-
-    loadCourses()
-
-    return () => {
-      isCancelled = true
-    }
-  }, [currentPage, selectedLevel])
+  const filteredCourses = selectedLevel === 'All'
+    ? courses
+    : courses.filter((course) => course.level === selectedLevel)
+  const pageSize = 6
+  const totalPages = Math.max(1, Math.ceil(filteredCourses.length / pageSize))
+  const pageCourses = filteredCourses.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   function handleLevelChange(event) {
     setSelectedLevel(event.target.value)
@@ -119,25 +104,15 @@ function BrowseCourses({ onSelectCourse, navigate }) {
       ) : error ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           {error}
-          <a
-            href="/public-api"
-            onClick={(e) => {
-              e.preventDefault()
-              navigate('/public-api')
-            }}
-            className="mt-2 block font-semibold underline"
-          >
-            Manage dashboard API key
-          </a>
         </div>
-      ) : courses.length === 0 ? (
+      ) : pageCourses.length === 0 ? (
         <p className="text-sm text-slate-500">
           No courses found for this level.
         </p>
       ) : (
         <>
           <div className="course-grid">
-            {courses.map((course) => (
+            {pageCourses.map((course) => (
               <CourseCard
                 key={course.id}
                 course={course}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { readStoredUser, saveAuthSession } from "../../config/authStorage";
 import { Link } from "react-router-dom";
 import { adminRequest } from "../../api/admin";
 import { fetchProfile, updateProfile, fetchFriends, fetchAllUsers, addFriend, removeFriend } from "../../api/profileApi";
@@ -68,6 +69,11 @@ export default function ProfilePage({ user, profileId })
 		{
 			const updated = await updateProfile(user.id, form);
 			setProfile(updated);
+			const cached = readStoredUser();
+			if (cached.id === user.id) {
+				const { firstName, lastName, username, bio, avatar } = updated;
+				saveAuthSession({ ...cached, firstName, lastName, username, bio, avatar });
+			}
 			setSuccess("Profile updated");
 		}
 		catch (err)

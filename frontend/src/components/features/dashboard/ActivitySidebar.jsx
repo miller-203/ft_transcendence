@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getFriends } from '../../../api/client'
+import { fetchFriends } from '../../../api/profileApi'
 
 
 function ProfileCard({ user, friendsCount }) {
@@ -148,7 +148,7 @@ function ActivitySidebar({ user }) {
 
     async function loadFriends() {
       try {
-        const data = await getFriends()
+        const data = await fetchFriends()
 
         if (!Array.isArray(data)) {
           throw new Error('Invalid friends response.')

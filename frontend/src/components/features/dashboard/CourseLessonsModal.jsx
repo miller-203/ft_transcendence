@@ -3,31 +3,31 @@ import { fetchCourseLessons } from '../../../api/learningApi'
 
 function CourseLessonsModal({ course, onClose }) {
   const [lessons, setLessons] = useState([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!course) return
-    let isCancelled = false
+    const controller = new AbortController()
 
     async function load() {
       setLoading(true)
       setError('')
       try {
-        const data = await fetchCourseLessons(course.id)
-        if (!isCancelled) {
-          setLessons(Array.isArray(data) ? data : data.lessons || [])
+        const data = await fetchCourseLessons(course.id, { signal: controller.signal })
+        if (!controller.signal.aborted) {
+          setLessons(data)
         }
       } catch (err) {
-        if (!isCancelled) setError(err.message || 'Could not load lessons.')
+        if (!controller.signal.aborted) setError(err.message || 'Could not load lessons.')
       } finally {
-        if (!isCancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     load()
     return () => {
-      isCancelled = true
+      controller.abort()
     }
   }, [course])
 

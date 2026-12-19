@@ -47,6 +47,9 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
       <Route path="/login" element={home || <LoginPage />} />
       <Route path="/register" element={home || <RegisterPage />} />
       <Route path="/auth/callback" element={<OAuthCallbackPage />} />
+      <Route element={<ProtectedRoute user={user} />}>
+        <Route path="/dashboard" element={adminHome || <DashboardPage user={user} signOut={signOut} />} />
+      </Route>
       <Route element={<Layout user={user} signOut={signOut} />}>
         <Route path="/" element={home || <HomePage />} />
         <Route
@@ -61,7 +64,6 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
         <Route path="/terms-of-service" element={adminHome || <TermsOfServicePage />} />
         <Route path="/403" element={<ForbiddenPage />} />
         <Route element={<ProtectedRoute user={user} />}>
-          <Route path="/dashboard" element={adminHome || <DashboardPage user={user} signOut={signOut} />} />
           <Route path="/profile" element={adminHome || <ProfilePage user={user} />} />
           <Route element={<ProtectedRoute user={user} staff />}>
             <Route path="/admin" element={<AdminPage user={user} />} />
