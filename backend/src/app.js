@@ -6,7 +6,6 @@ const coursesRouter = require("./routes/courses.routes");
 const courseLessonsRouter = require("./routes/lessons.routes");
 const adminRouter = require("./routes/admin.routes.js");
 const { errorHandler } = require("./middlewares/errorHandler");
-const progressRouter = require("./routes/progress.routes.js");
 const apiKeysRouter = require("./routes/apiKeys.routes");
 const publicRouter = require("./routes/public.routes");
 const fileRouter = require("./routes/files.routes.js");
