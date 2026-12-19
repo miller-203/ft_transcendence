@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchMyCourses } from '../../../api/teacherApi'
 
-export default function MyCourses({ onEdit, onDelete }) {
+export default function MyCourses({ onEdit, onDelete, onSelect, selectedCourseId }) {
 
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -60,7 +60,19 @@ export default function MyCourses({ onEdit, onDelete }) {
 
         <article key={course.id} className="teacher-course-card">
 
-            <h2>{course.title}</h2>
+            <h2>
+
+                <button
+                  type="button"
+                  className="teacher-course-link"
+                  aria-pressed={selectedCourseId === course.id}
+                  onClick={() => onSelect(course)}
+                >
+                  {course.title}
+                </button>
+
+            </h2>
+
             <p>{course.level}</p>
 
             <button

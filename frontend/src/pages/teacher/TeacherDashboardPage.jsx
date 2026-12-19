@@ -7,6 +7,7 @@ import MyCourses from '../../components/features/teacher/MyCourses'
 import CourseForm from '../../components/features/teacher/CourseForm'
 import { createCourse, updateCourse, deleteCourse } from '../../api/teacherApi'
 import ConfirmationDialog from '../../components/features/admin/ConfirmationDialog'
+import CourseLessons from '../../components/features/teacher/CourseLessons'
 
 import '../../assets/styles/dashboard.css'
 import '../../assets/styles/teacherDashboard.css'
@@ -25,6 +26,7 @@ export default function TeacherDashboardPage({ user, signOut }) {
   const [coursesRevision, setCoursesRevision] = useState(0)
   const [editingCourse, setEditingCourse] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [selectedCourse, setSelectedCourse] = useState(null)
 
   const [deleteError, setDeleteError] = useState('')
 
@@ -41,13 +43,20 @@ export default function TeacherDashboardPage({ user, signOut }) {
 
     }
 
+    
     async function handleDeleteCourse() {
 
       if (!pendingDelete) return
 
+      const courseId = pendingDelete.id
+
       try {
 
-        await deleteCourse(pendingDelete.id)
+        await deleteCourse(courseId)
+
+        setSelectedCourse(current =>
+          current?.id === courseId ? null : current
+        )
 
         setCoursesRevision(revision => revision + 1)
 
@@ -66,6 +75,7 @@ export default function TeacherDashboardPage({ user, signOut }) {
 
     function handleEditCourse(course) {
 
+        setSelectedCourse(null)
         setEditingCourse(course)
 
     }
@@ -93,6 +103,7 @@ export default function TeacherDashboardPage({ user, signOut }) {
     function handleSectionChange(section) {
 
         setEditingCourse(null)
+        setSelectedCourse(null)
         setActiveSection(section)
 
     }
@@ -106,10 +117,6 @@ export default function TeacherDashboardPage({ user, signOut }) {
         setActiveSection(current =>
           current === 'new-course' ? 'courses' : current
         )
-    }
-
-    function handleSectionChange(section) {
-        setActiveSection(section)
     }
 
   return (
@@ -145,12 +152,26 @@ export default function TeacherDashboardPage({ user, signOut }) {
             </h1>
 
             {activeSection === 'courses' && !editingCourse && (
+             
+                <MyCourses
+                  key={coursesRevision}
+                  onEdit={handleEditCourse}
+                  onDelete={requestDeleteCourse}
+                  onSelect={setSelectedCourse}
+                  selectedCourseId={selectedCourse?.id}
+                />
             
-              <MyCourses
-                key={coursesRevision}
-                onEdit={handleEditCourse}
-                onDelete={requestDeleteCourse}
-              />
+            )}
+
+            {activeSection === 'courses' &&
+              !editingCourse &&
+              selectedCourse && (
+            
+                <CourseLessons
+                  key={selectedCourse.id}
+                  course={selectedCourse}
+                  onClose={() => setSelectedCourse(null)}
+                />
             
             )}
 
