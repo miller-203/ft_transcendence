@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -30,62 +31,96 @@ enum ReportStatus {
 }
 
 model User {
-  id        String    @id @default(uuid()) @db.Uuid
-  firstName String
-  lastName  String
-  username  String    @unique
-  bio       String?
-  avatar    String?
-  email     String    @unique
-  password  String
-  isOnline  Boolean   @default(false)
+  id          String    @id @default(uuid()) @db.Uuid
+  firstName   String
+  lastName    String
+  username    String    @unique
+  bio         String?
+  avatar      String?
+  email       String    @unique
+  password    String
+  isOnline    Boolean   @default(false)
   lastLoginAt DateTime?
-  status    Status    @default(ACTIVE)
-  role      UserRole  @default(USER)
-  type      UserType?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  courses Course[] 
+  status      Status    @default(ACTIVE)
+  role        UserRole  @default(USER)
+  type        UserType?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  courses  Course[]
   friends  Friend[] @relation("UserFriends")
   friendOf Friend[] @relation("FriendUsers")
 
-  apiKeys   ApiKey[]
-  accounts  Account[]
+  apiKeys  ApiKey[]
+  accounts Account[]
+
   @@index([lastLoginAt])
 }
 
-model Course{
-  id Int @id @default(autoincrement())
-  title String
-  level String
-  teacherId String  @db.Uuid
-  teacher User @relation(fields: [teacherId], references: [id])
-  lessons Lesson[]
+model Course {
+  id        Int    @id @default(autoincrement())
+  title     String
+  level     String
+
+  teacherId String @db.Uuid
+
+  teacher User @relation(
+    fields: [teacherId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  lessons   Lesson[]
+
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([teacherId])
 }
 
-model Lesson{
-  id Int @id @default(autoincrement())
-  title String
-  content String
+model Lesson {
+  id        Int    @id @default(autoincrement())
+  title     String
+  content   String
+
   courseId Int
-  course Course @relation(fields:[courseId], references:[id], onDelete: Cascade)
+
+  course Course @relation(
+    fields: [courseId],
+    references: [id],
+    onDelete: Cascade
+  )
+
   files File[]
+
+  @@index([courseId])
 }
 
 model Friend {
-  id        String      @id @default(uuid()) @db.Uuid
+  id       String @id @default(uuid()) @db.Uuid
 
-  userId    String      @db.Uuid
-  friendId  String      @db.Uuid
+  userId   String @db.Uuid
+  friendId String @db.Uuid
 
-  user      User     @relation("UserFriends", fields: [userId], references: [id])
-  friend    User     @relation("FriendUsers", fields: [friendId], references: [id])
+  user User @relation(
+    "UserFriends",
+    fields: [userId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  friend User @relation(
+    "FriendUsers",
+    fields: [friendId],
+    references: [id],
+    onDelete: Cascade
+  )
 
   createdAt DateTime @default(now())
 
   @@unique([userId, friendId])
+  @@index([friendId])
 }
 
 model Account {
@@ -94,33 +129,54 @@ model Account {
   providerAccountId String
 
   userId String @db.Uuid
-  user   User   @relation(fields: [userId], references: [id])
+
+  user User @relation(
+    fields: [userId],
+    references: [id],
+    onDelete: Cascade
+  )
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model ApiKey {
-  id          String    @id @default(uuid()) @db.Uuid
-  name        String
-  prefix      String
-  keyHash     String    @unique
-  userId      String    @db.Uuid
-  user        User      @relation(fields: [userId], references:[id], onDelete: Cascade)
-  lastUsedAt  DateTime?
-  revokedAt   DateTime?
-  createdAt   DateTime  @default(now())
+  id         String @id @default(uuid()) @db.Uuid
+  name       String
+  prefix     String
+  keyHash    String @unique
 
-  @@index([userId]) 
+  userId String @db.Uuid
+
+  user User @relation(
+    fields: [userId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
 }
-  
+
 model File {
-  id           Int      @id @default(autoincrement())
+  id           Int    @id @default(autoincrement())
   originalName String
-  storedName   String   @unique
+  storedName   String @unique
   mimetype     String
   size         Int
-  createdAt    DateTime @default(now())
+
+  createdAt DateTime @default(now())
 
   lessonId Int
-  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  lesson Lesson @relation(
+    fields: [lessonId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  @@index([lessonId])
 }

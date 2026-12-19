@@ -1,6 +1,6 @@
 const express = require("express");
 const { requireAuth, authorize } = require("../middlewares/requireAuth");
-const { logins, getOverview, getReports, editReport, getUsers, getUser, addUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse } = require("../controllers/admin.controller");
+const { logins, getOverview, getUsers, getUser, addUser, editUser, removeUser } = require("../controllers/admin.controller");
 const { validateRegister } = require("../validators/validateRegistration");
 
 const adminRouter = express.Router();

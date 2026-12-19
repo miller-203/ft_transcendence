@@ -1,17 +1,11 @@
 const {
     getAdminOverview,
     getLogins,
-    getAdminReports,
-    updateReportStatus,
     listUsers,
     getUserById,
     getManagedUser,
     updateUser,
     deleteUser,
-    listCourses,
-    getCourseById,
-    updateCourse,
-    deleteCourse,
 } = require("../services/admin.service");
 
 const { registerUser } = require("../services/auth.service");
@@ -23,11 +17,6 @@ const uuidSchema = z.string().uuid();
 
 function isUuid(value) {
     return uuidSchema.safeParse(value).success;
-}
-
-function parseCourseId(value) {
-    const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
 async function getOverview(req, res, next) {
@@ -140,4 +129,4 @@ async function removeUser(req, res, next) {
     }
 }
 
-module.exports = { logins, getOverview, getReports, editReport, getUsers, addUser, getUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse };
+module.exports = { logins, getOverview, getUsers, addUser, getUser, editUser, removeUser };

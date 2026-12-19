@@ -201,7 +201,7 @@ async function deleteAccountById(req, res) {
 }
 
 async function editProfileById(req, res) {
-    const userId = req.params.id;
+    const userId = req.user.id;
     if (typeof userId !== "string" || !UUID_RE.test(userId))
     {
         return res.status(400).json({ error: "Invalid user id" });

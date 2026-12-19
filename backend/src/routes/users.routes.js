@@ -17,7 +17,7 @@ const {
 const {requireAuth} = require("../middlewares/requireAuth");
 
 usersRouter.get("/profile/:id", requireAuth, getProfileById);
-usersRouter.patch("/profile/:id", requireAuth, editProfileById);
+usersRouter.patch("/profile", requireAuth, editProfileById);
 usersRouter.delete("/profile/:id", requireAuth, deleteAccountById);
 usersRouter.get("/friends", requireAuth, getFriendById);
 usersRouter.post("/friends/:id", requireAuth, addFriendById);

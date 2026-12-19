@@ -43,24 +43,6 @@ const userFields = {
     createdAt: true,
 };
 
-const reportsFields = {
-    id: true,
-    reporter: {
-        select: {
-            username: true,
-        },
-    },
-    reportedUser: {
-        select: {
-            username: true,
-        },
-    },
-    reason: true,
-    details: true,
-    status: true,
-    createdAt: true,
-};
-
 async function getLogins(now = new Date()) {
     const hour = 3600000;
     const start = new Date(now.getTime() - 24 * hour);
@@ -121,56 +103,11 @@ async function updateUser(userId, data, actorRole) {
 
 
 async function deleteUser(userId) {
-    // A failed final delete (including a concurrent promotion) rolls back all cleanup.
-    await prisma.$transaction([
-        prisma.account.deleteMany({ where: { userId } }),
-        prisma.friend.deleteMany({ where: { OR: [{ userId }, { friendId: userId }] } }),
-        prisma.report.deleteMany({ where: { OR: [{ reporterId: userId }, { reportedUserId: userId }] } }),
-        prisma.course.deleteMany({ where: { teacherId: userId } }),
-        prisma.user.delete({ where: { id: userId, role: { not: "ADMIN" } } }),
-    ]);
+  await prisma.user.delete({
+    where: {
+      id: userId,
+    },
+  });
 }
 
-async function listCourses({ page, pageSize, includeNext = false }) {
-    return prisma.course.findMany({
-        select: {
-            id: true,
-            title: true,
-            level: true,
-            teacher: { select: { id: true, username: true } },
-            createdAt: true,
-        },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: (page - 1) * pageSize,
-        take: includeNext ? pageSize + 1 : pageSize,
-    });
-}
-
-async function getCourseById(courseId) {
-    return prisma.course.findUnique({
-        where: { id: courseId },
-        select: {
-            id: true,
-            title: true,
-            level: true,
-            teacher: { select: { id: true, username: true } },
-            createdAt: true,
-            updatedAt: true,
-        },
-    });
-}
-
-async function updateCourse(courseId, data) {
-    try {
-        return await prisma.course.update({ where: { id: courseId }, data, select: { id: true, title: true, level: true, updatedAt: true } });
-    } catch (error) {
-        if (error.code === "P2025") return null;
-        throw error;
-    }
-}
-
-async function deleteCourse(courseId) {
-    return prisma.course.deleteMany({ where: { id: courseId } });
-}
-
-module.exports = { getLogins, getAdminOverview, getAdminReports, updateReportStatus, listUsers, getUserById, getManagedUser, updateUser, deleteUser, listCourses, getCourseById, updateCourse, deleteCourse };
+module.exports = { getLogins, getAdminOverview, listUsers, getUserById, getManagedUser, updateUser, deleteUser };
