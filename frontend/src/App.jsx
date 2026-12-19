@@ -21,21 +21,8 @@ function Session({ refresh }) {
     } catch (err) {
       reportError(err, 'Could not sign out. Please try again.')
     }
-    window.addEventListener('login-error', handleLoginError)
-    return () => window.removeEventListener('login-error', handleLoginError)
-  }, [navigate])
-
-  const { isAuthenticated, user } = useAuth()
-  const { currentSession, verifying, verificationError, retry } = useSessionVerification(
-    isAuthenticated,
-    user.id,
-  )
-  const route = matchRoute(pathname, currentSession, user.role, user.id, user.type)
-  useEffect(() => {
-    if (!verifying && route.redirect) navigate(route.redirect, { replace: true })
-  }, [verifying, route.redirect, navigate])
-
-  if (verifying && verificationError) {
+  }
+  if (verifying)
     return (
       <p role="status" className="p-8 text-center">
         Checking session…
@@ -52,9 +39,17 @@ export default function App() {
     resetRequests()
     setVersion((value) => value + 1)
   }
-  if (verifying || route.redirect) return null
-  const Page = route.component
-  const showHeader = !['/login', '/register', '/dashboard'].includes(pathname)
+  useEffect(() => {
+    function expire({ detail }) {
+      clearAuthSession()
+      resetRequests()
+      if (pathname === '/login') setVersion((value) => value + 1)
+      navigate('/login', { replace: true })
+      notify(detail.message)
+    }
+    window.addEventListener('login-error', expire)
+    return () => window.removeEventListener('login-error', expire)
+  }, [navigate, pathname])
   return (
     <>
       <Toast />
