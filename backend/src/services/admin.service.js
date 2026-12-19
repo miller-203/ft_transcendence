@@ -76,20 +76,16 @@ async function getLogins(now = new Date()) {
 }
 
 async function getAdminOverview() {
-    const [totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/] = await Promise.all([
+    const [totalUsers, admins, moderators, teachers, students, activeUsers, bannedUsers] = await Promise.all([
         prisma.user.count(),
-        prisma.course.count(),
-        prisma.report.count(),
         prisma.user.count({ where: { role: "ADMIN" } }),
         prisma.user.count({ where: { role: "MODERATOR" } }),
         prisma.user.count({ where: { type: "TEACHER" } }),
         prisma.user.count({ where: { type: "STUDENT" } }),
         prisma.user.count({ where: { status: "ACTIVE" } }),
         prisma.user.count({ where: { status: "BANNED" } }),
-        // prisma.course.count({ where: { status: "ACTIVE" } }),
-        // prisma.course.count({ where: { status: "BANNED" } }),
     ]);
-    return { totalUsers, totalCourses, totalReports, admins, moderators, teachers, students, activeUsers, bannedUsers/*, activeCourses, bannedCourses*/ };
+    return { totalUsers, admins, moderators, teachers, students, activeUsers, bannedUsers};
 }
 
 async function getAdminReports({ page, pageSize, includeNext = false }) {

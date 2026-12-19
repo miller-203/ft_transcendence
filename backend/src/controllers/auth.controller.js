@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const fs = require("fs");
+const { OAuth2Client } = require("google-auth-library");
 const { registerUser, loginUser, loginWithGoogle } = require("../services/auth.service");
 const { signToken } = require("../lib/jwt");
 const { setAuthCookie, clearAuthCookie } = require("../lib/authCookie");
@@ -10,6 +11,10 @@ function googleConfig() {
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !SESSION_SECRET || SESSION_SECRET.length < 32) return null;
     const callbackUrl = process.env.GOOGLE_CALLBACK_URL || "http://localhost:8000/api/auth/google/callback";
     return { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET, callbackUrl };
+}
+
+function googleClient(config) {
+    return new OAuth2Client(config.GOOGLE_CLIENT_ID, config.GOOGLE_CLIENT_SECRET, config.callbackUrl);
 }
 
 function frontendCallbackUrl() {
@@ -58,16 +63,12 @@ function startGoogleSignIn(req, res) {
         maxAge: 10 * 60 * 1000,
         path: "/api/auth/google/callback",
     });
-    const authorizationUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-    authorizationUrl.search = new URLSearchParams({
-        client_id: config.GOOGLE_CLIENT_ID,
-        redirect_uri: config.callbackUrl,
-        response_type: "code",
-        scope: "openid email profile",
+    const authorizationUrl = googleClient(config).generateAuthUrl({
+        scope: ["openid", "email", "profile"],
         state,
         prompt: "select_account",
-    }).toString();
-    return res.redirect(302, authorizationUrl.toString());
+    });
+    return res.redirect(302, authorizationUrl);
 }
 
 async function completeGoogleSignIn(req, res, next) {
@@ -82,25 +83,12 @@ async function completeGoogleSignIn(req, res, next) {
         if (req.query.error) return finishGoogleSignIn(res, { error: "Google sign-in was cancelled." });
         if (typeof req.query.code !== "string") return finishGoogleSignIn(res, { error: "Google authorization code was missing. Please try again." });
 
-        const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({
-                code: req.query.code,
-                client_id: config.GOOGLE_CLIENT_ID,
-                client_secret: config.GOOGLE_CLIENT_SECRET,
-                redirect_uri: config.callbackUrl,
-                grant_type: "authorization_code",
-            }),
-        });
-        if (!tokenResponse.ok) return finishGoogleSignIn(res, { error: "Google sign-in failed. Please try again." });
-        const tokens = await tokenResponse.json();
-        const userResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-            headers: { Authorization: `Bearer ${tokens.access_token}` },
-        });
-        if (!userResponse.ok) return finishGoogleSignIn(res, { error: "Could not verify your Google account." });
-        const profile = await userResponse.json();
-        if (profile.email_verified !== true || typeof profile.sub !== "string" || typeof profile.email !== "string") {
+        const client = googleClient(config);
+        const { tokens } = await client.getToken(req.query.code);
+        if (!tokens.id_token) return finishGoogleSignIn(res, { error: "Google sign-in failed. Please try again." });
+        const ticket = await client.verifyIdToken({ idToken: tokens.id_token, audience: config.GOOGLE_CLIENT_ID });
+        const profile = ticket.getPayload();
+        if (profile?.email_verified !== true || typeof profile.sub !== "string" || typeof profile.email !== "string") {
             return finishGoogleSignIn(res, { error: "Your Google account must have a verified email." });
         }
 

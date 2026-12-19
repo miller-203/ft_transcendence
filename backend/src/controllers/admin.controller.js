@@ -17,9 +17,13 @@ const {
 const { registerUser } = require("../services/auth.service");
 
 const { adminUpdateSchema, formatIssues } = require("../validators/authSchemas");
+const { z } = require("zod");
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const uuidSchema = z.string().uuid();
 
+function isUuid(value) {
+    return uuidSchema.safeParse(value).success;
+}
 
 function parseCourseId(value) {
     const id = Number(value);
@@ -65,7 +69,7 @@ function getReports(req, res, next) {
 
 async function editReport(req, res, next) {
     const reportId = req.params.id;
-    if (!UUID_PATTERN.test(reportId)) return res.status(400).json({ error: "Invalid report id" });
+    if (!isUuid(reportId)) return res.status(400).json({ error: "Invalid report id" });
     const status = req.body?.status;
     if (!["PENDING", "REVIEWED", "DISMISSED"].includes(status)) {
         return res.status(400).json({ error: "Status must be PENDING, REVIEWED, or DISMISSED" });
@@ -97,7 +101,7 @@ async function addUser(req, res, next) {
 
 async function getUser(req, res, next) {
     const userId = req.params.id;
-    if (!UUID_PATTERN.test(userId)) return res.status(400).json({ error: "Invalid user id" });
+    if (!isUuid(userId)) return res.status(400).json({ error: "Invalid user id" });
     try {
         const user = await getUserById(userId);
         if (!user) return res.status(404).json({ error: "User not found" });
@@ -113,7 +117,7 @@ async function getUser(req, res, next) {
 
 async function editUser(req, res, next) {
     const userId = req.params.id;
-    if (!UUID_PATTERN.test(userId)) return res.status(400).json({ error: "Invalid user id" });
+    if (!isUuid(userId)) return res.status(400).json({ error: "Invalid user id" });
     if (userId === req.user.id) return res.status(400).json({ error: "You cannot change your own account status or role" });
     const parsed = adminUpdateSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -142,7 +146,7 @@ async function editUser(req, res, next) {
 
 async function removeUser(req, res, next) {
     const userId = req.params.id;
-    if (!UUID_PATTERN.test(userId)) return res.status(400).json({ error: "Invalid user id" });
+    if (!isUuid(userId)) return res.status(400).json({ error: "Invalid user id" });
     if (userId === req.user.id) return res.status(400).json({ error: "You cannot delete your own account" });
     try {
         const target = await getManagedUser(userId);

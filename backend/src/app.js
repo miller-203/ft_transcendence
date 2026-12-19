@@ -12,15 +12,7 @@ const fileRouter = require("./routes/files.routes.js");
 
 const app = express();
 
-if (process.env.TRUST_PROXY === "1") {
-    app.set("trust proxy", 1);
-}
-
-// Security middleware
-const helmet = require("helmet");
 const cors = require("cors");
-
-app.use(helmet());
 
 const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,https://localhost:3000")
     .split(",")
