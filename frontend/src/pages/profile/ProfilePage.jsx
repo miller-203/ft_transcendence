@@ -10,6 +10,7 @@ import {
 	removeFriend
 } from "../../api/profileApi";
 import "./ProfilePage.css";
+import AvatarPicker from "../../components/features/auth/AvatarPicker";
 
 export default function ProfilePage({ user, profileId })
 {
@@ -18,6 +19,7 @@ export default function ProfilePage({ user, profileId })
 	const [lastName, setLastName] = useState("");
 	const [username, setUsername] = useState("");
 	const [bio, setBio] = useState("");
+	const [avatar, setAvatar] = useState("/avatars/avatar-1.svg");
 	const [friends, setFriends] = useState([]);
 	const [users, setUsers] = useState([]);
 	const [message, setMessage] = useState("");
@@ -45,6 +47,7 @@ export default function ProfilePage({ user, profileId })
 			setLastName(myProfile.lastName || "");
 			setUsername(myProfile.username || "");
 			setBio(myProfile.bio || "");
+			setAvatar(myProfile.avatar || "/avatars/avatar-1.svg");
 			setFriends(myFriends);
 			setUsers(allUsers);
 		}
@@ -70,7 +73,8 @@ export default function ProfilePage({ user, profileId })
 				firstName: firstName,
 				lastName: lastName,
 				username: username,
-				bio: bio
+				bio: bio,
+				avatar: avatar
 			});
 			setProfile(updated);
 			setMessage("Profile updated!");
@@ -190,6 +194,7 @@ export default function ProfilePage({ user, profileId })
 				{showEdit && (
 					<form className="profile-card" onSubmit={saveProfile}>
 						<h2>Edit Profile</h2>
+						<AvatarPicker value={avatar} onChange={setAvatar} />
 						<div className="profile-row">
 							<input className="profile-input" placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
 							<input className="profile-input" placeholder="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
