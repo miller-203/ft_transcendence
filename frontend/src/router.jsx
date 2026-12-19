@@ -38,19 +38,38 @@ function Layout({ user, signOut }) {
   )
 }
 
-export function matchRoute(path, isAuthenticated, userRole, userId, userType) {
-  const profileId = profilePath.exec(path)?.[1].toLowerCase()
-  if (!isAuthenticated && (profileId || path === '/dashboard' || path === '/admin' || path === '/profile')) {
-    return { redirect: '/login' }
-  }
-  if (isAuthenticated && profileId && ['ADMIN', 'MODERATOR'].includes(userRole) && profileId !== userId.toLowerCase()) {
-    return { component: AdminProfilePage, profileId }
-  }
-  if (isAuthenticated && userRole === 'ADMIN' && userType !== 'STUDENT' && path !== '/admin') {
-    return { redirect: '/admin' }
-  }
-  if (isAuthenticated && ['/', '/login', '/register'].includes(path)) {
-    return { redirect: homePathFor(userRole, userType) }
-  }
-  return { component: routes[path] || NotFoundPage }
+export default function AppRoutes({ user, signOut, onApiLogin }) {
+  const isAuthenticated = Boolean(user)
+  const home = isAuthenticated && <Navigate replace to={homePathFor(user.role)} />
+  const adminHome = user?.role === 'ADMIN' && home
+  return (
+    <Routes>
+      <Route path="/login" element={home || <LoginPage />} />
+      <Route path="/register" element={home || <RegisterPage />} />
+      <Route path="/auth/callback" element={<OAuthCallbackPage />} />
+      <Route element={<Layout user={user} signOut={signOut} />}>
+        <Route path="/" element={home || <HomePage />} />
+        <Route
+          path="/public-api"
+          element={
+            adminHome || (
+              <PublicApiPage isAuthenticated={isAuthenticated} signOut={signOut} onLogin={onApiLogin} />
+            )
+          }
+        />
+        <Route path="/privacy-policy" element={adminHome || <PrivacyPolicyPage />} />
+        <Route path="/terms-of-service" element={adminHome || <TermsOfServicePage />} />
+        <Route path="/403" element={<ForbiddenPage />} />
+        <Route element={<ProtectedRoute user={user} />}>
+          <Route path="/dashboard" element={adminHome || <DashboardPage user={user} signOut={signOut} />} />
+          <Route path="/profile" element={adminHome || <ProfilePage user={user} />} />
+          <Route element={<ProtectedRoute user={user} staff />}>
+            <Route path="/admin" element={<AdminPage user={user} />} />
+            <Route path="/profile/:profileId" element={<StaffProfile user={user} />} />
+          </Route>
+        </Route>
+        <Route path="*" element={adminHome || <NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
 }
