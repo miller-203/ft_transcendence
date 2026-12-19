@@ -46,13 +46,6 @@ async function requireAuth(req, res, next) {
     }
 }
 
-function requireAdmin(req, res, next) {
-    if (req.user?.role !== "ADMIN") {
-        return res.status(403).json({ error: "Forbidden" });
-    }
-    return next();
-}
-
 function authorize(...allowedRoles) {
     return (req, res, next) => {
         if (!req.user || !allowedRoles.includes(req.user?.role)) {

@@ -14,8 +14,9 @@ const { loginLimiter, registerLimiter, logoutLimiter } = require("../middlewares
 const { requireAuth } = require("../middlewares/requireAuth");
 const { requireTrustedOrigin } = require("../lib/authCookie");
 
-authRouter.post("/register", requireTrustedOrigin, registerLimiter, validateRegister, register);
-authRouter.post("/login", requireTrustedOrigin, loginLimiter, validateLogin, login);
+authRouter.use(requireTrustedOrigin);
+authRouter.post("/register", registerLimiter, validateRegister, register);
+authRouter.post("/login", loginLimiter, validateLogin, login);
 authRouter.get("/verify", requireAuth, (req, res) => res.status(200).json({ valid: true, user: req.user }));
 authRouter.post("/logout", logoutLimiter, requireAuth, logout);
 authRouter.get("/google", requireGoogleOAuth, startGoogleSignIn);
