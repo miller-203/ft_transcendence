@@ -6,18 +6,12 @@ const teacherItems = [
   { id: 'files', label: 'File library' },
 ]
 
-export default function TeacherSidebar({
-  activeSection,
-  onSectionChange,
-  onSignOut
-}) {
-
+export default function TeacherSidebar({ activeSection, onSectionChange, onSignOut }) {
   return (
-    <nav className="sidebar teacher-sidebar">
-
+    <nav className="sidebar teacher-sidebar" aria-label="Teacher navigation">
       <p className="sidebar-label">TEACHER</p>
 
-      {teacherItems.map((item) => (
+      {teacherItems.map(item => (
         <button
           key={item.id}
           type="button"
@@ -38,13 +32,16 @@ export default function TeacherSidebar({
       </Link>
 
       <button
-        type="button"
         className="nav-item teacher-signout"
+        type="button"
         onClick={() => onSignOut()}
       >
         Sign out
       </button>
 
+      <p className="teacher-ownership-note">
+        Teachers can edit and delete only the courses they created.
+      </p>
     </nav>
   )
 }

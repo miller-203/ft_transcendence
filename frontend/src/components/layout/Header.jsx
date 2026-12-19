@@ -4,14 +4,12 @@ function Header({
   navigate,
   variant = 'student'
 }) {
-
   const isTeacher = variant === 'teacher'
 
   const initials = `${user?.firstName?.[0] ?? user?.username?.[0] ?? 'U'}${user?.lastName?.[0] ?? ''}`.toUpperCase()
 
   return (
-    <header className={isTeacher ? 'app-header teacher-header' : 'app-header'}>
-
+    <header className={isTeacher ? "app-header teacher-header" : "app-header"}>
       <a
         className="brand"
         href="/dashboard"
@@ -45,7 +43,6 @@ function Header({
       </a>
 
       <div className="header-actions">
-
         {isTeacher ? (
           <>
             <span className="teacher-view">
@@ -68,23 +65,39 @@ function Header({
           </>
         ) : (
           <>
-            <button type="button" disabled>EN</button>
-            <button type="button" disabled>FR</button>
-            <button type="button" disabled>العربية</button>
+            <button
+              type="button"
+              disabled
+              title="Language switching is not implemented yet"
+            >
+              EN
+            </button>
+
+            <button
+              type="button"
+              disabled
+              title="Language switching is not implemented yet"
+            >
+              FR
+            </button>
+
+            <button
+              type="button"
+              disabled
+              title="Language switching is not implemented yet"
+            >
+              العربية
+            </button>
 
             <div className="header-avatar">
               {initials}
             </div>
 
-            <button
-              type="button"
-              onClick={() => onSignOut()}
-            >
+            <button type="button" onClick={() => onSignOut()}>
               Sign out
             </button>
           </>
         )}
-
       </div>
     </header>
   )

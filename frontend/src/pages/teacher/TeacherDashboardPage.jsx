@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-
+import { createCourse, updateCourse, deleteCourse } from '../../api/teacherApi'
 import Header from '../../components/layout/Header'
 import TeacherSidebar from '../../components/layout/TeacherSidebar'
 import MyCourses from '../../components/features/teacher/MyCourses'
 import CourseForm from '../../components/features/teacher/CourseForm'
-import { createCourse, updateCourse, deleteCourse } from '../../api/teacherApi'
-import ConfirmationDialog from '../../components/features/admin/ConfirmationDialog'
 import CourseLessons from '../../components/features/teacher/CourseLessons'
-
-import '../../assets/styles/dashboard.css'
+import FileLibrary from '../../components/features/teacher/FileLibrary'
+import ConfirmationDialog from '../../components/features/teacher/TeacherConfirmationDialog'
 import '../../assets/styles/teacherDashboard.css'
 
 const sectionTitles = {
@@ -19,118 +17,79 @@ const sectionTitles = {
 }
 
 export default function TeacherDashboardPage({ user, signOut }) {
-
   const navigate = useNavigate()
-
   const [activeSection, setActiveSection] = useState('courses')
   const [coursesRevision, setCoursesRevision] = useState(0)
   const [editingCourse, setEditingCourse] = useState(null)
-  const [pendingDelete, setPendingDelete] = useState(null)
   const [selectedCourse, setSelectedCourse] = useState(null)
-
+  const [pendingDelete, setPendingDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const isEditing = activeSection === 'courses' && editingCourse !== null
 
-    function requestDeleteCourse(course) {
+  function handleSectionChange(section) {
+    setEditingCourse(null)
+    setSelectedCourse(null)
+    setActiveSection(section)
+  }
 
-        setDeleteError('')
-        setPendingDelete(course)
+  async function handleCreateCourse(values) {
+    await createCourse(values)
+    setCoursesRevision(revision => revision + 1)
+    setActiveSection(current => current === 'new-course' ? 'courses' : current)
+  }
 
-    }
+  function handleEditCourse(course) {
+    setSelectedCourse(null)
+    setEditingCourse(course)
+  }
 
-    function cancelDeleteCourse() {
+  async function handleUpdateCourse(values) {
+    const course = editingCourse
+    await updateCourse(course.id, values)
+    setCoursesRevision(revision => revision + 1)
+    setEditingCourse(current => current === course ? null : current)
+  }
 
-        setPendingDelete(null)
+  function requestDeleteCourse(course) {
+    setDeleteError('')
+    setPendingDelete(course)
+  }
 
-    }
+  function cancelDeleteCourse() {
+    if (deleting) return
+    setPendingDelete(null)
+    setDeleteError('')
+  }
 
-    
-    async function handleDeleteCourse() {
+  async function handleDeleteCourse() {
+    if (!pendingDelete || deleting) return
 
-      if (!pendingDelete) return
+    setDeleting(true)
+    setDeleteError('')
 
+    try {
       const courseId = pendingDelete.id
-
-      try {
-
-        await deleteCourse(courseId)
-
-        setSelectedCourse(current =>
-          current?.id === courseId ? null : current
-        )
-
-        setCoursesRevision(revision => revision + 1)
-
-      } catch (err) {
-
-        setDeleteError(
-          err.message || 'Could not delete course.'
-        )
-
-      } finally {
-
-        setPendingDelete(null)
-
-      }
+      await deleteCourse(courseId)
+      setSelectedCourse(current => current?.id === courseId ? null : current)
+      setPendingDelete(null)
+      setCoursesRevision(revision => revision + 1)
+    } catch (err) {
+      setDeleteError(err.message || 'Could not delete course.')
+    } finally {
+      setDeleting(false)
     }
-
-    function handleEditCourse(course) {
-
-        setSelectedCourse(null)
-        setEditingCourse(course)
-
-    }
-
-    async function handleUpdateCourse(values) {
-
-        const courseId = editingCourse.id
-
-        await updateCourse(courseId, values)
-
-        setCoursesRevision(revision => revision + 1)
-
-        setEditingCourse(current =>
-            current?.id === courseId ? null : current
-        )
-
-    }
-
-    function handleCancelEdit() {
-
-        setEditingCourse(null)
-
-    }
-
-    function handleSectionChange(section) {
-
-        setEditingCourse(null)
-        setSelectedCourse(null)
-        setActiveSection(section)
-
-    }
-
-    async function handleCreateCourse(values) {
-
-        await createCourse(values)
-
-        setCoursesRevision(revision => revision + 1)
-
-        setActiveSection(current =>
-          current === 'new-course' ? 'courses' : current
-        )
-    }
+  }
 
   return (
     <div className="teacher-dashboard">
-
       <Header
         user={user}
         navigate={navigate}
-        onSignOut={signOut}
         variant="teacher"
       />
 
       <div className="teacher-dashboard-layout">
-
         <TeacherSidebar
           activeSection={activeSection}
           onSectionChange={handleSectionChange}
@@ -138,85 +97,79 @@ export default function TeacherDashboardPage({ user, signOut }) {
         />
 
         <main className="teacher-main-content">
+          <header className="teacher-section-header">
+            <div className="teacher-section-heading">
+              <h1>{isEditing ? 'Edit course' : sectionTitles[activeSection]}</h1>
 
-            {deleteError && (
-              <p role="alert" className="teacher-form-error">
-                {deleteError}
-              </p>
+              {activeSection === 'courses' && !isEditing && (
+                <p>Create and edit your learning content.</p>
+              )}
+            </div>
+
+            {activeSection === 'courses' && !isEditing && (
+              <button
+                type="button"
+                className="teacher-primary-button"
+                onClick={() => handleSectionChange('new-course')}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                New course
+              </button>
             )}
+          </header>
 
-            <h1>
-              {editingCourse
-                ? 'Edit course'
-                : sectionTitles[activeSection]}
-            </h1>
+          {activeSection === 'courses' && !isEditing && (
+            <MyCourses
+              key={coursesRevision}
+              onEdit={handleEditCourse}
+              onDelete={requestDeleteCourse}
+              onSelect={setSelectedCourse}
+              selectedCourseId={selectedCourse?.id}
+            />
+          )}
 
-            {activeSection === 'courses' && !editingCourse && (
-             
-                <MyCourses
-                  key={coursesRevision}
-                  onEdit={handleEditCourse}
-                  onDelete={requestDeleteCourse}
-                  onSelect={setSelectedCourse}
-                  selectedCourseId={selectedCourse?.id}
-                />
-            
-            )}
+          {activeSection === 'courses' && !isEditing && selectedCourse && (
+            <CourseLessons
+              key={selectedCourse.id}
+              course={selectedCourse}
+              onClose={() => setSelectedCourse(null)}
+              onLessonsChanged={() => setCoursesRevision(revision => revision + 1)}
+            />
+          )}
 
-            {activeSection === 'courses' &&
-              !editingCourse &&
-              selectedCourse && (
-            
-                <CourseLessons
-                  key={selectedCourse.id}
-                  course={selectedCourse}
-                  onClose={() => setSelectedCourse(null)}
-                />
-            
-            )}
+          {isEditing && (
+            <CourseForm
+              key={editingCourse.id}
+              course={editingCourse}
+              onSave={handleUpdateCourse}
+              onCancel={() => setEditingCourse(null)}
+            />
+          )}
 
-            {activeSection === 'courses' && editingCourse && (
-            
-              <CourseForm
-                key={editingCourse.id}
-                course={editingCourse}
-                onSave={handleUpdateCourse}
-                onCancel={handleCancelEdit}
-              />
-            
-            )}
+          {activeSection === 'files' && <FileLibrary />}
 
-            {activeSection === 'new-course' && (
-
-                <CourseForm
-                    onSave={handleCreateCourse}
-                />
-
-            )}
-
+          {activeSection === 'new-course' && (
+            <CourseForm
+              onSave={handleCreateCourse}
+              onCancel={() => setActiveSection('courses')}
+            />
+          )}
         </main>
-
       </div>
 
-
-        {pendingDelete && (
-
-          <ConfirmationDialog
-
-            title="Delete course?"
-
-            message={`Deleting "${pendingDelete.title}" will also delete its lessons and attachments. This action cannot be undone.`}
-
-            confirmLabel="Delete course"
-
-            onClose={cancelDeleteCourse}
-
-            onConfirm={handleDeleteCourse}
-
-          />
-
-        )}
-
+      {pendingDelete && (
+        <ConfirmationDialog
+          title="Delete course?"
+          message={`Deleting "${pendingDelete.title}" will also remove its lessons and attachments. This cannot be undone.`}
+          confirmLabel={deleting ? 'Deleting...' : 'Delete course'}
+          busy={deleting}
+          error={deleteError}
+          onClose={cancelDeleteCourse}
+          onConfirm={handleDeleteCourse}
+        />
+      )}
     </div>
   )
 }

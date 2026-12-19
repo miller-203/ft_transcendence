@@ -1,134 +1,111 @@
 import { useState } from 'react'
+import FileAttachments from './FileAttachments'
 
-export default function LessonEditor({
-  course,
-  lesson = null,
-  onSave,
-  onCancel
-}) {
-
-    const [title, setTitle] = useState(lesson?.title ?? '')
-    const [content, setContent] = useState(lesson?.content ?? '')
-
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-
+export default function LessonEditor({ course, lesson = null, onSave, onCancel }) {
   const isEditing = lesson !== null
+  const heading = isEditing ? 'Edit lesson' : 'New lesson'
+  const [title, setTitle] = useState(lesson?.title ?? '')
+  const [content, setContent] = useState(lesson?.content ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [attachmentsBusy, setAttachmentsBusy] = useState(false)
+  const busy = saving || attachmentsBusy
 
-  async function handleSubmit(e) {
+  async function handleSubmit(event) {
+    event.preventDefault()
 
-    e.preventDefault()
+    if (busy) return
 
-    if (loading) return
+    const cleanTitle = title.trim()
 
-    setError('')
-
-    if (!title.trim() || !content.trim()) {
-      setError('Title and content are required.')
+    if (!cleanTitle || !content.trim()) {
+      setError('Lesson title and content are required.')
       return
     }
 
-    setLoading(true)
+    setError('')
+    setSaving(true)
 
     try {
-
-      await onSave({
-        title: title.trim(),
-        content: content
-      })
-
+      await onSave({ title: cleanTitle, content })
     } catch (err) {
-
       setError(err.message || 'Could not save lesson.')
-
     } finally {
-
-      setLoading(false)
-
+      setSaving(false)
     }
   }
 
   return (
     <form
-      className="teacher-course-form"
+      className="teacher-form-card"
+      aria-label={heading}
+      aria-busy={busy}
       onSubmit={handleSubmit}
     >
-
-      <div>
-        <h2>
-            {isEditing ? 'Edit lesson' : 'New lesson'}
-        </h2>
-        <p>{course.title}</p>
-      </div>
+      <h2 className="teacher-lessons-heading">{heading}</h2>
 
       <div className="teacher-form-field">
-
-        <label htmlFor="lesson-title">
-          Lesson title
-        </label>
-
+        <label htmlFor="lesson-title">Lesson title</label>
         <input
           id="lesson-title"
           type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
           placeholder="Enter lesson title"
-          disabled={loading}
+          value={title}
+          onChange={event => setTitle(event.target.value)}
           required
+          disabled={busy}
         />
-
       </div>
 
       <div className="teacher-form-field">
-
-        <label htmlFor="lesson-content">
-          Lesson content
-        </label>
-
-        <textarea
-          id="lesson-content"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Write your lesson content here..."
-          rows={12}
-          disabled={loading}
-          required
-        />
-
+        <label htmlFor="lesson-course">Course</label>
+        <input id="lesson-course" value={course.title} readOnly />
       </div>
 
-      {error && (
-        <p role="alert" className="teacher-form-error">
-          {error}
+      <div className="teacher-form-field">
+        <label htmlFor="lesson-content">Lesson content</label>
+        <textarea
+          id="lesson-content"
+          placeholder="Write your lesson here..."
+          rows={6}
+          value={content}
+          onChange={event => setContent(event.target.value)}
+          required
+          disabled={busy}
+        />
+      </div>
+
+      {isEditing ? (
+        <FileAttachments
+          lessonId={lesson.id}
+          disabled={saving}
+          onBusyChange={setAttachmentsBusy}
+        />
+      ) : (
+        <p className="teacher-lessons-message">
+          Save the lesson first to add files and images.
         </p>
       )}
 
-      <div className="teacher-form-actions">
+      {error && <p className="teacher-form-error" role="alert">{error}</p>}
 
+      <div className="teacher-form-actions">
         <button
           type="button"
-          className="teacher-cancel-button"
-          disabled={loading}
+          className="teacher-secondary-button"
           onClick={onCancel}
+          disabled={busy}
         >
           Cancel
         </button>
-
         <button
           type="submit"
           className="teacher-primary-button"
-          disabled={loading}
+          disabled={busy}
         >
-          {loading
-              ? 'Saving...'
-              : isEditing
-                ? 'Save changes'
-                : 'Create lesson'}
+          {saving ? 'Saving...' : 'Save lesson'}
         </button>
-
       </div>
-
     </form>
   )
 }
-

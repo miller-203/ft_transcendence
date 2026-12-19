@@ -249,19 +249,19 @@ export default function LessonAttachments({ lessonId }) {
                     lessonId={lessonId}
                     file={attachment}
                   />
-  
+
                   <div className="teacher-attachment-details">
-                
+
                     <p className="teacher-attachment-name">
                       {attachment.originalName}
                     </p>
-                
+
                     <span className="teacher-attachment-size">
                       {(attachment.size / 1024).toFixed(1)} KiB
                     </span>
-                
+
                   </div>
-                
+
                   <button
                     type="button"
                     className="teacher-delete-button"
@@ -270,7 +270,7 @@ export default function LessonAttachments({ lessonId }) {
                   >
                     Delete
                   </button>
-                
+
                 </li>
 
               ))}
@@ -284,4 +284,5 @@ export default function LessonAttachments({ lessonId }) {
     </form>
   )
 }
+
 

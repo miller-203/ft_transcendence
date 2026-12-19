@@ -1,288 +1,198 @@
-import { useState, useEffect } from 'react'
-import {
-  fetchCourseLessons,
-  createLesson,
-  updateLesson,
-  deleteLesson
-} from '../../../api/teacherApi'
-
-import ConfirmationDialog from '../admin/ConfirmationDialog'
-import LessonAttachments from './LessonAttachments'
-
-
+import { useEffect, useState } from 'react'
+import { fetchCourseLessons, createLesson, updateLesson, deleteLesson } from '../../../api/teacherApi'
+import ConfirmationDialog from './TeacherConfirmationDialog'
 import LessonEditor from './LessonEditor'
 
-export default function CourseLessons({ course, onClose }) {
-
+export default function CourseLessons({ course, onClose, onLessonsChanged }) {
+  const courseId = course.id
   const [lessons, setLessons] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [retryCount, setRetryCount] = useState(0)
   const [editor, setEditor] = useState(null)
-
-  const [lessonsRevision, setLessonsRevision] = useState(0)
-
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
-
-
-  const lessonActionsDisabled =
-    editor !== null || pendingDelete !== null
-
-
-  const courseId = course.id
+  const lessonActionsDisabled = editor !== null || pendingDelete !== null
 
   useEffect(() => {
-
-    const controller = new AbortController()
+    let isCancelled = false
 
     async function loadLessons() {
-
       try {
+        const data = await fetchCourseLessons(courseId)
 
-        const data = await fetchCourseLessons(
-          courseId,
-          controller.signal
-        )
-
-        if (!controller.signal.aborted) {
-          setLessons(data)
+        if (!Array.isArray(data)) {
+          throw new Error('Invalid lessons response.')
         }
 
+        if (!isCancelled) setLessons(data)
       } catch (err) {
-
-        if (!controller.signal.aborted) {
-          setError(err.message)
+        if (!isCancelled) {
+          setError(err.message || 'Could not load lessons.')
         }
-
       } finally {
-
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-
+        if (!isCancelled) setLoading(false)
       }
     }
 
     loadLessons()
 
-    return () => controller.abort()
+    return () => {
+      isCancelled = true
+    }
+  }, [courseId, retryCount])
 
-  }, [courseId, lessonsRevision])
+  function retry() {
+    setLoading(true)
+    setError('')
+    setRetryCount(count => count + 1)
+  }
 
-    async function handleSaveLesson(values) {
+  async function handleSaveLesson(values) {
+    if (editor === null) return
 
-      if (editor === null) return
+    const lesson = editor.lesson
 
-      const lesson = editor.lesson
-
-      if (lesson) {
-
-        await updateLesson(
-          courseId,
-          lesson.id,
-          values
-        )
-
-      } else {
-
-        await createLesson(
-          courseId,
-          values
-        )
-
-      }
-
-      setEditor(null)
-
-      setLoading(true)
-      setError('')
-
-      setLessonsRevision(revision => revision + 1)
+    if (lesson) {
+      await updateLesson(courseId, lesson.id, values)
+    } else {
+      await createLesson(courseId, values)
+      onLessonsChanged()
     }
 
-    function requestDeleteLesson(lesson) {
+    setEditor(null)
+    retry()
+  }
 
-        if (lessonActionsDisabled) return
-        
-        setDeleteError('')
-        setPendingDelete(lesson)
-        
+  function requestDeleteLesson(lesson) {
+    if (lessonActionsDisabled) return
+
+    setDeleteError('')
+    setPendingDelete(lesson)
+  }
+
+  function cancelDeleteLesson() {
+    if (deleting) return
+
+    setPendingDelete(null)
+    setDeleteError('')
+  }
+
+  async function handleDeleteLesson() {
+    if (!pendingDelete || deleting) return
+
+    setDeleting(true)
+    setDeleteError('')
+
+    try {
+      await deleteLesson(courseId, pendingDelete.id)
+      setPendingDelete(null)
+      retry()
+      onLessonsChanged()
+    } catch (err) {
+      setDeleteError(err.message || 'Could not delete lesson.')
+    } finally {
+      setDeleting(false)
     }
-
-    function cancelDeleteLesson() {
-
-        setPendingDelete(null)
-
-    }
-
-    async function handleDeleteLesson() {
-
-      if (!pendingDelete) return
-
-      const lessonId = pendingDelete.id
-
-      try {
-
-        await deleteLesson(courseId, lessonId)
-
-        setLoading(true)
-        setError('')
-
-        setLessonsRevision(revision => revision + 1)
-
-      } catch (err) {
-
-        setDeleteError(
-          err.message || 'Could not delete lesson.'
-        )
-
-      } finally {
-
-        setPendingDelete(null)
-
-      }
-    }
+  }
 
   return (
-    <section className="teacher-lessons-card">
+    <>
+      <section className="teacher-form-card" aria-label="Course lessons">
+        <header className="teacher-section-header">
+          <div className="teacher-section-heading">
+            <h2 className="teacher-lessons-heading">Lessons</h2>
+            <p>{course.title}</p>
+          </div>
 
-      <header className="teacher-lessons-header">
-
-        <div>
-          <h2>Lessons</h2>
-          <p>{course.title}</p>
-        </div>
-
-        <div className="teacher-lesson-actions">
-
+          <div className="teacher-lesson-actions">
             <button
               type="button"
               className="teacher-primary-button"
-              disabled={lessonActionsDisabled}
               onClick={() => setEditor({ lesson: null })}
+              disabled={lessonActionsDisabled}
             >
               New lesson
             </button>
-
             <button
               type="button"
-              className="teacher-cancel-button"
-              disabled={lessonActionsDisabled}
+              className="teacher-secondary-button"
               onClick={onClose}
+              disabled={pendingDelete !== null}
             >
               Close
             </button>
+          </div>
+        </header>
 
-        </div>
-
-      </header>
-
-      {loading ? (
-
-        <p role="status">Loading lessons...</p>
-
-      ) : error ? (
-
-        <p role="alert">{error}</p>
-
-      ) : lessons.length === 0 ? (
-
-        <p>This course has no lessons yet.</p>
-
-      ) : (
-
-        <ul className="teacher-lessons-list">
-
-            {deleteError && (
-
-              <p
-                role="alert"
-                className="teacher-form-error"
-              >
-                {deleteError}
-              </p>
-
-            )}
-
-            {lessons.map((lesson) => (
-
-              <li
-                key={lesson.id}
-                className="teacher-lesson-row"
-              >
-            
+        {loading ? (
+          <p role="status" className="teacher-lessons-message">
+            Loading lessons...
+          </p>
+        ) : error ? (
+          <div>
+            <p role="alert" className="teacher-form-error">{error}</p>
+            <button type="button" className="teacher-retry-button" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        ) : lessons.length === 0 ? (
+          <p role="status" className="teacher-lessons-message">
+            This course has no lessons yet.
+          </p>
+        ) : (
+          <ul className="teacher-lessons-list">
+            {lessons.map(lesson => (
+              <li key={lesson.id} className="teacher-lesson-row">
                 <span>{lesson.title}</span>
-
-                <div className="teacher-lesson-actions">
-
+                <div className="teacher-lesson-row-actions">
                   <button
                     type="button"
-                    className="teacher-edit-button"
-                    disabled={lessonActionsDisabled}
+                    className="teacher-lesson-action"
+                    aria-label={`Edit ${lesson.title}`}
                     onClick={() => setEditor({ lesson })}
+                    disabled={lessonActionsDisabled}
                   >
                     Edit
                   </button>
-
                   <button
                     type="button"
-                    className="teacher-delete-button"
-                    disabled={lessonActionsDisabled}
+                    className="teacher-lesson-action teacher-lesson-delete"
+                    aria-label={`Delete ${lesson.title}`}
                     onClick={() => requestDeleteLesson(lesson)}
+                    disabled={lessonActionsDisabled}
                   >
                     Delete
                   </button>
-
                 </div>
-
               </li>
-
             ))}
+          </ul>
+        )}
+      </section>
 
-        </ul>
-
+      {editor !== null && (
+        <LessonEditor
+          key={editor.lesson?.id ?? 'new'}
+          course={course}
+          lesson={editor.lesson}
+          onSave={handleSaveLesson}
+          onCancel={() => setEditor(null)}
+        />
       )}
 
-        {editor !== null && (
-
-          <LessonEditor
-            key={editor.lesson?.id ?? 'new'}
-            course={course}
-            lesson={editor.lesson}
-            onSave={handleSaveLesson}
-            onCancel={() => setEditor(null)}
-          />
-          
-        )}
-
-        {editor?.lesson && (
-
-          <LessonAttachments
-            key={editor.lesson.id}
-            lessonId={editor.lesson.id}
-          />
-                
-        )}
-
-        {pendingDelete && (
-
-          <ConfirmationDialog
-
-            title="Delete lesson?"
-
-            message={`Deleting "${pendingDelete.title}" will also delete its attachments. This action cannot be undone.`}
-
-            confirmLabel="Delete lesson"
-
-            onClose={cancelDeleteLesson}
-
-            onConfirm={handleDeleteLesson}
-
-          />
-
-        )}
-
-    </section>
+      {pendingDelete && (
+        <ConfirmationDialog
+          title="Delete lesson?"
+          message={`Deleting "${pendingDelete.title}" will also remove its attachments. This cannot be undone.`}
+          confirmLabel={deleting ? 'Deleting...' : 'Delete lesson'}
+          busy={deleting}
+          error={deleteError}
+          onClose={cancelDeleteLesson}
+          onConfirm={handleDeleteLesson}
+        />
+      )}
+    </>
   )
 }
-

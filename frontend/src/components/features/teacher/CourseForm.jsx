@@ -1,129 +1,100 @@
 import { useState } from 'react'
 
-export default function CourseForm({
-  course = null,
-  onSave,
-  onCancel
-}) {
+const levels = [
+  { value: 'beginner', label: 'Beginner' },
+  { value: 'intermediate', label: 'Intermediate' },
+  { value: 'advanced', label: 'Advanced' },
+]
 
-    const [title, setTitle] = useState(course?.title ?? '')
-    const [level, setLevel] = useState(course?.level ?? 'beginner')
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState('')
+export default function CourseForm({ course = null, onSave, onCancel }) {
+  const isEditing = course !== null
+  const [title, setTitle] = useState(course?.title ?? '')
+  const [level, setLevel] = useState(course?.level ?? 'beginner')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const submitLabel = isEditing ? 'Save changes' : 'Create course'
+  const savingLabel = isEditing ? 'Saving...' : 'Creating...'
 
-    const isEditing = course !== null
+  async function handleSubmit(event) {
+    event.preventDefault()
 
-    async function handleSubmit(e) {
+    if (saving) return
 
-        e.preventDefault()
+    const cleanTitle = title.trim()
 
-        if (loading) return
-
-        setError('')
-
-        if (!title.trim()) {
-            setError('Course title is required.')
-        return
+    if (!cleanTitle) {
+      setError('Course title is required.')
+      return
     }
 
-    setLoading(true)
+    setError('')
+    setSaving(true)
 
     try {
-
-      await onSave({
-        title: title.trim(),
-        level: level
-      })
-
+      await onSave({ title: cleanTitle, level })
     } catch (err) {
-
-      setError(err.message || 'Could not create course.')
-
+      setError(err.message || 'Could not save course.')
     } finally {
-
-      setLoading(false)
-
+      setSaving(false)
     }
   }
 
   return (
     <form
-      className="teacher-course-form"
+      className="teacher-form-card"
+      aria-label={isEditing ? "Edit course" : "New course"}
+      aria-busy={saving}
       onSubmit={handleSubmit}
     >
-
       <div className="teacher-form-field">
-
-        <label htmlFor="course-title">
-          Course title
-        </label>
-
+        <label htmlFor="course-title">Course title</label>
         <input
           id="course-title"
           type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
           placeholder="Enter course title"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
           required
-          disabled={loading}
+          disabled={saving}
         />
-
       </div>
 
       <div className="teacher-form-field">
-
-        <label htmlFor="course-level">
-          Level
-        </label>
-
+        <label htmlFor="course-level">Level</label>
         <select
           id="course-level"
           value={level}
-          onChange={(e) => setLevel(e.target.value)}
-          disabled={loading}
+          onChange={(event) => setLevel(event.target.value)}
+          required
+          disabled={saving}
         >
-
-          <option value="beginner">Beginner</option>
-          <option value="intermediate">Intermediate</option>
-          <option value="advanced">Advanced</option>
-
+          {levels.map(item => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          ))}
         </select>
-
       </div>
 
-      {error && (
-        <p className="teacher-form-error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <p className="teacher-form-error" role="alert">{error}</p>}
 
-        <div className="teacher-form-actions">
-
-          {onCancel && (
-            <button
-              type="button"
-              className="teacher-cancel-button"
-              disabled={loading}
-              onClick={onCancel}
-            >
-              Cancel
-            </button>
-          )}
-        
-          <button
-            className="teacher-primary-button"
-            type="submit"
-            disabled={loading}
-          >
-            {loading
-              ? 'Saving...'
-              : isEditing
-                ? 'Save changes'
-                : 'Create course'}
-          </button>
-            
-        </div>
-
+      <div className="teacher-form-actions">
+        <button
+          type="button"
+          className="teacher-secondary-button"
+          onClick={onCancel}
+          disabled={saving}
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="teacher-primary-button"
+          disabled={saving}
+        >
+          {saving ? savingLabel : submitLabel}
+        </button>
+      </div>
     </form>
   )
 }
