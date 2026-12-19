@@ -63,25 +63,6 @@ async function sendPage(req, res, next, list) {
     }
 }
 
-function getReports(req, res, next) {
-    return sendPage(req, res, next, getAdminReports);
-}
-
-async function editReport(req, res, next) {
-    const reportId = req.params.id;
-    if (!isUuid(reportId)) return res.status(400).json({ error: "Invalid report id" });
-    const status = req.body?.status;
-    if (!["PENDING", "REVIEWED", "DISMISSED"].includes(status)) {
-        return res.status(400).json({ error: "Status must be PENDING, REVIEWED, or DISMISSED" });
-    }
-    try {
-        const report = await updateReportStatus(reportId, status);
-        if (!report) return res.status(404).json({ error: "Report not found" });
-        return res.json(report);
-    } catch (error) {
-        return next(error);
-    }
-}
 
 function getUsers(req, res, next) {
     return sendPage(req, res, next, listUsers);
@@ -154,63 +135,6 @@ async function removeUser(req, res, next) {
         if (target.role === "ADMIN") return res.status(403).json({ error: "Admin accounts cannot be deleted here" });
         await deleteUser(userId);
         return res.json({ message: "User deleted" });
-    } catch (error) {
-        return next(error);
-    }
-}
-
-function getCourses(req, res, next) {
-    return sendPage(req, res, next, listCourses);
-}
-
-async function getCourse(req, res, next) {
-    const courseId = parseCourseId(req.params.id);
-    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
-    try {
-        const course = await getCourseById(courseId);
-        if (!course) return res.status(404).json({ error: "Course not found" });
-        return res.json(course);
-    } catch (error) {
-        return next(error);
-    }
-}
-
-async function editCourse(req, res, next) {
-    const courseId = parseCourseId(req.params.id);
-    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
-    const { title, level } = req.body ?? {};
-    const data = {};
-    if (title !== undefined) {
-        if (typeof title !== "string" || !title.trim() || title.trim().length > 200) {
-            return res.status(400).json({ error: "Title must be a non-empty string up to 200 characters" });
-        }
-        data.title = title.trim();
-    }
-    if (level !== undefined) {
-        if (!["beginner", "intermediate", "advanced"].includes(level)) {
-            return res.status(400).json({ error: "Level must be beginner, intermediate, or advanced" });
-        }
-        data.level = level;
-    }
-    if (Object.keys(data).length === 0) {
-        return res.status(400).json({ error: "Provide title and/or level" });
-    }
-    try {
-        const result = await updateCourse(courseId, data);
-        if (!result) return res.status(404).json({ error: "Course not found" });
-        return res.json(result);
-    } catch (error) {
-        return next(error);
-    }
-}
-
-async function removeCourse(req, res, next) {
-    const courseId = parseCourseId(req.params.id);
-    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
-    try {
-        const result = await deleteCourse(courseId);
-        if (!result.count) return res.status(404).json({ error: "Course not found or cannot be managed" });
-        return res.json({ message: "Course deleted" });
     } catch (error) {
         return next(error);
     }

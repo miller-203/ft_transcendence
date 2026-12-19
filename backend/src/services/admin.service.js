@@ -88,29 +88,6 @@ async function getAdminOverview() {
     return { totalUsers, admins, moderators, teachers, students, activeUsers, bannedUsers};
 }
 
-async function getAdminReports({ page, pageSize, includeNext = false }) {
-    const reports = await prisma.report.findMany({
-        select: reportsFields,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: (page - 1) * pageSize,
-        take: includeNext ? pageSize + 1 : pageSize,
-    });
-    return reports;
-}
-
-async function updateReportStatus(reportId, status) {
-    try {
-        return await prisma.report.update({
-            where: { id: reportId },
-            data: { status },
-            select: { id: true, status: true, updatedAt: true },
-        });
-    } catch (error) {
-        if (error.code === "P2025") return null;
-        throw error;
-    }
-}
-
 async function listUsers({ page, pageSize, includeNext = false }) {
     const users = await prisma.user.findMany({
         select: userFields,

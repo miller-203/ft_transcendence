@@ -49,15 +49,12 @@ model User {
   friends  Friend[] @relation("UserFriends")
   friendOf Friend[] @relation("FriendUsers")
 
-  reportsMade     Report[] @relation("ReportReporter")
-  reportsReceived Report[] @relation("ReportedUser")
   apiKeys   ApiKey[]
   accounts  Account[]
   @@index([lastLoginAt])
 }
 
 model Course{
-
   id Int @id @default(autoincrement())
   title String
   level String
@@ -91,26 +88,12 @@ model Friend {
   @@unique([userId, friendId])
 }
 
-model Report {
-  id             String       @id @default(uuid()) @db.Uuid
-  reporterId     String       @db.Uuid
-  reportedUserId String       @db.Uuid
-  reason         String
-  details        String?
-  status         ReportStatus @default(PENDING)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-
-  reporter     User @relation("ReportReporter", fields: [reporterId], references: [id])
-  reportedUser User @relation("ReportedUser", fields: [reportedUserId], references: [id])
-}
-
 model Account {
   id                String @id @default(uuid()) @db.Uuid
   provider          String
   providerAccountId String
 
-userId String @db.Uuid
+  userId String @db.Uuid
   user   User   @relation(fields: [userId], references: [id])
 
   @@unique([provider, providerAccountId])
