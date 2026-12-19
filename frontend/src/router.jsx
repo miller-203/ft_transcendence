@@ -51,7 +51,15 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
       <Route path="/auth/callback" element={<OAuthCallbackPage />} />
       <Route element={<ProtectedRoute user={user} />}>
         <Route path="/dashboard" element={adminHome || <DashboardPage user={user} signOut={signOut} />} />
-
+        <Route path="/teacher/dashboard" element={
+            user?.type === 'TEACHER'
+              ? <TeacherDashboardPage
+                  user={user}
+                  signOut={signOut}
+                />
+              : <ForbiddenPage />
+          }
+        />
         <Route path="/teacher/dashboard" element={
             user?.type === 'TEACHER'
             ? <TeacherDashboardPage />

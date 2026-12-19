@@ -1,0 +1,33 @@
+.teacher-dashboard {
+  min-height: 100vh;
+  background: #F6F7FB;
+  color: #151633;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.teacher-header .teacher-view {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #CCFBF1;
+  color: #0F766E;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.teacher-header .header-avatar {
+  width: 44px;
+  height: 44px;
+  background: #99F6E4;
+  color: #134E4A;
+  text-decoration: none;
+}
+
+.teacher-main-content {
+  padding: 32px;
+}
+
+.teacher-main-content h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+}
