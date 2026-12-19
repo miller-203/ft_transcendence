@@ -20,8 +20,8 @@ export function clearAuthSession() {
   clearDashboardApiKey()
 }
 
-export function homePathFor(role, type) {
-  return role === 'ADMIN' && type !== 'STUDENT' ? '/admin' : '/dashboard'
+export function homePathFor(role) {
+  return role === 'ADMIN' ? '/admin' : '/dashboard'
 }
 
 export function clearLegacyStorage() {
