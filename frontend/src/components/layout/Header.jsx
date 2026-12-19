@@ -25,7 +25,7 @@ function Header({ user, onSignOut, navigate }) {
 
         <div className="header-avatar">{initials}</div>
 
-        <button type="button" onClick={onSignOut}>Sign out</button>
+        <button type="button" onClick={() => onSignOut()}>Sign out</button>
       </div>
     </header>
   )

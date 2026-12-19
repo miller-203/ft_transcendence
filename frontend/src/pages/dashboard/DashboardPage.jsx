@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import useAuth from '../../hooks/useAuth'
-import { logoutRequest } from '../../api/client'
+import { useNavigate } from 'react-router-dom'
 import '../../assets/styles/dashboard.css'
 
 import Header from '../../components/layout/Header'
@@ -14,26 +13,17 @@ import CourseLessonsModal from '../../components/features/dashboard/CourseLesson
 
 
 
-export default function DashboardPage({ navigate }) {
-  const { user, signOut: clearSession } = useAuth()
+export default function DashboardPage({ user, signOut }) {
+  const navigate = useNavigate()
 
   const [selectedCourse, setSelectedCourse] = useState(null)
-
-  async function handleSignOut() {
-    await logoutRequest()
-    clearSession()
-
-    window.dispatchEvent(new Event('auth-session-changed'))
-
-    navigate('/login', { replace: true })
-  }
 
   return (
     <div className="student-home">
 
       <Header
         user={user}
-        onSignOut={handleSignOut}
+        onSignOut={signOut}
         navigate={navigate}
       />
 
@@ -52,7 +42,6 @@ export default function DashboardPage({ navigate }) {
           {user.type === 'STUDENT' && (
             <BrowseCourses
               onSelectCourse={setSelectedCourse}
-              navigate={navigate}
             />
           )}
 
