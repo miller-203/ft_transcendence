@@ -207,13 +207,6 @@ async function editProfileById(req, res) {
         return res.status(400).json({ error: "Invalid user id" });
     }
 
-    const requestingUserId = req.user.id;
-    if (requestingUserId !== userId) {
-        return res.status(403).json({
-            error: "Forbidden"
-        });
-    }
-
     try {
         const updatedUser = await editProfile(userId, req.body);
 
