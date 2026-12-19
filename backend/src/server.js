@@ -2,7 +2,7 @@ const app = require("./app");
 const { createAdmin } = require("./config/Set.admin");
 
 // Start the backend server on the configured port.
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT;
 
 async function startServer() {
     try {
