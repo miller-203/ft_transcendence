@@ -31,3 +31,49 @@
   font-size: 32px;
   font-weight: 700;
 }
+
+
+
+.teacher-dashboard {
+  display: flex;
+  flex-direction: column;
+}
+
+.teacher-dashboard-layout {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+}
+
+.teacher-main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.teacher-sidebar {
+  flex: 0 0 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.teacher-sidebar .nav-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.teacher-sidebar .nav-item:hover {
+  background: #F6F7FB;
+}
+
+.teacher-sidebar .nav-item.active {
+  background: #EEF0FF;
+  color: #4338CA;
+  font-weight: 600;
+}
+
+
