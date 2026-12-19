@@ -4,9 +4,8 @@ import './PublicApiPage.css'
 import { getDocs, getKeys, createKey, revokeKey } from '../../api/publicApi'
 import ApiKeyPanel from '../../components/features/publicApi/ApiKeyPanel'
 import ApiDocs from '../../components/features/publicApi/ApiDocs'
-import { clearAuthSession, saveDashboardApiKey, clearDashboardApiKey } from '../../config/authStorage'
-import useAuth from '../../hooks/useAuth'
-import { login, logoutRequest } from '../../api/client'
+import { saveAuthSession } from '../../config/authStorage'
+import { login } from '../../api/client'
 import { firstSchemaError, loginSchema } from '../../utils/schemas/auth'
 
 function PublicApiPage({ isAuthenticated, signOut, onLogin }) {
@@ -53,9 +52,6 @@ function PublicApiPage({ isAuthenticated, signOut, onLogin }) {
     setNewKey('')
     try {
       const data = await createKey(keyName)
-      if (keyName.trim().toLowerCase() === 'dashboard') {
-        saveDashboardApiKey(data)
-      }
       setNewKey(data.apiKey)
       setKeyName('')
       setKeys((prev) => [data, ...prev])
@@ -67,7 +63,6 @@ function PublicApiPage({ isAuthenticated, signOut, onLogin }) {
     setError('')
     try {
       await revokeKey(id)
-      clearDashboardApiKey(id)
       setKeys((prev) => prev.filter((key) => key.id !== id))
     } catch (err) {
       setError(err.message)
