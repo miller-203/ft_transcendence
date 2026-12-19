@@ -25,8 +25,8 @@ export default function LoginPage() {
             Sign in to your account
           </h1>
           <p className="mb-8 mt-2 text-sm text-admin-muted">Pick up where you left off and keep learning.</p>
-          <LoginForm onSuccess={(user) => navigate(homePathFor(user.role, user.type), { replace: true })} />
-          <AuthOptions navigate={navigate} />
+          <LoginForm onSuccess={(user) => navigate(homePathFor(user.role), { replace: true })} />
+          <AuthOptions />
         </section>
       </div>
     </main>
