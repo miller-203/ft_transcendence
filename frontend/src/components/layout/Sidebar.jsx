@@ -1,6 +1,8 @@
 function Sidebar({ navigate, userType, userRole }) {
   const canManage =
     userRole === 'ADMIN' || userRole === 'MODERATOR'
+  
+  const isTeacher = userType === 'TEACHER'
 
   const navigationItems = [
     { id: 'home', label: 'Home', icon: '⌂', href: '/dashboard' },
@@ -8,6 +10,9 @@ function Sidebar({ navigate, userType, userRole }) {
     { id: 'settings', label: 'Profile and settings', icon: '⚙', href: '/profile' },
     ...(canManage
       ? [{ id: 'admin', label: 'Admin', icon: '▤', href: '/admin' }]
+      : []),
+    ...(isTeacher
+      ? [{ id: 'teacher', label: 'Teacher Dashboard', icon: '⇄', href: '/teacher/dashboard' }]
       : []),
   ]
 
