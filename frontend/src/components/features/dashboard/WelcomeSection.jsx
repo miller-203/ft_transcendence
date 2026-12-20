@@ -6,7 +6,6 @@ function WelcomeSection({ user }) {
   return (
     <section className="welcome-section">
       <h1>{t('hello')}, {displayName}</h1>
-      <p>{t('welcomeMessage')}</p>
     </section>
   )
 }
