@@ -1,4 +1,5 @@
 const { prisma } = require("../config/prisma");
+const bcrypt = require("bcrypt");
 
 const publicUserSelect = {
     id: true,
@@ -7,11 +8,9 @@ const publicUserSelect = {
     username: true,
     bio: true,
     avatar: true,
-    email: true,
     isOnline: true,
     status: true,
     type: true,
-    role: true,
 };
 
 function toPublicUser(user) {
@@ -68,8 +67,7 @@ async function addFriend(userId, friendId) {
 
     return toPublicUser({
         id: user.id, firstName: user.firstName, lastName: user.lastName,
-        username: user.username, email: user.email, status: user.status,
-        type: user.type, role: user.role,
+        username: user.username, status: user.status, type: user.type,
     });
 }
 
@@ -93,8 +91,7 @@ async function removeFriend(userId, friendId) {
 
     return toPublicUser({
         id: user.id, firstName: user.firstName, lastName: user.lastName,
-        username: user.username, email: user.email, status: user.status,
-        type: user.type, role: user.role,
+        username: user.username, status: user.status, type: user.type,
     });
 }
 
@@ -118,7 +115,8 @@ async function changeType(userId, newType) {
 
     const updatedUser = await prisma.user.update({
         where: { id: userId },
-        data: { type: newType }
+        data: { type: newType },
+        select: publicUserSelect,
     });
     return toPublicUser(updatedUser);
 }
@@ -132,6 +130,7 @@ async function deleteAccount(userId) {
     await prisma.user.delete({
         where: { id: userId }
     });
+    return true;
 }
 
 async function editProfile(userId, profileData) {
@@ -142,13 +141,17 @@ async function editProfile(userId, profileData) {
 
     const allowedFields = ["firstName", "lastName", "username", "bio", "avatar", "email"];
     const data = Object.fromEntries(allowedFields
-        .filter((field) => typeof profileData?.[field] === "string")
-        .map((field) => [field, profileData[field].trim()]));
+        .filter((field) => typeof profileData?.[field] === "string" ||
+            ((field === "bio" || field === "avatar") && profileData?.[field] === null))
+        .map((field) => [field, typeof profileData[field] === "string"
+            ? ((field === "username" || field === "email") ? profileData[field].trim().toLowerCase() : profileData[field].trim())
+            : null]));
     if (Object.keys(data).length === 0) return undefined;
 
     const updatedUser = await prisma.user.update({
         where: { id: userId },
-        data
+        data,
+        select: { ...publicUserSelect, createdAt: true },
     });
 
     return toPublicUser(updatedUser);
@@ -160,12 +163,13 @@ async function updateUserPassword(userId, oldPassword, newPassword) {
     });
     if (!user || !(await bcrypt.compare(oldPassword, user.password))) return undefined;
 
-    const updatedUser = await prisma.user.update({
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    await prisma.user.update({
         where: { id: userId },
-        data: { password: newPassword }
+        data: { password: passwordHash }
     });
 
-    return toPublicUser(updatedUser);
+    return true;
 }
 
 module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword};

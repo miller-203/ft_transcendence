@@ -58,4 +58,5 @@ function authorize(...allowedRoles) {
     };
 }
 
-module.exports = { requireAuth, requireAdmin, authorize };
+
+module.exports = { requireAuth, authorize };

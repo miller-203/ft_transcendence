@@ -2,6 +2,18 @@ const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersServi
 const { z } = require("zod");
 
 const uuidSchema = z.string().uuid();
+const profileUpdateSchema = z.object({
+    firstName: z.string().trim().min(1).max(100).optional(),
+    lastName: z.string().trim().min(1).max(100).optional(),
+    username: z.string().trim().min(3).max(10).regex(/^[a-zA-Z0-9_]+$/).transform((value) => value.toLowerCase()).optional(),
+    bio: z.string().trim().max(2000).nullable().optional(),
+    avatar: z.string().max(2048).nullable().optional(),
+    email: z.string().trim().max(254).email().transform((value) => value.toLowerCase()).optional(),
+}).strict().refine((data) => Object.keys(data).length > 0, "Provide at least one profile field");
+const passwordUpdateSchema = z.object({
+    oldPassword: z.string().min(1),
+    newPassword: z.string().min(8).refine((value) => Buffer.byteLength(value, "utf8") <= 72),
+}).strict();
 
 function isUuid(value) {
     return uuidSchema.safeParse(value).success;
@@ -40,8 +52,13 @@ async function editProfileById(req, res) {
         return res.status(400).json({ error: "Invalid user id" });
     }
 
+    const parsed = profileUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid profile data" });
+    }
+
     try {
-        const updatedUser = await editProfile(userId, req.body);
+        const updatedUser = await editProfile(userId, parsed.data);
 
         if (!updatedUser) {
             return res.status(404).json({
@@ -52,6 +69,9 @@ async function editProfileById(req, res) {
         return res.status(200).json(updatedUser);
     }
     catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({ error: "Username or email already exists" });
+        }
         console.error("Edit profile error:", error);
 
         return res.status(500).json({
@@ -69,11 +89,17 @@ async function deleteAccountById(req, res) {
     }
 
     try {
-        await deleteAccount(userId);
+        const deleted = await deleteAccount(userId);
+        if (!deleted) {
+            return res.status(404).json({ error: "Not found" });
+        }
 
         return res.status(200).json({ message: "Account deleted successfully" });
     }
     catch (error) {
+        if (error.code === "P2003") {
+            return res.status(409).json({ error: "Delete courses owned by this account before deleting it" });
+        }
         console.error("Delete account error:", error);
 
         return res.status(500).json({
@@ -162,8 +188,13 @@ async function removeFriendById(req, res) {
 }
 
 async function getAllUsers(req, res) {
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
+    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 50) {
+        return res.status(400).json({ error: "Invalid page or limit" });
+    }
     try {
-        const users = await getAllUsersService({ page: req.query.page, limit: req.query.limit });
+        const users = await getAllUsersService({ page, limit });
 
         if (!users) {
             return res.status(404).json({
@@ -190,11 +221,14 @@ async function changeTypeById(req, res) {
         });
     }
     
-    const { type } = req.body;
+    const { type } = req.body || {};
     if (!type || (type !== "STUDENT" && type !== "TEACHER")) {
         return res.status(400).json({
             error: "Invalid type"
         });
+    }
+    if (type === "TEACHER") {
+        return res.status(403).json({ error: "Teacher accounts must be assigned by an administrator" });
     }
 
     try {
@@ -225,16 +259,13 @@ async function updatePassword(req, res) {
         });
     }
 
-    const { oldPassword, newPassword } = req.body;
-
-    if (!oldPassword || !newPassword) {
-        return res.status(400).json({
-            error: "Old password and new password are required"
-        });
+    const parsed = passwordUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({ error: "Provide a valid old password and a new password of 8 to 72 bytes" });
     }
 
     try {
-        const result = await updateUserPassword(userId, oldPassword, newPassword);
+        const result = await updateUserPassword(userId, parsed.data.oldPassword, parsed.data.newPassword);
 
         if (!result) {
             return res.status(400).json({

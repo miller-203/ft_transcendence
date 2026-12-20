@@ -15,7 +15,7 @@ const profileFields = {
     createdAt: true,
     friends: {
         select: {
-            user: {
+            friend: {
                 select: {
                     id: true,
                     username: true,
@@ -103,10 +103,8 @@ async function updateUser(userId, data, actorRole) {
 
 
 async function deleteUser(userId) {
-  await prisma.user.delete({
-    where: {
-      id: userId,
-    },
+  return prisma.user.deleteMany({
+    where: { id: userId, role: { not: "ADMIN" } },
   });
 }
 
