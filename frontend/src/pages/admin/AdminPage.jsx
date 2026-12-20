@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext'
 import { notify, reportError } from '../../utils/notifications'
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
@@ -13,6 +14,7 @@ import AdminFeedback from '../../components/features/admin/AdminFeedback'
 import Pagination from '../../components/features/admin/Pagination'
 
 export default function AdminPage({ user }) {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const [userDialog, setUserDialog] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
@@ -61,7 +63,8 @@ export default function AdminPage({ user }) {
               onDelete={(row) =>
                 setPendingAction({
                   title: 'Delete user?',
-                  message: `Delete @${row.username}? This removes their account, friendships, reports involving them, and any courses they teach, including lessons and student progress. This cannot be undone.`,
+                  messageKey: 'deleteUserWarning',
+                  messageValues: { username: row.username },
                   confirmLabel: 'Delete user',
                   onConfirm: () => mutate(`/users/${row.id}`, 'DELETE', null, 'User deleted.'),
                 })
@@ -84,6 +87,7 @@ export default function AdminPage({ user }) {
       {pendingAction && (
         <ConfirmationDialog
           {...pendingAction}
+          message={t(pendingAction.messageKey, pendingAction.messageValues)}
           onClose={() => setPendingAction(null)}
           onConfirm={async () => {
             await pendingAction.onConfirm()

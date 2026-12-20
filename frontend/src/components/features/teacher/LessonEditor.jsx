@@ -1,9 +1,11 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useState } from 'react'
 import FileAttachments from './FileAttachments'
 
 export default function LessonEditor({ course, lesson = null, onSave, onCancel }) {
+  const { t, tError } = useLanguage()
   const isEditing = lesson !== null
-  const heading = isEditing ? 'Edit lesson' : 'New lesson'
+  const heading = isEditing ? t('editLesson') : t('newLesson')
   const [title, setTitle] = useState(lesson?.title ?? '')
   const [content, setContent] = useState(lesson?.content ?? '')
   const [saving, setSaving] = useState(false)
@@ -45,11 +47,11 @@ export default function LessonEditor({ course, lesson = null, onSave, onCancel }
       <h2 className="teacher-lessons-heading">{heading}</h2>
 
       <div className="teacher-form-field">
-        <label htmlFor="lesson-title">Lesson title</label>
+        <label htmlFor="lesson-title">{t('lessonTitle')}</label>
         <input
           id="lesson-title"
           type="text"
-          placeholder="Enter lesson title"
+          placeholder={t('enterLessonTitle')}
           value={title}
           onChange={event => setTitle(event.target.value)}
           required
@@ -58,15 +60,15 @@ export default function LessonEditor({ course, lesson = null, onSave, onCancel }
       </div>
 
       <div className="teacher-form-field">
-        <label htmlFor="lesson-course">Course</label>
+        <label htmlFor="lesson-course">{t('course')}</label>
         <input id="lesson-course" value={course.title} readOnly />
       </div>
 
       <div className="teacher-form-field">
-        <label htmlFor="lesson-content">Lesson content</label>
+        <label htmlFor="lesson-content">{t('lessonContent')}</label>
         <textarea
           id="lesson-content"
-          placeholder="Write your lesson here..."
+          placeholder={t('writeLesson')}
           rows={6}
           value={content}
           onChange={event => setContent(event.target.value)}
@@ -83,11 +85,11 @@ export default function LessonEditor({ course, lesson = null, onSave, onCancel }
         />
       ) : (
         <p className="teacher-lessons-message">
-          Save the lesson first to add files and images.
+          {t('saveLessonFirst')}
         </p>
       )}
 
-      {error && <p className="teacher-form-error" role="alert">{error}</p>}
+      {error && <p className="teacher-form-error" role="alert">{tError(error, 'saveLessonError')}</p>}
 
       <div className="teacher-form-actions">
         <button
@@ -96,14 +98,14 @@ export default function LessonEditor({ course, lesson = null, onSave, onCancel }
           onClick={onCancel}
           disabled={busy}
         >
-          Cancel
+          {t('cancel')}
         </button>
         <button
           type="submit"
           className="teacher-primary-button"
           disabled={busy}
         >
-          {saving ? 'Saving...' : 'Save lesson'}
+          {saving ? t('saving') : t('saveLesson')}
         </button>
       </div>
     </form>

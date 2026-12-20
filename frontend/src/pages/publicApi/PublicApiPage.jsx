@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext'
 import { useEffect, useState } from "react";
 import { getDocs, getKeys, createKey, revokeKey } from "../../api/publicApi";
 import { login } from "../../api/client";
@@ -10,6 +11,7 @@ import "./PublicApiPage.css";
 
 export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
 {
+  const { t, tError } = useLanguage()
 	const [docs, setDocs] = useState(null);
 	const [identifier, setIdentifier] = useState("");
 	const [password, setPassword] = useState("");
@@ -127,11 +129,11 @@ export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
 	return (
 		<div className="api-shell">
 			<div className="public-api-page">
-				<h1>API Keys</h1>
+				<h1>{t('apiKeys')}</h1>
 
 				{error && (
 					<p className="api-error" role="alert">
-						{error}
+						{tError(error, 'apiError')}
 					</p>
 				)}
 

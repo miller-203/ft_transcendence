@@ -1,15 +1,17 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { fetchFriends } from '../../../api/profileApi'
 
 
 function ProfileCard({ user, friendsCount }) {
+  const { t } = useLanguage()
 
   const displayName =
     [user.firstName, user.lastName]
       .filter(Boolean)
       .join(' ') ||
     user.username ||
-    'Learner'
+    t('LEARNER')
 
   return (
     <div className="rounded-2xl border border-admin-line bg-white p-5 shadow-sm">
@@ -35,17 +37,17 @@ function ProfileCard({ user, friendsCount }) {
       </div>
 
       <p className="mt-4 line-clamp-3 text-xs leading-5 text-admin-muted">
-        {user.bio || 'Keep learning, one lesson at a time.'}
+        {user.bio || t('defaultBio')}
       </p>
 
       <div className="mt-4 flex items-center justify-between border-t border-admin-mist pt-3 text-xs">
 
         <span className="text-sm text-admin-accent">
-          {friendsCount ?? '—'} Friends
+          {friendsCount ?? '—'} {t('friends')}
         </span>
 
         <span className="font-bold text-admin-accent">
-          {user.type || user.role}
+          {t(user.type || user.role || 'LEARNER')}
         </span>
 
       </div>
@@ -56,6 +58,7 @@ function ProfileCard({ user, friendsCount }) {
 
 
 function FriendsSection({ friends, loading, error }) {
+  const { t, tError } = useLanguage()
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -63,7 +66,7 @@ function FriendsSection({ friends, loading, error }) {
       <div className="mb-4 flex items-center justify-between">
 
         <h2 className="text-base font-bold text-slate-900">
-          Friends
+          {t('friends')}
         </h2>
 
         {!loading && !error && (
@@ -77,19 +80,19 @@ function FriendsSection({ friends, loading, error }) {
       {loading ? (
 
         <p className="text-sm text-slate-500">
-          Loading friends...
+          {t('loadingFriends')}
         </p>
 
       ) : error ? (
 
         <p className="text-sm text-red-600">
-          {error}
+          {tError(error, 'friendsError')}
         </p>
 
       ) : friends.length === 0 ? (
 
         <p className="text-sm text-slate-500">
-          You have no friends yet.
+          {t('noFriends')}
         </p>
 
       ) : (
@@ -137,6 +140,7 @@ function FriendsSection({ friends, loading, error }) {
 
 
 function ActivitySidebar({ user }) {
+  const { t } = useLanguage()
 
   const [friends, setFriends] = useState([])
   const [loading, setLoading] = useState(true)
@@ -179,7 +183,7 @@ function ActivitySidebar({ user }) {
   }, [])
 
   return (
-    <aside className="space-y-5" aria-label="Activity sidebar">
+    <aside className="space-y-5" aria-label={t('activitySidebar')}>
 
       <ProfileCard
         user={user}

@@ -1,7 +1,9 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { fetchAttachmentPreview } from '../../../api/teacherApi'
 
 export default function AttachmentPreview({ lessonId, file, onClose, disabled }) {
+  const { t, tError } = useLanguage()
   const fileId = file.id
   const [imageUrl, setImageUrl] = useState('')
   const [error, setError] = useState('')
@@ -34,7 +36,7 @@ export default function AttachmentPreview({ lessonId, file, onClose, disabled })
   }, [lessonId, fileId])
 
   return (
-    <section className="teacher-attachment-preview" aria-label="Image preview">
+    <section className="teacher-attachment-preview" aria-label={t('imagePreview')}>
       <header className="teacher-section-header">
         <h3>{file.originalName}</h3>
         <button
@@ -43,12 +45,12 @@ export default function AttachmentPreview({ lessonId, file, onClose, disabled })
           onClick={onClose}
           disabled={disabled}
         >
-          Close preview
+          {t('closePreview')}
         </button>
       </header>
 
       {error ? (
-        <p className="teacher-form-error" role="alert">{error}</p>
+        <p className="teacher-form-error" role="alert">{tError(error, 'imageError')}</p>
       ) : imageUrl ? (
         <img
           src={imageUrl}
@@ -56,7 +58,7 @@ export default function AttachmentPreview({ lessonId, file, onClose, disabled })
           onError={() => setError('This image could not be displayed.')}
         />
       ) : (
-        <p className="teacher-lessons-message" role="status">Loading image...</p>
+        <p className="teacher-lessons-message" role="status">{t('loadingImage')}</p>
       )}
     </section>
   )

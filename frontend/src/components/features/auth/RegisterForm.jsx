@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { Link } from 'react-router-dom'
 import AuthOptions from './AuthOptions'
 import useAuthForm from '../../../hooks/useAuthForm'
@@ -21,6 +22,7 @@ function RegisterField({ label, id, ...props }) {
 }
 
 export default function RegisterForm({ onSuccess }) {
+  const { t, tError } = useLanguage()
   const [accepted, setAccepted] = useState(false)
   const [showPrivacyError, setShowPrivacyError] = useState(false)
   const [avatar, setAvatar] = useState('/avatars/avatar-1.svg')
@@ -46,7 +48,7 @@ export default function RegisterForm({ onSuccess }) {
         <AvatarPicker value={avatar} onChange={setAvatar} />
         <div className="grid grid-cols-2 gap-x-3 gap-y-4.5">
           <RegisterField
-            label="First name"
+            label={t('firstName')}
             id="firstName"
             name="firstName"
             autoComplete="given-name"
@@ -54,10 +56,10 @@ export default function RegisterForm({ onSuccess }) {
             maxLength="100"
             value={form.firstName}
             onChange={update}
-            placeholder="First name"
+            placeholder={t('firstName')}
           />
           <RegisterField
-            label="Last name"
+            label={t('lastName')}
             id="lastName"
             name="lastName"
             autoComplete="family-name"
@@ -65,10 +67,10 @@ export default function RegisterForm({ onSuccess }) {
             maxLength="100"
             value={form.lastName}
             onChange={update}
-            placeholder="Last name"
+            placeholder={t('lastName')}
           />
           <RegisterField
-            label="Username"
+            label={t('username')}
             id="username"
             name="username"
             autoComplete="username"
@@ -77,10 +79,10 @@ export default function RegisterForm({ onSuccess }) {
             maxLength="10"
             value={form.username}
             onChange={update}
-            placeholder="3–10 characters"
+            placeholder={t('usernameLength')}
           />
           <RegisterField
-            label="Email address"
+            label={t('emailAddress')}
             id="email"
             name="email"
             type="email"
@@ -92,17 +94,17 @@ export default function RegisterForm({ onSuccess }) {
             placeholder="you@example.com"
           />
           <RegisterField
-            label="Bio"
+            label={t('bio')}
             id="bio"
             name="bio"
             autoComplete="off"
             maxLength="2000"
             value={form.bio}
             onChange={update}
-            placeholder="Optional"
+            placeholder={t('optional')}
           />
           <RegisterField
-            label="Password"
+            label={t('password')}
             id="register-password"
             name="password"
             type="password"
@@ -112,11 +114,11 @@ export default function RegisterForm({ onSuccess }) {
             maxLength="72"
             value={form.password}
             onChange={update}
-            placeholder="At least 8 characters"
+            placeholder={t('minPassword')}
           />
           <div className="col-span-2 flex flex-col gap-1">
             <label className={labelClass} htmlFor="type">
-              I want to
+              {t('iWantTo')}
             </label>
             <select
               className={`${inputClass} bg-white`}
@@ -125,8 +127,8 @@ export default function RegisterForm({ onSuccess }) {
               value={form.type}
               onChange={update}
             >
-              <option value="STUDENT">Learn as a student</option>
-              <option value="TEACHER">Teach as an instructor</option>
+              <option value="STUDENT">{t('learnAsStudent')}</option>
+              <option value="TEACHER">{t('teachAsInstructor')}</option>
             </select>
           </div>
 
@@ -147,26 +149,26 @@ export default function RegisterForm({ onSuccess }) {
                 }}
               />
               <label htmlFor="privacy" className="cursor-pointer leading-5">
-                I agree to the{' '}
+                {t('agreeTo')}{' '}
                 <Link
                   to="/privacy-policy"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-bold text-admin-blue underline underline-offset-2"
                 >
-                  Privacy Policy
+                  {t('privacyPolicy')}
                 </Link>
               </label>
             </div>
             {showPrivacyError && (
               <p id="privacy-error" role="alert" className="mt-1 text-rose-700">
-                Please agree to the Privacy Policy to create an account.
+                {t('privacyRequired')}
               </p>
             )}
           </div>
           {error && !showPrivacyError && (
             <p className="col-span-2 text-xs leading-5 text-rose-700" role="alert">
-              {error}
+              {tError(error, 'genericError')}
             </p>
           )}
           <button
@@ -174,7 +176,7 @@ export default function RegisterForm({ onSuccess }) {
             type="submit"
             disabled={busy}
           >
-            {busy ? 'Creating account…' : 'Create account'}
+            {busy ? t('creatingAccount') : t('createAccount')}
           </button>
         </div>
       </form>

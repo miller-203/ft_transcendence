@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import LoginChart from './LoginChart'
 import Card from '../../ui/Card'
 
@@ -16,7 +17,7 @@ function MetricCard({ label, value, note, icon }) {
     <Card as="article" padding="compact" className="relative !py-3 text-admin-navy">
       <div className="flex items-center justify-between text-xs font-medium max-[700px]:text-[11px] text-admin-ink">
         <span>{label}</span>
-        <span className="absolute right-4 top-1/2 -translate-y-1/2 grid h-[31px] w-[31px] place-items-center rounded-lg border text-base max-[700px]:h-[26px] max-[700px]:w-[26px] max-[700px]:text-[13px] border-blue-200 bg-admin-tint text-admin-accent">
+        <span className="absolute end-4 top-1/2 -translate-y-1/2 grid h-[31px] w-[31px] place-items-center rounded-lg border text-base max-[700px]:h-[26px] max-[700px]:w-[26px] max-[700px]:text-[13px] border-blue-200 bg-admin-tint text-admin-accent">
           {icon}
         </span>
       </div>
@@ -29,6 +30,7 @@ function MetricCard({ label, value, note, icon }) {
 }
 
 export default function AdminOverview({ overview, logins, onNavigate }) {
+  const { t, tr, language } = useLanguage()
   const total = overview?.totalUsers || 0
   const regularUsers = Math.max(0, total - (overview?.admins || 0) - (overview?.moderators || 0))
   const roles = [
@@ -40,14 +42,14 @@ export default function AdminOverview({ overview, logins, onNavigate }) {
     <div className="grid gap-[27px] max-[700px]:gap-[21px]">
       <section
         className="grid grid-cols-[minmax(215px,26%)_1fr] gap-4 max-[900px]:grid-cols-1"
-        aria-label="Community metrics"
+        aria-label={t('communityMetrics')}
       >
         <div className="grid gap-3 max-[900px]:grid-cols-2 max-[450px]:grid-cols-1">
-          <MetricCard label="Total users" value={overview?.totalUsers} note="Registered accounts" icon="♙" />
+          <MetricCard label={t('totalUsers')} value={overview?.totalUsers} note={t('registeredAccounts')} icon="♙" />
           <MetricCard
-            label="Active users"
+            label={t('activeUsers')}
             value={overview?.activeUsers}
-            note="Accounts in good standing"
+            note={t('goodStanding')}
             icon="↗"
           />
         </div>
@@ -56,21 +58,21 @@ export default function AdminOverview({ overview, logins, onNavigate }) {
 
       <section className="-mb-[15px] flex items-center justify-between gap-3 max-[420px]:items-start">
         <div>
-          <h2 className="m-0 text-xl font-semibold tracking-tight max-[700px]:text-sm">Community overview</h2>
+          <h2 className="m-0 text-xl font-semibold tracking-tight max-[700px]:text-sm">{t('communityOverview')}</h2>
           <p className="mt-[5px] text-[11px] text-admin-muted max-[700px]:max-w-[250px] max-[700px]:text-[11px] max-[700px]:leading-relaxed">
-            Live totals from your LearnHub workspace.
+            {t('liveTotals')}
           </p>
         </div>
         <button className={textButtonClass} onClick={() => onNavigate('Users')}>
-          Manage users <span className="ml-1">→</span>
+          {t('manageUsers')} <span className="ms-1">{language === 'ar' ? '←' : '→'}</span>
         </button>
       </section>
       <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] gap-[13px] max-[1100px]:grid-cols-1">
         <article className={`${panelClass} min-h-[225px]`}>
           <div className={headingClass}>
             <div>
-              <h3 className={headingTitleClass}>Access roles</h3>
-              <p className={headingSubClass}>Members by workspace permission level</p>
+              <h3 className={headingTitleClass}>{t('accessRoles')}</h3>
+              <p className={headingSubClass}>{t('accessRolesNote')}</p>
             </div>
             <span className={iconClass}>◉</span>
           </div>
@@ -78,7 +80,7 @@ export default function AdminOverview({ overview, logins, onNavigate }) {
             <strong className="text-[25px] font-semibold tracking-tight">
               {overview?.totalUsers ?? '—'}
             </strong>
-            <span className="text-[11px] text-admin-muted">Total accounts</span>
+            <span className="text-[11px] text-admin-muted">{t('totalAccounts')}</span>
           </div>
           <div
             className="flex h-2 w-full gap-[3px] overflow-hidden rounded-full bg-admin-mist"
@@ -101,8 +103,8 @@ export default function AdminOverview({ overview, logins, onNavigate }) {
             {roles.map((item) => (
               <div key={item.label} className="flex items-center gap-[7px] text-[11px] text-admin-ink">
                 <i className={`h-[7px] w-[7px] rounded-full ${item.dot}`} />
-                <span>{item.label}</span>
-                <strong className="ml-auto text-[11px] text-admin-navy">{item.value}</strong>
+                <span>{tr(item.label)}</span>
+                <strong className="ms-auto text-[11px] text-admin-navy">{item.value}</strong>
               </div>
             ))}
           </div>
@@ -110,22 +112,22 @@ export default function AdminOverview({ overview, logins, onNavigate }) {
         <article className={`${panelClass} flex min-h-[240px] flex-col`}>
           <div className={headingClass}>
             <div>
-              <h3 className={headingTitleClass}>Access & safety</h3>
-              <p className={headingSubClass}>Account status snapshot</p>
+              <h3 className={headingTitleClass}>{t('accessSafety')}</h3>
+              <p className={headingSubClass}>{t('accountSnapshot')}</p>
             </div>
             <span className={iconClass}>⌑</span>
           </div>
           <div className="mt-3 flex items-center justify-between border-b border-admin-mist py-3.5 text-[11px] text-admin-muted">
             <div className="flex items-center gap-2">
               <span className="h-[7px] w-[7px] rounded-full bg-admin-navy" />
-              Active accounts
+              {t('activeAccounts')}
             </div>
             <strong className="text-[13px] text-admin-navy">{overview?.activeUsers ?? '—'}</strong>
           </div>
           <div className="flex items-center justify-between border-b border-admin-mist py-3.5 text-[11px] text-admin-muted">
             <div className="flex items-center gap-2">
               <span className="h-[7px] w-[7px] rounded-full bg-red-700" />
-              Banned accounts
+              {t('bannedAccounts')}
             </div>
             <strong className="text-[13px] text-admin-navy">{overview?.bannedUsers ?? '—'}</strong>
           </div>

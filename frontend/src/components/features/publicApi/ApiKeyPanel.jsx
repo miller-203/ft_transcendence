@@ -1,12 +1,14 @@
+import { useLanguage } from '../../../context/LanguageContext'
 export default function ApiKeyPanel({ isAuthenticated, identifier, setIdentifier, password, setPassword, onLogin, onLogout, keyName, setKeyName, onCreateKey, newKey, keys, onRevokeKey }) {
+  const { t } = useLanguage()
   if (!isAuthenticated) {
     return (
       <form className="api-card" onSubmit={onLogin}>
-        <p>Log in to create and manage your API keys:</p>
+        <p>{t('apiLoginPrompt')}</p>
         <div className="api-row">
-          <input className="api-input" placeholder="Email or username" value={identifier} onChange={(event) => setIdentifier(event.target.value)} required />
-          <input className="api-input" type="password" placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          <button className="api-btn" type="submit">Login</button>
+          <input className="api-input" placeholder={t('emailOrUsername')} value={identifier} onChange={(event) => setIdentifier(event.target.value)} required />
+          <input className="api-input" type="password" placeholder={t('password')} value={password} onChange={(event) => setPassword(event.target.value)} required />
+          <button className="api-btn" type="submit">{t('login')}</button>
         </div>
       </form>
     )
@@ -15,19 +17,19 @@ export default function ApiKeyPanel({ isAuthenticated, identifier, setIdentifier
   return (
     <section className="api-card">
       <div className="api-row">
-        <strong>Your API Keys</strong>
-        <button className="api-btn" type="button" onClick={onLogout}>Logout</button>
+        <strong>{t('yourApiKeys')}</strong>
+        <button className="api-btn" type="button" onClick={onLogout}>{t('logout')}</button>
       </div>
       <form className="api-row" onSubmit={onCreateKey}>
-        <input className="api-input" placeholder="Key name (e.g. My Script)" value={keyName} onChange={(event) => setKeyName(event.target.value)} required />
-        <button className="api-btn" type="submit">Create API Key</button>
+        <input className="api-input" placeholder={t('apiKeyName')} value={keyName} onChange={(event) => setKeyName(event.target.value)} required />
+        <button className="api-btn" type="submit">{t('createApiKey')}</button>
       </form>
-      {newKey && <div className="api-secret"><strong>Copy this key now (shown once):</strong> <code>{newKey}</code></div>}
+      {newKey && <div className="api-secret"><strong>{t('copyKeyOnce')}</strong> <code>{newKey}</code></div>}
       {keys.map((key) => (
         <div key={key.id} className="api-row">
           <code>{key.prefix}...</code>
           <span>{key.name}</span>
-          <button className="api-btn" type="button" onClick={() => onRevokeKey(key.id)}>Revoke</button>
+          <button className="api-btn" type="button" onClick={() => onRevokeKey(key.id)}>{t('revoke')}</button>
         </div>
       ))}
     </section>

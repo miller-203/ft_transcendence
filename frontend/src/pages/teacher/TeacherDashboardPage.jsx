@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createCourse, updateCourse, deleteCourse } from '../../api/teacherApi'
@@ -11,12 +12,13 @@ import ConfirmationDialog from '../../components/features/teacher/TeacherConfirm
 import '../../assets/styles/teacherDashboard.css'
 
 const sectionTitles = {
-  courses: 'My courses',
-  'new-course': 'New course',
-  files: 'File library',
+  courses: 'myCourses',
+  'new-course': 'newCourse',
+  files: 'fileLibrary',
 }
 
 export default function TeacherDashboardPage({ user, signOut }) {
+  const { t, tError } = useLanguage()
   const navigate = useNavigate()
   const [activeSection, setActiveSection] = useState('courses')
   const [coursesRevision, setCoursesRevision] = useState(0)
@@ -99,10 +101,10 @@ export default function TeacherDashboardPage({ user, signOut }) {
         <main className="teacher-main-content">
           <header className="teacher-section-header">
             <div className="teacher-section-heading">
-              <h1>{isEditing ? 'Edit course' : sectionTitles[activeSection]}</h1>
+              <h1>{isEditing ? t('editCourse') : t(sectionTitles[activeSection])}</h1>
 
               {activeSection === 'courses' && !isEditing && (
-                <p>Create and edit your learning content.</p>
+                <p>{t('createEditContent')}</p>
               )}
             </div>
 
@@ -115,7 +117,7 @@ export default function TeacherDashboardPage({ user, signOut }) {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                New course
+                {t('newCourse')}
               </button>
             )}
           </header>
@@ -161,11 +163,11 @@ export default function TeacherDashboardPage({ user, signOut }) {
 
       {pendingDelete && (
         <ConfirmationDialog
-          title="Delete course?"
-          message={`Deleting "${pendingDelete.title}" will also remove its lessons and attachments. This cannot be undone.`}
-          confirmLabel={deleting ? 'Deleting...' : 'Delete course'}
+          title={t('deleteCourseQuestion')}
+          message={t('deleteCourseMessage', { title: pendingDelete.title })}
+          confirmLabel={deleting ? t('deleting') : t('deleteCourse')}
           busy={deleting}
-          error={deleteError}
+          error={deleteError ? tError(deleteError, 'deleteCourseError') : ''}
           onClose={cancelDeleteCourse}
           onConfirm={handleDeleteCourse}
         />

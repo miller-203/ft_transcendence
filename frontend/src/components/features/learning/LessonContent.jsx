@@ -1,8 +1,10 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { fetchLessonAttachments, fetchAttachmentPreview } from '../../../api/teacherApi'
 import { parseLessonContent } from '../../../utils/lessonContent'
 
 function LessonImage({ lessonId, file }) {
+  const { t, tError } = useLanguage()
   const [image, setImage] = useState('')
   const [error, setError] = useState('')
 
@@ -26,15 +28,16 @@ function LessonImage({ lessonId, file }) {
 
   return (
     <figure>
-      {error ? <p role="alert">{error}</p> : image ? (
+      {error ? <p role="alert">{tError(error, 'imageError')}</p> : image ? (
         <img src={image} alt={file.originalName} onError={() => setError('Could not display image.')} />
-      ) : <p role="status">Loading image…</p>}
+      ) : <p role="status">{t('loadingImage')}</p>}
       <figcaption>{file.originalName}</figcaption>
     </figure>
   )
 }
 
 function LessonAttachments({ lessonId }) {
+  const { t, tError } = useLanguage()
   const [files, setFiles] = useState(null)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -49,19 +52,19 @@ function LessonAttachments({ lessonId }) {
 
   if (error) return (
     <div className="learning-attachments">
-      <p role="alert">{error}</p>
+      <p role="alert">{tError(error, 'attachmentsError')}</p>
       <button type="button" className="learning-text-button" onClick={() => {
         setError('')
         setRetry(n => n + 1)
-      }}>Retry attachments</button>
+      }}>{t('retryAttachments')}</button>
     </div>
   )
-  if (files === null) return <p className="learning-muted" role="status">Loading attachments…</p>
+  if (files === null) return <p className="learning-muted" role="status">{t('loadingAttachments')}</p>
   if (!files.length) return null
 
   return (
-    <section className="learning-attachments" aria-label="Lesson attachments">
-      <h2>Lesson images</h2>
+    <section className="learning-attachments" aria-label={t('lessonAttachments')}>
+      <h2>{t('lessonImages')}</h2>
       {files.map(file => <LessonImage key={file.id} lessonId={lessonId} file={file} />)}
     </section>
   )

@@ -1,3 +1,3 @@
-export default function dateLabel(value) {
-  return value ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
+export default function dateLabel(value, language) {
+  return value ? new Date(value).toLocaleDateString(language, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 }

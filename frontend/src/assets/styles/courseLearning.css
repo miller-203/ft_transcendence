@@ -13,6 +13,9 @@
   min-height: 68px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   padding: 12px 32px;
   background: white;
   border-bottom: 1px solid var(--ds-color-learning-border);
@@ -343,4 +346,10 @@
   .learning-navigation-position { grid-column: 1 / -1; grid-row: 1; text-align: center; }
   .learning-navigation .learning-button { padding: 10px 8px; font-size: 13px; }
   .learning-state { padding: 24px 16px; margin: 16px auto; }
+}
+
+/* Programming examples remain LTR regardless of the interface language. */
+.learning-code {
+  direction: ltr;
+  text-align: left;
 }

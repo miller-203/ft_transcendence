@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useRef, useState } from 'react'
 import {
   fetchLessonAttachments, uploadLessonAttachment, validateLessonAttachment,
@@ -15,6 +16,7 @@ function formatFileSize(bytes) {
 export default function FileAttachments({
   lessonId, disabled, onBusyChange,
 }) {
+  const { t, tError } = useLanguage()
   const fileInputRef = useRef(null)
   const [selectedFile, setSelectedFile] = useState(null)
   const [error, setError] = useState('')
@@ -99,7 +101,7 @@ export default function FileAttachments({
     try {
       const uploaded = await uploadLessonAttachment(lessonId, selectedFile)
       setSelectedFile(null)
-      setSuccess(`Uploaded "${uploaded.originalName}" (${formatFileSize(uploaded.size)}).`)
+      setSuccess({ key: 'uploadedFile', values: { title: uploaded.originalName, size: formatFileSize(uploaded.size) } })
     } catch (err) {
       setError(err.message || 'Could not upload image.')
     } finally {
@@ -137,7 +139,7 @@ export default function FileAttachments({
       await deleteLessonAttachment(lessonId, fileId)
 
       setPreviewFile(current => current?.id === fileId ? null : current)
-      setSuccess(`Removed "${pendingRemove.originalName}".`)
+      setSuccess({ key: 'removedFile', values: { title: pendingRemove.originalName } })
       setPendingRemove(null)
       onBusyChange(false)
     } catch (err) {
@@ -149,8 +151,8 @@ export default function FileAttachments({
   }
 
   return (
-    <section className="teacher-attachments" aria-label="Files and images">
-      <h3>Files and images</h3>
+    <section className="teacher-attachments" aria-label={t('filesImages')}>
+      <h3>{t('filesImages')}</h3>
 
       <div
         className="teacher-upload-zone"
@@ -163,26 +165,26 @@ export default function FileAttachments({
         </svg>
 
         <p>
-          Drag an image here or{' '}
+          {t('dragImage')}{' '}
           <button
             type="button"
             className="teacher-upload-browse"
             onClick={() => fileInputRef.current?.click()}
             disabled={busy}
           >
-            browse
+            {t('browse')}
           </button>
         </p>
 
         <p className="teacher-upload-hint">
-          PNG or JPG/JPEG. Up to 10 MiB each, one image at a time.
+          {t('uploadHint')}
         </p>
 
         <input
           ref={fileInputRef}
           type="file"
           accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-          aria-label="Choose an image"
+          aria-label={t('chooseImage')}
           onChange={handleInputChange}
           disabled={busy}
           hidden
@@ -207,7 +209,7 @@ export default function FileAttachments({
               setError('')
             }}
           >
-            Remove selection
+            {t('removeSelection')}
           </button>
           <button
             type="button"
@@ -215,28 +217,28 @@ export default function FileAttachments({
             disabled={busy}
             onClick={handleUpload}
           >
-            {uploading ? 'Uploading...' : 'Upload image'}
+            {uploading ? t('uploading') : t('uploadImage')}
           </button>
         </div>
       )}
 
       <p className="teacher-upload-hint">
-        Uploads are saved to this lesson immediately.
+        {t('uploadImmediate')}
       </p>
-      {error && <p className="teacher-form-error" role="alert">{error}</p>}
-      {success && <p className="teacher-upload-success" role="status">{success}</p>}
+      {error && <p className="teacher-form-error" role="alert">{tError(error, 'uploadError')}</p>}
+      {success && <p className="teacher-upload-success" role="status">{t(success.key, success.values)}</p>}
 
       {listLoading ? (
-        <p className="teacher-lessons-message" role="status">Loading attachments...</p>
+        <p className="teacher-lessons-message" role="status">{t('loadingAttachments')}</p>
       ) : listError ? (
         <div>
-          <p className="teacher-form-error" role="alert">{listError}</p>
+          <p className="teacher-form-error" role="alert">{tError(listError, 'attachmentsError')}</p>
           <button type="button" className="teacher-retry-button" onClick={refreshAttachments} disabled={busy}>
-            Try again
+            {t('tryAgain')}
           </button>
         </div>
       ) : attachments.length === 0 ? (
-        <p className="teacher-upload-hint">No saved attachments yet.</p>
+        <p className="teacher-upload-hint">{t('noAttachments')}</p>
       ) : (
         <ul className="teacher-attachment-list">
           {attachments.map(file => (
@@ -252,21 +254,21 @@ export default function FileAttachments({
                 <button
                   type="button"
                   className="teacher-lesson-action"
-                  aria-label={`Preview ${file.originalName}`}
+                  aria-label={t('previewItem', { title: file.originalName })}
                   aria-pressed={previewFile?.id === file.id}
                   disabled={busy}
                   onClick={() => setPreviewFile(file)}
                 >
-                  Preview
+                  {t('preview')}
                 </button>
                 <button
                   type="button"
                   className="teacher-lesson-action teacher-lesson-delete"
-                  aria-label={`Remove ${file.originalName}`}
+                  aria-label={t('removeItem', { title: file.originalName })}
                   disabled={busy}
                   onClick={() => requestRemove(file)}
                 >
-                  Remove
+                  {t('remove')}
                 </button>
               </div>
             </li>
@@ -286,11 +288,11 @@ export default function FileAttachments({
 
       {pendingRemove && (
         <ConfirmationDialog
-          title="Remove attachment?"
-          message={`Removing "${pendingRemove.originalName}" permanently deletes it from this lesson.`}
-          confirmLabel={removing ? 'Removing...' : 'Remove attachment'}
+          title={t('removeAttachmentQuestion')}
+          message={t('removeAttachmentMessage', { title: pendingRemove.originalName })}
+          confirmLabel={removing ? t('removing') : t('removeAttachment')}
           busy={removing}
-          error={removeError}
+          error={removeError ? tError(removeError, 'removeAttachmentError') : ''}
           onClose={cancelRemove}
           onConfirm={handleRemove}
         />

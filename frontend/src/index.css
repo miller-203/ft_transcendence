@@ -327,3 +327,41 @@ section.bg-admin-navy :focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+.language-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.language-switcher button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #52557A;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.language-switcher button[aria-pressed="true"] {
+  color: #4338CA;
+  font-weight: 700;
+  background: #EEF0FF;
+}
+
+.language-switcher-dark button { color: #dbeafe; }
+.language-switcher-dark button[aria-pressed="true"] { color: #102342; background: #dbeafe; }
+.language-switcher button:focus-visible { outline: 2px solid #225bd6; outline-offset: 2px; }
+.language-switcher-dark button:focus-visible { outline-color: #9dcbff; }
+.site-header-controls { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+@media (min-width: 768px) and (max-width: 1100px) {
+  .site-header-main { flex-wrap: wrap; padding-block: 8px; }
+  .site-header-main nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; }
+  .admin-dashboard > aside { position: static; }
+}
+@media (max-width: 700px) {
+  .site-header-main { flex-wrap: wrap; }
+  .admin-dashboard > aside { position: static; }
+}
+html[dir="rtl"] :is(h1, h2, h3, label, p, span) { letter-spacing: normal; }
+html[dir="rtl"] :is(input[type="email"], input[type="password"], code, pre) { direction: ltr; unicode-bidi: isolate; }

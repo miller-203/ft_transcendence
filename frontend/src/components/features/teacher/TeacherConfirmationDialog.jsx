@@ -1,11 +1,13 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useState } from 'react'
 import Modal from '../../ui/Modal'
 import Button from '../../ui/Button'
 export default function TeacherConfirmationDialog({
-  title, message, confirmLabel = 'Confirm', onClose, onConfirm,
+  title, message, confirmLabel, onClose, onConfirm,
   busy: externalBusy, error = '',
 }) {
   const [localBusy, setLocalBusy] = useState(false)
+  const { t } = useLanguage()
   const busy = externalBusy ?? localBusy
   return (
     <Modal
@@ -27,9 +29,9 @@ export default function TeacherConfirmationDialog({
           onClick={onClose}
           variant="secondary"
         >
-          Cancel
-        </Button>
-        <Button
+          {t('cancel')}
+        </button>
+        <button
           type="button"
           disabled={busy}
           onClick={() => {
@@ -39,8 +41,8 @@ export default function TeacherConfirmationDialog({
           }}
           variant="danger"
         >
-          {confirmLabel}
-        </Button>
+          {confirmLabel ?? t('confirm')}
+        </button>
       </div>
     </Modal>
   )

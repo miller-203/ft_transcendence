@@ -1,9 +1,13 @@
+import LanguageSwitcher from '../ui/LanguageSwitcher'
+import { useLanguage } from '../../context/LanguageContext'
+
 function Header({
   user,
   onSignOut,
   navigate,
   variant = 'student'
 }) {
+  const { t } = useLanguage()
   const isTeacher = variant === 'teacher'
 
   const initials = `${user?.firstName?.[0] ?? user?.username?.[0] ?? 'U'}${user?.lastName?.[0] ?? ''}`.toUpperCase()
@@ -43,16 +47,17 @@ function Header({
       </a>
 
       <div className="header-actions">
+        <LanguageSwitcher />
         {isTeacher ? (
           <>
             <span className="teacher-view">
-              Teacher view
+              {t('teacherView')}
             </span>
 
             <a
               className="header-avatar"
               href="/profile"
-              aria-label="Profile and settings"
+              aria-label={t('profileSettings')}
               onClick={(e) => {
                 if (navigate) {
                   e.preventDefault()
@@ -65,36 +70,12 @@ function Header({
           </>
         ) : (
           <>
-            <button
-              type="button"
-              disabled
-              title="Language switching is not implemented yet"
-            >
-              EN
-            </button>
-
-            <button
-              type="button"
-              disabled
-              title="Language switching is not implemented yet"
-            >
-              FR
-            </button>
-
-            <button
-              type="button"
-              disabled
-              title="Language switching is not implemented yet"
-            >
-              العربية
-            </button>
-
             <div className="header-avatar">
               {initials}
             </div>
 
             <button type="button" onClick={() => onSignOut()}>
-              Sign out
+              {t('signOut')}
             </button>
           </>
         )}

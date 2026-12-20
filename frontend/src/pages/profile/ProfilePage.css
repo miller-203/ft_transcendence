@@ -32,7 +32,9 @@
 .profile-activity-sidebar
 {
 	flex: 0 0 300px;
-	padding: 24px 20px 24px 0;
+	padding-block: 24px;
+	padding-inline-start: 0;
+	padding-inline-end: 20px;
 }
 
 @media (max-width: 850px)

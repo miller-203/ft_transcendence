@@ -1,19 +1,24 @@
+import { useLanguage } from '../../context/LanguageContext'
 import { Link } from 'react-router-dom'
 import LegalPage from './LegalPage'
+
+function TermsIntro() {
+  const { t } = useLanguage()
+  return (
+    <>
+      {t('termsIntroBefore')}{' '}
+      <Link to="/privacy-policy" className="font-semibold text-admin-blue underline underline-offset-4">{t('privacyPolicy')}</Link>{' '}
+      {t('termsIntroAfter')}
+    </>
+  )
+}
 
 const sections = [
   {
     id: 'agreement',
     heading: 'Using LearnHub',
     paragraphs: [
-      <>
-        By creating an account or using LearnHub, you agree to these terms. If you do not agree, please do not
-        use the service. Read our{' '}
-        <Link to="/privacy-policy" className="font-semibold text-admin-blue underline underline-offset-4">
-          Privacy Policy
-        </Link>{' '}
-        to understand how we handle your information.
-      </>,
+      <TermsIntro />,
       'These terms cover the LearnHub website, course materials, community features and public API.',
     ],
   },

@@ -1,9 +1,11 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { fetchCourseLessons, createLesson, updateLesson, deleteLesson } from '../../../api/teacherApi'
 import ConfirmationDialog from './TeacherConfirmationDialog'
 import LessonEditor from './LessonEditor'
 
 export default function CourseLessons({ course, onClose, onLessonsChanged }) {
+  const { t, tError } = useLanguage()
   const courseId = course.id
   const [lessons, setLessons] = useState([])
   const [loading, setLoading] = useState(true)
@@ -99,10 +101,10 @@ export default function CourseLessons({ course, onClose, onLessonsChanged }) {
 
   return (
     <>
-      <section className="teacher-form-card" aria-label="Course lessons">
+      <section className="teacher-form-card" aria-label={t('courseLessons')}>
         <header className="teacher-section-header">
           <div className="teacher-section-heading">
-            <h2 className="teacher-lessons-heading">Lessons</h2>
+            <h2 className="teacher-lessons-heading">{t('lessons')}</h2>
             <p>{course.title}</p>
           </div>
 
@@ -113,7 +115,7 @@ export default function CourseLessons({ course, onClose, onLessonsChanged }) {
               onClick={() => setEditor({ lesson: null })}
               disabled={lessonActionsDisabled}
             >
-              New lesson
+              {t('newLesson')}
             </button>
             <button
               type="button"
@@ -121,25 +123,25 @@ export default function CourseLessons({ course, onClose, onLessonsChanged }) {
               onClick={onClose}
               disabled={pendingDelete !== null}
             >
-              Close
+              {t('close')}
             </button>
           </div>
         </header>
 
         {loading ? (
           <p role="status" className="teacher-lessons-message">
-            Loading lessons...
+            {t('loadingLessons')}
           </p>
         ) : error ? (
           <div>
-            <p role="alert" className="teacher-form-error">{error}</p>
+            <p role="alert" className="teacher-form-error">{tError(error, 'lessonsError')}</p>
             <button type="button" className="teacher-retry-button" onClick={retry}>
-              Try again
+              {t('tryAgain')}
             </button>
           </div>
         ) : lessons.length === 0 ? (
           <p role="status" className="teacher-lessons-message">
-            This course has no lessons yet.
+            {t('noLessons')}
           </p>
         ) : (
           <ul className="teacher-lessons-list">
@@ -150,20 +152,20 @@ export default function CourseLessons({ course, onClose, onLessonsChanged }) {
                   <button
                     type="button"
                     className="teacher-lesson-action"
-                    aria-label={`Edit ${lesson.title}`}
+                    aria-label={t('editItem', { title: lesson.title })}
                     onClick={() => setEditor({ lesson })}
                     disabled={lessonActionsDisabled}
                   >
-                    Edit
+                    {t('edit')}
                   </button>
                   <button
                     type="button"
                     className="teacher-lesson-action teacher-lesson-delete"
-                    aria-label={`Delete ${lesson.title}`}
+                    aria-label={t('deleteItem', { title: lesson.title })}
                     onClick={() => requestDeleteLesson(lesson)}
                     disabled={lessonActionsDisabled}
                   >
-                    Delete
+                    {t('delete')}
                   </button>
                 </div>
               </li>
@@ -184,11 +186,11 @@ export default function CourseLessons({ course, onClose, onLessonsChanged }) {
 
       {pendingDelete && (
         <ConfirmationDialog
-          title="Delete lesson?"
-          message={`Deleting "${pendingDelete.title}" will also remove its attachments. This cannot be undone.`}
-          confirmLabel={deleting ? 'Deleting...' : 'Delete lesson'}
+          title={t('deleteLessonQuestion')}
+          message={t('deleteLessonMessage', { title: pendingDelete.title })}
+          confirmLabel={deleting ? t('deleting') : t('deleteLesson')}
           busy={deleting}
-          error={deleteError}
+          error={deleteError ? tError(deleteError, 'deleteLessonError') : ''}
           onClose={cancelDeleteLesson}
           onConfirm={handleDeleteLesson}
         />

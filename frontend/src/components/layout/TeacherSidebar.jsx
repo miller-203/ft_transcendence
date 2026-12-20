@@ -1,15 +1,17 @@
+import { useLanguage } from '../../context/LanguageContext'
 import { Link } from 'react-router-dom'
 
 const teacherItems = [
-  { id: 'courses', label: 'My courses' },
-  { id: 'new-course', label: 'New course' },
-  { id: 'files', label: 'File library' },
+  { id: 'courses', label: 'myCourses' },
+  { id: 'new-course', label: 'newCourse' },
+  { id: 'files', label: 'fileLibrary' },
 ]
 
 export default function TeacherSidebar({ activeSection, onSectionChange, onSignOut }) {
+  const { t } = useLanguage()
   return (
-    <nav className="sidebar teacher-sidebar" aria-label="Teacher navigation">
-      <p className="sidebar-label">TEACHER</p>
+    <nav className="sidebar teacher-sidebar" aria-label={t('teacherNavigation')}>
+      <p className="sidebar-label">{t('TEACHER')}</p>
 
       {teacherItems.map(item => (
         <button
@@ -19,16 +21,16 @@ export default function TeacherSidebar({ activeSection, onSectionChange, onSignO
           aria-pressed={activeSection === item.id}
           onClick={() => onSectionChange(item.id)}
         >
-          {item.label}
+          {t(item.label)}
         </button>
       ))}
 
       <Link className="nav-item" to="/profile">
-        Profile and settings
+        {t('profileSettings')}
       </Link>
 
       <Link className="nav-item" to="/dashboard">
-        Back to Dashboard
+        {t('backToDashboard')}
       </Link>
 
       <button
@@ -36,7 +38,7 @@ export default function TeacherSidebar({ activeSection, onSectionChange, onSignO
         type="button"
         onClick={() => onSignOut()}
       >
-        Sign out
+        {t('signOut')}
       </button>
 
     </nav>

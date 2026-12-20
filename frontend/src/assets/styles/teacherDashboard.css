@@ -43,7 +43,7 @@
 .teacher-header .header-actions {
   display: flex;
   align-items: center;
-  margin-left: auto;
+  margin-inline-start: auto;
   gap: 12px;
 }
 
@@ -186,7 +186,7 @@
   background: transparent;
   color: var(--ds-color-learning-text);
   font-size: 15px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -280,7 +280,7 @@
   min-width: 560px;
   border-collapse: collapse;
   font-size: 14px;
-  text-align: left;
+  text-align: start;
 }
 
 .teacher-courses-table thead {
@@ -300,12 +300,12 @@
 }
 
 .teacher-courses-table :is(th, td):first-child {
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 
 .teacher-courses-table .teacher-course-actions {
-  padding-right: 20px;
-  text-align: right;
+  padding-inline-end: 20px;
+  text-align: end;
   white-space: nowrap;
 }
 
@@ -695,4 +695,12 @@
   width: 100%;
   max-height: 360px;
   object-fit: contain;
+}
+
+.teacher-header .header-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+html[dir="rtl"] .teacher-sidebar .sidebar-label {
+  letter-spacing: normal;
 }
