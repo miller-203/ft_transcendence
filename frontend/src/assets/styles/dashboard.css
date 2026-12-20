@@ -709,3 +709,66 @@
 .student-home .activity-card h2 {
   font-weight: 700;
 }
+
+/* Keep the dashboard columns together when the viewport gets narrow. */
+@media (max-width: 1100px) {
+  .student-home .dashboard-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .student-home .dashboard-layout > .sidebar,
+  .student-home .dashboard-layout > .main-content,
+  .student-home .dashboard-layout > .activity-sidebar {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  .student-home .dashboard-layout > .sidebar {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    border-right: 0;
+    border-bottom: 1px solid #E4E6EF;
+  }
+
+  .student-home .dashboard-layout > .sidebar .sidebar-label {
+    flex-basis: 100%;
+    margin: 0 0 8px;
+  }
+
+  .student-home .dashboard-layout > .main-content {
+    flex: none;
+  }
+
+  .student-home .dashboard-layout > .activity-sidebar {
+    flex: none;
+    padding: 0 24px 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .student-home .dashboard-layout {
+    display: grid;
+  }
+
+  .student-home .dashboard-layout > .sidebar {
+    padding: 12px;
+  }
+
+  .student-home .dashboard-layout > .sidebar .sidebar-label {
+    display: none;
+  }
+
+  .student-home .dashboard-layout > .activity-sidebar {
+    grid-template-columns: 1fr;
+    padding: 0 16px 24px;
+  }
+}

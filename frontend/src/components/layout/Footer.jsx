@@ -1,4 +1,10 @@
+import { useLocation } from 'react-router-dom'
+import './Footer.css'
+
 function Footer({ navigate }) {
+  const { pathname } = useLocation()
+  if (pathname === '/') return null
+
   return (
     <footer className="app-footer">
       <a href="/privacy-policy" onClick={(e) => {

@@ -39,9 +39,6 @@ export default function TeacherSidebar({ activeSection, onSectionChange, onSignO
         Sign out
       </button>
 
-      <p className="teacher-ownership-note">
-        Teachers can edit and delete only the courses they created.
-      </p>
     </nav>
   )
 }
