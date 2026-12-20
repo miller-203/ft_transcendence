@@ -16,6 +16,8 @@ import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom'
 import { homePathFor } from './config/authStorage'
 import SiteHeader from './components/layout/header/SiteHeader'
 
+import CourseLearningPage from './pages/learning/CourseLearningPage'
+
 function ProtectedRoute({ user, staff = false }) {
   if (!user) return <Navigate replace to="/login" />
   if (staff && !['ADMIN', 'MODERATOR'].includes(user.role)) return <ForbiddenPage />
@@ -50,6 +52,10 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
       <Route path="/auth/callback" element={<OAuthCallbackPage />} />
       <Route element={<ProtectedRoute user={user} />}>
         <Route path="/dashboard" element={adminHome || <DashboardPage user={user} signOut={signOut} />} />
+        <Route
+          path="/learn/:courseId"
+          element={adminHome || <CourseLearningPage user={user} />}
+        />
         <Route
           path="/teacher/dashboard"
           element={adminHome || (

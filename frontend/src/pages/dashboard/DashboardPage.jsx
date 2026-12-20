@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../../assets/styles/dashboard.css'
 
@@ -9,14 +8,10 @@ import Footer from '../../components/layout/Footer'
 import WelcomeSection from '../../components/features/dashboard/WelcomeSection'
 import BrowseCourses from '../../components/features/dashboard/BrowseCourses'
 import ActivitySidebar from '../../components/features/dashboard/ActivitySidebar'
-import CourseLessonsModal from '../../components/features/dashboard/CourseLessonsModal'
-
 
 
 export default function DashboardPage({ user, signOut }) {
   const navigate = useNavigate()
-
-  const [selectedCourse, setSelectedCourse] = useState(null)
 
   return (
     <div className="student-home">
@@ -39,19 +34,13 @@ export default function DashboardPage({ user, signOut }) {
 
           <WelcomeSection user={user} />
 
-          <BrowseCourses onSelectCourse={setSelectedCourse}/>
+          <BrowseCourses
+            onSelectCourse={(course) => navigate(`/learn/${course.id}`)}
+          />
 
         </main>
 
         <div className="activity-sidebar">
-
-          {selectedCourse && (
-            <CourseLessonsModal
-              key={selectedCourse.id}
-              course={selectedCourse}
-              onClose={() => setSelectedCourse(null)}
-            />
-          )}
 
           <ActivitySidebar user={user} />
 

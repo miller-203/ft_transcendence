@@ -30,3 +30,25 @@ export async function fetchCourseLessons(courseId, { signal } = {}) {
   if (!Array.isArray(data)) throw new Error('Invalid lessons response')
   return data
 }
+
+export async function fetchLearningCourse(courseId, signal) {
+  if (!Number.isInteger(courseId) || courseId <= 0) {
+    throw new Error('Invalid course ID.')
+  }
+
+  const [response, lessons] = await Promise.all([
+    sessionRequest(`${API_URL}/api/courses/${courseId}`, { signal }),
+    fetchCourseLessons(courseId, { signal })
+  ])
+
+  const course = await readResponse(response)
+
+  if (typeof course?.title !== 'string') {
+    throw new Error('Invalid course response.')
+  }
+
+  return {
+    course,
+    lessons: [...lessons].sort((a, b) => a.id - b.id)
+  }
+}
