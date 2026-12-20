@@ -39,11 +39,7 @@ export default function DashboardPage({ user, signOut }) {
 
           <WelcomeSection user={user} />
 
-          {user.type === 'STUDENT' && (
-            <BrowseCourses
-              onSelectCourse={setSelectedCourse}
-            />
-          )}
+          <BrowseCourses onSelectCourse={setSelectedCourse}/>
 
         </main>
 
