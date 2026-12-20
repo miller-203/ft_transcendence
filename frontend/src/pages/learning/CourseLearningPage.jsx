@@ -1,3 +1,5 @@
+import LanguageSwitcher from '../../components/ui/LanguageSwitcher'
+import { useLanguage } from '../../context/LanguageContext'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { fetchLearningCourse } from '../../api/learningApi'
@@ -7,9 +9,10 @@ import { readCompletedLessons, saveCompletedLessons } from '../../utils/learning
 import '../../assets/styles/courseLearning.css'
 
 function LearningHeader() {
+  const { t } = useLanguage()
   return (
     <header className="learning-header">
-      <Link className="learning-brand" to="/dashboard" aria-label="LearnHub – back to dashboard">
+      <Link className="learning-brand" to="/dashboard" aria-label={t('learningBrandLabel')}>
         <span className="learning-brand-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
@@ -18,11 +21,13 @@ function LearningHeader() {
         </span>
         LearnHub
       </Link>
+      <LanguageSwitcher />
     </header>
   )
 }
 
 function CourseReader({ courseId, userId, course, lessons }) {
+  const { language, t } = useLanguage()
   const [params, setParams] = useSearchParams()
   const [outlineOpen, setOutlineOpen] = useState(false)
   const [completedIds, setCompletedIds] = useState(() => readCompletedLessons(userId, courseId))
@@ -59,8 +64,8 @@ function CourseReader({ courseId, userId, course, lessons }) {
   if (lessons.length === 0) return (
     <main className="learning-state">
       <h1 dir="auto">{course.title}</h1>
-      <p>This course does not have any lessons yet.</p>
-      <Link className="learning-button learning-secondary" to="/dashboard">Back to dashboard</Link>
+      <p>{t('noLessons')}</p>
+      <Link className="learning-button learning-secondary" to="/dashboard">{t('backToDashboard')}</Link>
     </main>
   )
 
@@ -68,22 +73,22 @@ function CourseReader({ courseId, userId, course, lessons }) {
     <div className="learning-layout">
       <button type="button" className="learning-outline-toggle" aria-expanded={outlineOpen} aria-controls="lesson-outline"
         onClick={() => setOutlineOpen(open => !open)}>
-        {outlineOpen ? 'Hide course content' : 'Show course content'}
+        {outlineOpen ? t('hideCourseContent') : t('showCourseContent')}
         <span aria-hidden="true">{outlineOpen ? '−' : '+'}</span>
       </button>
       <LessonSidebar lessons={lessons} activeId={lesson?.id} completedIds={completed} onSelect={selectLesson} open={outlineOpen} />
       <main className="learning-main">
         {!lesson ? (
           <section className="learning-article">
-            <h1>Lesson not found</h1>
-            <p>Choose a lesson in the course outline or start from the beginning.</p>
-            <button type="button" className="learning-button learning-primary" onClick={() => selectLesson(lessons[0].id)}>Open first lesson</button>
+            <h1>{t('lessonNotFound')}</h1>
+            <p>{t('chooseLesson')}</p>
+            <button type="button" className="learning-button learning-primary" onClick={() => selectLesson(lessons[0].id)}>{t('openFirstLesson')}</button>
           </section>
         ) : (
           <article className="learning-article">
             <header className="learning-article-header">
               <p className="learning-course-title" dir="auto">{course.title}</p>
-              <div className="learning-position">Lesson {index + 1} of {lessons.length}</div>
+              <div className="learning-position">{t('lessonPosition', { current: index + 1, total: lessons.length })}</div>
               <h1 ref={headingRef} tabIndex={-1} dir="auto">{lesson.title}</h1>
             </header>
 
@@ -92,21 +97,21 @@ function CourseReader({ courseId, userId, course, lessons }) {
             <footer className="learning-article-footer">
               <div className="learning-completion">
                 <button type="button" aria-pressed={isCompleted} className={`learning-button learning-secondary${isCompleted ? ' learning-done' : ''}`} onClick={toggleCompletion}>
-                  {isCompleted ? '✓ Completed – undo' : 'Mark as completed'}
+                  {isCompleted ? `✓ ${t('undoCompletion')}` : t('markCompleted')}
                 </button>
                 <p role="status" className="learning-muted">
-                  {storageFailed ? 'Could not save progress. It will be lost when you leave.' : completed.length === lessons.length ? 'All lessons marked complete on this device.' : 'Completion is saved in this browser only.'}
+                  {storageFailed ? t('progressError') : completed.length === lessons.length ? t('allLessonsCompleted') : t('completionSaved')}
                 </p>
               </div>
-              <nav className="learning-navigation" aria-label="Lesson navigation">
+              <nav className="learning-navigation" aria-label={t('lessonNavigation')}>
                 <button type="button" className="learning-button learning-secondary" disabled={index === 0}
                   onClick={() => selectLesson(lessons[index - 1].id)}>
-                  <span aria-hidden="true">←</span> Previous Lesson
+                  <span aria-hidden="true">{language === 'ar' ? '→' : '←'}</span> {t('previousLesson')}
                 </button>
-                <span className="learning-navigation-position">{index + 1} / {lessons.length}</span>
+                <span className="learning-navigation-position" dir="ltr">{index + 1} / {lessons.length}</span>
                 <button type="button" className="learning-button learning-primary" disabled={index === lessons.length - 1}
                   onClick={() => selectLesson(lessons[index + 1].id)}>
-                  Next Lesson <span aria-hidden="true">→</span>
+                  {t('nextLesson')} <span aria-hidden="true">{language === 'ar' ? '←' : '→'}</span>
                 </button>
               </nav>
             </footer>
@@ -118,6 +123,7 @@ function CourseReader({ courseId, userId, course, lessons }) {
 }
 
 function LearningCourse({ courseId, userId }) {
+  const { t, tError } = useLanguage()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -136,20 +142,21 @@ function LearningCourse({ courseId, userId }) {
 
   if (error) return (
     <main className="learning-state">
-      <h1>Could not open course</h1>
-      <p role="alert">{error}</p>
+      <h1>{t('courseOpenError')}</h1>
+      <p role="alert">{tError(error, 'courseLoadError')}</p>
       <button type="button" className="learning-button learning-primary" onClick={() => {
         setError('')
         setRetry(n => n + 1)
-      }}>Try again</button>
-      <Link className="learning-text-button" to="/dashboard">Back to dashboard</Link>
+      }}>{t('tryAgain')}</button>
+      <Link className="learning-text-button" to="/dashboard">{t('backToDashboard')}</Link>
     </main>
   )
-  if (!data) return <main className="learning-state"><p role="status">Loading course…</p></main>
+  if (!data) return <main className="learning-state"><p role="status">{t('loadingCourse')}</p></main>
   return <CourseReader courseId={courseId} userId={userId} {...data} />
 }
 
 export default function CourseLearningPage({ user }) {
+  const { t } = useLanguage()
   const { courseId } = useParams()
   const id = Number(courseId)
   const validId = /^[1-9]\d*$/.test(courseId) && Number.isSafeInteger(id)
@@ -161,8 +168,8 @@ export default function CourseLearningPage({ user }) {
         <LearningCourse key={`${user.id}:${id}`} courseId={id} userId={user.id} />
       ) : (
         <main className="learning-state">
-          <h1>Invalid course</h1>
-          <Link className="learning-button learning-secondary" to="/dashboard">Back to dashboard</Link>
+          <h1>{t('invalidCourse')}</h1>
+          <Link className="learning-button learning-secondary" to="/dashboard">{t('backToDashboard')}</Link>
         </main>
       )}
     </div>

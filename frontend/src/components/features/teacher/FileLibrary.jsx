@@ -1,8 +1,10 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { fetchMyCourses, fetchCourseLessons } from '../../../api/teacherApi'
 import FileAttachments from './FileAttachments'
 
 export default function FileLibrary() {
+  const { t, tError } = useLanguage()
   const [courses, setCourses] = useState([])
   const [coursesLoading, setCoursesLoading] = useState(true)
   const [coursesError, setCoursesError] = useState('')
@@ -111,30 +113,30 @@ export default function FileLibrary() {
   }
 
   return (
-    <section className="teacher-form-card" aria-label="File library">
+    <section className="teacher-form-card" aria-label={t('fileLibrary')}>
       {coursesLoading ? (
-        <p className="teacher-lessons-message" role="status">Loading your courses...</p>
+        <p className="teacher-lessons-message" role="status">{t('loadingMyCourses')}</p>
       ) : coursesError ? (
         <div>
-          <p className="teacher-form-error" role="alert">{coursesError}</p>
+          <p className="teacher-form-error" role="alert">{tError(coursesError, 'coursesError')}</p>
           <button type="button" className="teacher-retry-button" onClick={retryCourses}>
-            Try again
+            {t('tryAgain')}
           </button>
         </div>
       ) : courses.length === 0 ? (
         <p className="teacher-lessons-message" role="status">
-          Create a course and a lesson first to manage attachments.
+          {t('createCourseAndLesson')}
         </p>
       ) : (
         <div className="teacher-form-field">
-          <label htmlFor="file-library-course">Course</label>
+          <label htmlFor="file-library-course">{t('course')}</label>
           <select
             id="file-library-course"
             value={courseId ?? ''}
             onChange={handleCourseChange}
             disabled={attachmentsBusy}
           >
-            <option value="">Select a course</option>
+            <option value="">{t('selectCourse')}</option>
             {courses.map(course => (
               <option key={course.id} value={course.id}>{course.title}</option>
             ))}
@@ -144,28 +146,28 @@ export default function FileLibrary() {
 
       {courseId !== null && (
         lessonsLoading ? (
-          <p className="teacher-lessons-message" role="status">Loading lessons...</p>
+          <p className="teacher-lessons-message" role="status">{t('loadingLessons')}</p>
         ) : lessonsError ? (
           <div>
-            <p className="teacher-form-error" role="alert">{lessonsError}</p>
+            <p className="teacher-form-error" role="alert">{tError(lessonsError, 'lessonsError')}</p>
             <button type="button" className="teacher-retry-button" onClick={retryLessons}>
-              Try again
+              {t('tryAgain')}
             </button>
           </div>
         ) : lessons.length === 0 ? (
           <p className="teacher-lessons-message" role="status">
-            This course has no lessons yet.
+            {t('noLessons')}
           </p>
         ) : (
           <div className="teacher-form-field">
-            <label htmlFor="file-library-lesson">Lesson</label>
+            <label htmlFor="file-library-lesson">{t('lesson')}</label>
             <select
               id="file-library-lesson"
               value={lessonId ?? ''}
               onChange={handleLessonChange}
               disabled={attachmentsBusy}
             >
-              <option value="">Select a lesson</option>
+              <option value="">{t('selectLesson')}</option>
               {lessons.map(lesson => (
                 <option key={lesson.id} value={lesson.id}>{lesson.title}</option>
               ))}

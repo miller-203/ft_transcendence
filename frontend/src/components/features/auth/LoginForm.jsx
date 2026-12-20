@@ -1,8 +1,10 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import useAuthForm from '../../../hooks/useAuthForm'
 import { login } from '../../../api/client'
 import { loginSchema } from '../../../utils/schemas/auth'
 
 export default function LoginForm({ onSuccess }) {
+  const { t, tError } = useLanguage()
   const { form, update, submit, busy, error } = useAuthForm(
     { identifier: '', password: '' },
     loginSchema,
@@ -12,7 +14,7 @@ export default function LoginForm({ onSuccess }) {
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-1.5">
       <label className="mt-1 text-xs font-bold text-admin-ink" htmlFor="identifier">
-        Email or username
+        {t('emailOrUsername')}
       </label>
       <input
         className="h-12 rounded-lg border border-slate-300 px-3.5 text-sm outline-none placeholder:text-admin-muted focus:border-admin-blue focus:ring-4 focus:ring-admin-tint"
@@ -25,7 +27,7 @@ export default function LoginForm({ onSuccess }) {
         placeholder="you@example.com"
       />
       <label className="mt-1 text-xs font-bold text-admin-ink" htmlFor="password">
-        Password
+        {t('password')}
       </label>
       <input
         className="h-12 rounded-lg border border-slate-300 px-3.5 text-sm outline-none placeholder:text-admin-muted focus:border-admin-blue focus:ring-4 focus:ring-admin-tint"
@@ -36,12 +38,12 @@ export default function LoginForm({ onSuccess }) {
         required
         value={form.password}
         onChange={update}
-        placeholder="Enter your password"
+        placeholder={t('enterPassword')}
       />
 
       {error && (
         <p className="col-span-2 text-xs leading-5 text-rose-700" role="alert">
-          {error}
+          {tError(error, 'genericError')}
         </p>
       )}
       <button
@@ -49,7 +51,7 @@ export default function LoginForm({ onSuccess }) {
         type="submit"
         disabled={busy}
       >
-        {busy ? 'Signing in…' : 'Sign in'}
+        {busy ? t('signingIn') : t('signIn')}
       </button>
     </form>
   )

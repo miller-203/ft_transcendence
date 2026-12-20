@@ -59,7 +59,7 @@
 .teacher-header .header-actions {
   display: flex;
   align-items: center;
-  margin-left: auto;
+  margin-inline-start: auto;
   gap: 12px;
 }
 
@@ -175,7 +175,7 @@
   flex: 0 0 232px;
   padding: 24px 16px;
   background: #fff;
-  border-right: 1px solid #E4E6EF;
+  border-inline-end: 1px solid #E4E6EF;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -202,7 +202,7 @@
   background: transparent;
   color: #3B3D5C;
   font-size: 15px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -252,7 +252,7 @@
   .teacher-dashboard .teacher-sidebar {
     flex: 0 0 auto;
     padding: 12px;
-    border-right: 0;
+    border-inline-end: 0;
     border-bottom: 1px solid #E4E6EF;
     flex-direction: row;
     flex-wrap: wrap;
@@ -296,7 +296,7 @@
   min-width: 560px;
   border-collapse: collapse;
   font-size: 14px;
-  text-align: left;
+  text-align: start;
 }
 
 .teacher-courses-table thead {
@@ -316,12 +316,12 @@
 }
 
 .teacher-courses-table :is(th, td):first-child {
-  padding-left: 20px;
+  padding-inline-start: 20px;
 }
 
 .teacher-courses-table .teacher-course-actions {
-  padding-right: 20px;
-  text-align: right;
+  padding-inline-end: 20px;
+  text-align: end;
   white-space: nowrap;
 }
 
@@ -478,7 +478,7 @@
   border: 0;
   background: transparent;
   color: #4338CA;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -711,4 +711,12 @@
   width: 100%;
   max-height: 360px;
   object-fit: contain;
+}
+
+.teacher-header .header-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+html[dir="rtl"] .teacher-sidebar .sidebar-label {
+  letter-spacing: normal;
 }

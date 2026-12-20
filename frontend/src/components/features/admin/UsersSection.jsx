@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import dateLabel from '../../../utils/dateLabel'
 import { tableCellClass as cellClass, tableHeadClass } from './tableStyles'
 import Presence from './Presence'
@@ -16,13 +17,14 @@ export default function UsersSection({
   onUpdate,
   onDelete,
 }) {
+  const { t, tr, language } = useLanguage()
   return (
     <section className="overflow-hidden rounded-[10px] border border-admin-line bg-white">
       <header className="flex flex-wrap items-center justify-between gap-3.5 border-b border-admin-line px-[18px] py-[18px]">
         <div>
-          <h2 className="m-0 text-[13px] font-semibold">User accounts</h2>
+          <h2 className="m-0 text-[13px] font-semibold">{t('userAccounts')}</h2>
           <p className="mt-[5px] text-[11px] text-admin-muted">
-            Review account access and manage your learning community.
+            {t('reviewAccountsDescription')}
           </p>
         </div>
         {isAdmin && (
@@ -30,17 +32,17 @@ export default function UsersSection({
             onClick={onCreate}
             className="min-h-[35px] cursor-pointer rounded-lg border border-admin-blue bg-admin-blue px-[13px] text-[11px] font-semibold text-white transition hover:border-blue-700 hover:bg-blue-700"
           >
-            ＋ Create user
+            ＋ {t('createUser')}
           </button>
         )}
       </header>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left">
+        <table className="w-full border-collapse text-start">
           <thead className="bg-admin-mist">
             <tr>
               {['User', 'Type', 'Role', 'Status', 'Joined', 'Actions'].map((heading) => (
                 <th key={heading} className={tableHeadClass}>
-                  {heading}
+                  {tr(heading)}
                 </th>
               ))}
             </tr>
@@ -69,20 +71,20 @@ export default function UsersSection({
                     </div>
                   </div>
                 </td>
-                <td className={cellClass}>{row.type || '—'}</td>
+                <td className={cellClass}>{row.type ? t(row.type) : '—'}</td>
                 <td className={cellClass}>
                   <StatusBadge>{row.role}</StatusBadge>
                 </td>
                 <td className={cellClass}>
                   <StatusBadge>{row.status}</StatusBadge>
                 </td>
-                <td className={cellClass}>{dateLabel(row.createdAt)}</td>
+                <td className={cellClass}>{dateLabel(row.createdAt, language)}</td>
                 <td className={cellClass}>
                   <div className="flex flex-wrap gap-[5px]">
                     {row.role !== 'ADMIN' && row.id !== currentUserId && (isAdmin || row.role === 'USER') && (
                       <>
                         <button onClick={() => onEdit(row.id)} className={actionClass}>
-                          Edit
+                          {t('edit')}
                         </button>
                         <button
                           onClick={() =>
@@ -94,7 +96,7 @@ export default function UsersSection({
                           }
                           className={actionClass}
                         >
-                          {row.status === 'BANNED' ? 'Unban' : 'Ban'}
+                          {row.status === 'BANNED' ? t('unban') : t('ban')}
                         </button>
                         {isAdmin && (
                           <button
@@ -107,7 +109,7 @@ export default function UsersSection({
                             }
                             className={actionClass}
                           >
-                            {row.role === 'MODERATOR' ? 'Remove mod' : 'Make mod'}
+                            {row.role === 'MODERATOR' ? t('removeMod') : t('makeMod')}
                           </button>
                         )}
                         {isAdmin && (
@@ -115,7 +117,7 @@ export default function UsersSection({
                             onClick={() => onDelete(row)}
                             className={`${actionClass} border-red-200! bg-red-50! text-red-800! hover:bg-red-100!`}
                           >
-                            Delete
+                            {t('delete')}
                           </button>
                         )}
                       </>
@@ -129,7 +131,7 @@ export default function UsersSection({
       </div>
       {rows.length === 0 && !busy && (
         <div className="px-4 py-[38px] text-center text-xs text-admin-muted">
-          No users found on this page.
+          {t('noUsers')}
         </div>
       )}
     </section>

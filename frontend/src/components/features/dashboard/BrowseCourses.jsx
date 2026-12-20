@@ -1,20 +1,22 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { fetchPublicCourses } from '../../../api/learningApi'
 
 function CourseCard({ course, onInspectLessons }) {
-  const teacherName = course.teacher?.username || 'Unknown instructor'
+  const { t } = useLanguage()
+  const teacherName = course.teacher?.username || t('unknownInstructor')
   return (
     <article className="course-card">
       <div className="course-cover bg-indigo-50">
-        <span>{course.level || 'All levels'}</span>
+        <span>{t(course.level || 'allLevels')}</span>
       </div>
 
       <div className="course-info">
         <h3>{course.title}</h3>
-        <p>By {teacherName}</p>
+        <p>{t('by')} {teacherName}</p>
 
         <div className="course-meta">
-          <span>ID: {course.id}</span>
+          <span>{t('courseId')}: {course.id}</span>
         </div>
 
         <div className="mt-3 flex gap-2">
@@ -23,7 +25,7 @@ function CourseCard({ course, onInspectLessons }) {
             onClick={() => onInspectLessons(course)}
             className="rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800"
           >
-            View lessons
+            {t('viewLessons')}
           </button>
         </div>
       </div>
@@ -32,6 +34,7 @@ function CourseCard({ course, onInspectLessons }) {
 }
 
 function BrowseCourses({ onSelectCourse }) {
+  const { t, tError } = useLanguage()
   const [courses, setCourses] = useState([])
   const [selectedLevel, setSelectedLevel] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
@@ -71,16 +74,16 @@ function BrowseCourses({ onSelectCourse }) {
     <section className="browse-section">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2>Browse courses</h2>
+          <h2>{t('browseCourses')}</h2>
           <p className="text-xs text-slate-500">
-            Explore all public courses from LearnHub.
+            {t('exploreCourses')}
           </p>
         </div>
 
         <div className="course-filters">
           <div className="filter-field">
             <label htmlFor="course-level">
-              Filter by level
+              {t('filterByLevel')}
             </label>
 
             <select
@@ -88,10 +91,10 @@ function BrowseCourses({ onSelectCourse }) {
               value={selectedLevel}
               onChange={handleLevelChange}
             >
-              <option value="All">All levels</option>
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
+              <option value="All">{t('allLevels')}</option>
+              <option value="beginner">{t('beginner')}</option>
+              <option value="intermediate">{t('intermediate')}</option>
+              <option value="advanced">{t('advanced')}</option>
             </select>
           </div>
         </div>
@@ -99,15 +102,15 @@ function BrowseCourses({ onSelectCourse }) {
 
       {loading ? (
         <p className="text-sm text-slate-500">
-          Loading courses...
+          {t('loadingCourses')}
         </p>
       ) : error ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          {error}
+          {tError(error, 'coursesError')}
         </div>
       ) : pageCourses.length === 0 ? (
         <p className="text-sm text-slate-500">
-          No courses found for this level.
+          {t('noCourses')}
         </p>
       ) : (
         <>
@@ -128,10 +131,10 @@ function BrowseCourses({ onSelectCourse }) {
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((page) => page - 1)}
               >
-                Previous
+                {t('previous')}
               </button>
 
-              <button type="button" className="current-page">
+              <button type="button" className="current-page" dir="ltr">
                 {currentPage} / {totalPages}
               </button>
 
@@ -140,7 +143,7 @@ function BrowseCourses({ onSelectCourse }) {
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((page) => page + 1)}
               >
-                Next
+                {t('next')}
               </button>
             </div>
           )}

@@ -1,9 +1,12 @@
+import LanguageSwitcher from '../../components/ui/LanguageSwitcher'
+import { useLanguage } from '../../context/LanguageContext'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { showLoginError, bannedMessage } from '../../utils/loginError'
 import { useEffect, useState } from 'react'
 import { saveAuthSession } from '../../config/authStorage'
 
 export default function OAuthCallbackPage() {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const { hash } = useLocation()
   const [callbackData] = useState(() => {
@@ -44,7 +47,7 @@ export default function OAuthCallbackPage() {
 
   return (
     <main className="grid min-h-screen place-items-center px-6 text-center">
-      <p className="text-sm text-slate-600">Finishing Google sign-in…</p>
+      <div className="flex flex-col items-center gap-4"><LanguageSwitcher /><p className="text-sm text-slate-600">{t('finishingGoogle')}</p></div>
     </main>
   )
 }

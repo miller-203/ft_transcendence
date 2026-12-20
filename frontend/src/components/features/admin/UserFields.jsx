@@ -1,12 +1,14 @@
+import { useLanguage } from '../../../context/LanguageContext'
 const fieldClass =
   'mt-1.5 block h-[39px] w-full rounded-lg border border-admin-line bg-white px-2.5 text-xs text-admin-navy outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-mist'
 
 export default function UserFields({ user, canChangeType, form, update }) {
+  const { t } = useLanguage()
   const editing = Boolean(user.id)
   return (
     <div className="grid grid-cols-2 gap-[15px] max-[420px]:grid-cols-1">
       <label className="block text-[11px] font-semibold text-admin-muted">
-        First name
+        {t('firstName')}
         <input
           className={fieldClass}
           name="firstName"
@@ -18,7 +20,7 @@ export default function UserFields({ user, canChangeType, form, update }) {
         />
       </label>
       <label className="block text-[11px] font-semibold text-admin-muted">
-        Last name
+        {t('lastName')}
         <input
           className={fieldClass}
           name="lastName"
@@ -30,7 +32,7 @@ export default function UserFields({ user, canChangeType, form, update }) {
         />
       </label>
       <label className="block text-[11px] font-semibold text-admin-muted">
-        Username
+        {t('username')}
         <input
           className={fieldClass}
           name="username"
@@ -41,16 +43,16 @@ export default function UserFields({ user, canChangeType, form, update }) {
           onChange={update}
         />
         <small className="mt-[5px] block text-[11px] font-normal text-admin-muted">
-          3–10 letters, numbers, or underscores
+          {t('usernameRules')}
         </small>
       </label>
       <label className="block text-[11px] font-semibold text-admin-muted">
-        Email address
+        {t('emailAddress')}
         <input
           className={fieldClass}
           name="email"
           type="email"
-          title={editing ? 'Email is used for Google sign-in' : undefined}
+          title={editing ? t('emailGoogleHint') : undefined}
           required
           maxLength="254"
           autoComplete="email"
@@ -61,7 +63,7 @@ export default function UserFields({ user, canChangeType, form, update }) {
       </label>
       {!editing && (
         <label className="block text-[11px] font-semibold text-admin-muted">
-          Password
+          {t('password')}
           <input
             className={fieldClass}
             name="password"
@@ -74,12 +76,12 @@ export default function UserFields({ user, canChangeType, form, update }) {
             onChange={update}
           />
           <small className="mt-[5px] block text-[11px] font-normal text-admin-muted">
-            At least 8 characters
+            {t('minPassword')}
           </small>
         </label>
       )}
       <label className="block text-[11px] font-semibold text-admin-muted">
-        Account type
+        {t('accountType')}
         <select
           className={fieldClass}
           name="type"
@@ -87,17 +89,17 @@ export default function UserFields({ user, canChangeType, form, update }) {
           value={form.type}
           onChange={update}
         >
-          <option value="STUDENT">Student</option>
-          <option value="TEACHER">Teacher</option>
+          <option value="STUDENT">{t('STUDENT')}</option>
+          <option value="TEACHER">{t('teacher')}</option>
         </select>
       </label>
       <label className="col-span-full block text-[11px] font-semibold text-admin-muted">
-        Bio
+        {t('bio')}
         <textarea
           className={fieldClass + ' min-h-20 py-2'}
           name="bio"
           maxLength={2000}
-          placeholder="Optional"
+          placeholder={t('optional')}
           value={form.bio}
           onChange={update}
         />

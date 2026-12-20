@@ -64,7 +64,7 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
           element={adminHome || (
             user?.type === 'TEACHER'
               ? <TeacherDashboardPage user={user} signOut={signOut} />
-              : <ForbiddenPage />
+              : <ForbiddenPage showLanguageSelector />
           )}
         />
       </Route>

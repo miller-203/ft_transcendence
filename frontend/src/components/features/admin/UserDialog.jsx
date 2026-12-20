@@ -1,3 +1,4 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import Modal from '../../ui/Modal'
 import { notify, reportError } from '../../../utils/notifications'
 import { useState } from 'react'
@@ -17,6 +18,7 @@ const initialForm = {
   type: 'STUDENT',
 }
 export default function UserDialog({ canChangeType, user, onClose, onSave }) {
+  const { t, tError } = useLanguage()
   const editing = Boolean(user.id)
   const initial = editing
     ? {
@@ -67,21 +69,21 @@ export default function UserDialog({ canChangeType, user, onClose, onSave }) {
     >
       <div className="flex justify-between gap-4">
         <div>
-          <span className="text-[11px] font-bold tracking-[.14em] text-admin-muted">USER MANAGEMENT</span>
+          <span className="text-[11px] font-bold tracking-[.14em] text-admin-muted">{t('userManagement')}</span>
           <h2 id="create-user-title" className="mb-1 mt-[7px] text-[23px] font-semibold tracking-tight">
-            {editing ? 'Edit user' : 'Create account'}
+            {editing ? t('editUser') : t('createAccount')}
           </h2>
           <p className="m-0 text-xs text-admin-ink">
             {editing
-              ? `Update @${user.username}’s profile.`
-              : 'Add a student or teacher account to LearnHub.'}
+              ? t('updateUserProfile', { username: user.username })
+              : t('addAccountDescription')}
           </p>
         </div>
         <button
           type="button"
           disabled={busy}
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t('close')}
           className="h-8 w-8 cursor-pointer rounded-lg border-0 bg-admin-mist text-xl text-admin-muted"
         >
           ×
@@ -95,7 +97,7 @@ export default function UserDialog({ canChangeType, user, onClose, onSave }) {
         <UserFields user={user} canChangeType={canChangeType} form={form} update={update} />
         {error && (
           <p role="alert" className="mt-[14px] rounded-lg bg-red-100 px-3 py-2.5 text-[11px] text-red-800">
-            {error}
+            {tError(error, 'genericError')}
           </p>
         )}
         <div className="mt-6 flex justify-end gap-2 border-t border-admin-line pt-[17px]">
@@ -105,13 +107,13 @@ export default function UserDialog({ canChangeType, user, onClose, onSave }) {
             onClick={onClose}
             className="min-h-[35px] cursor-pointer rounded-lg border border-admin-line bg-white px-[13px] text-[11px] font-semibold text-admin-navy transition hover:border-admin-line hover:bg-admin-canvas"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             disabled={busy}
             className="min-h-[35px] cursor-pointer rounded-lg border border-admin-blue bg-admin-blue px-[13px] text-[11px] font-semibold text-white transition hover:border-blue-700 hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60"
           >
-            {busy ? 'Saving…' : editing ? 'Save changes' : 'Create account'}
+            {busy ? t('savingEllipsis') : editing ? t('saveChanges') : t('createAccount')}
           </button>
         </div>
       </form>

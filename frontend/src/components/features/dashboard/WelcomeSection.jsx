@@ -1,10 +1,12 @@
+import { useLanguage } from '../../../context/LanguageContext'
 function WelcomeSection({ user }) {
-  const displayName = user?.firstName || user?.username || 'Student'
+  const { t } = useLanguage()
+  const displayName = user?.firstName || user?.username || t('student')
 
   return (
     <section className="welcome-section">
-      <h1>Hello, {displayName}</h1>
-      <p>Pick up where you left off or find something new.</p>
+      <h1>{t('hello')}, {displayName}</h1>
+      <p>{t('welcomeMessage')}</p>
     </section>
   )
 }

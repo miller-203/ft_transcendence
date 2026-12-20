@@ -32,7 +32,9 @@
 .profile-activity-sidebar
 {
 	flex: 0 0 300px;
-	padding: 24px 20px 24px 0;
+	padding-block: 24px;
+	padding-inline-start: 0;
+	padding-inline-end: 20px;
 }
 
 @media (max-width: 850px)
@@ -178,7 +180,7 @@
 	height: 10px;
 	border-radius: 50%;
 	display: inline-block;
-	margin-right: 4px;
+	margin-inline-end: 4px;
 }
 
 .dot-on
@@ -304,7 +306,7 @@
 		flex-direction: row;
 		flex-wrap: wrap;
 		align-items: center;
-		border-right: 0;
+		border-inline-end: 0;
 		border-bottom: 1px solid #e4e6ef;
 	}
 
