@@ -2,9 +2,9 @@
 
 .student-home {
   min-height: 100vh;
-  background: #FAF9F5;
-  color: #151633;
-  font-family: Inter, system-ui, sans-serif;
+  background: var(--ds-color-dashboard-canvas);
+  color: var(--ds-color-learning-ink);
+  font-family: var(--ds-font-body);
 }
 
 /* Header */
@@ -12,8 +12,8 @@
 .app-header {
   min-height: 68px;
   padding: 12px 32px;
-  background: #fff;
-  border-bottom: 1px solid #E4E6EF;
+  background: var(--ds-color-surface);
+  border-bottom: 1px solid var(--ds-color-learning-border);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -24,9 +24,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #151633;
+  color: var(--ds-color-learning-ink);
   text-decoration: none;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--ds-font-display);
   font-size: 21px;
   font-weight: 700;
 }
@@ -37,7 +37,7 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #4338CA;
+  background: var(--ds-color-learning-primary);
   color: white;
 }
 
@@ -50,8 +50,8 @@
   gap: 10px;
   padding: 0 12px;
   margin-left: 24px;
-  background: #FAF9F5;
-  border: 1px solid #E4E6EF;
+  background: var(--ds-color-dashboard-canvas);
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 10px;
 }
 
@@ -73,7 +73,7 @@
 .header-actions button {
   border: 0;
   background: transparent;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   cursor: pointer;
   font: inherit;
 }
@@ -92,7 +92,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #4338CA;
+  background: var(--ds-color-learning-primary);
   color: white;
   font-size: 10px;
 }
@@ -103,7 +103,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #C7D2FE;
+  background: var(--ds-color-chart-tint);
   font-weight: 700;
 }
 
@@ -121,7 +121,7 @@
   flex: 0 0 232px;
   padding: 24px 16px;
   background: white;
-  border-right: 1px solid #E4E6EF;
+  border-right: 1px solid var(--ds-color-learning-border);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -130,7 +130,7 @@
 .sidebar-label {
   padding: 0 12px;
   margin-bottom: 12px;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -143,34 +143,34 @@
   align-items: center;
   gap: 12px;
   border-radius: 9px;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   text-decoration: none;
   font-size: 14px;
 }
 
 .nav-item.active {
-  background: #EEF0FF;
-  color: #4338CA;
+  background: var(--ds-color-learning-active);
+  color: var(--ds-color-learning-primary);
   font-weight: 600;
 }
 
 .switch-views {
   margin-top: auto;
   padding-top: 24px;
-  border-top: 1px solid #E4E6EF;
+  border-top: 1px solid var(--ds-color-learning-border);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .switch-views p {
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .switch-views a {
-  color: #4338CA;
+  color: var(--ds-color-learning-primary);
   font-size: 13px;
   text-decoration: none;
 }
@@ -188,12 +188,12 @@
 
 .welcome-section h1 {
   margin: 0 0 8px;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--ds-font-display);
   font-size: 30px;
 }
 
 .welcome-section p {
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 14px;
 }
 
@@ -210,7 +210,7 @@
 .browse-section h2,
 .activity-card h2 {
   margin: 0;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--ds-font-display);
   font-size: 19px;
 }
 
@@ -225,7 +225,7 @@
   display: flex;
   flex-direction: column;
   background: white;
-  border: 1px solid #E4E6EF;
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 14px;
 }
 
@@ -241,7 +241,7 @@
   padding: 5px 10px;
   border-radius: 999px;
   background: white;
-  color: #151633;
+  color: var(--ds-color-learning-ink);
   font-size: 12px;
   font-weight: 600;
 }
@@ -257,7 +257,7 @@
 
 .resume-info p {
   margin-bottom: 12px;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 13px;
 }
 
@@ -265,19 +265,19 @@
   height: 7px;
   overflow: hidden;
   border-radius: 10px;
-  background: #E4E6EF;
+  background: var(--ds-color-learning-border);
 }
 
 .progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: #4338CA;
+  background: var(--ds-color-learning-primary);
 }
 
 .progress-label {
   display: block;
   margin-top: 7px;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
 }
 
@@ -307,10 +307,10 @@
   width: 100%;
   height: 44px;
   padding: 0 10px;
-  border: 1px solid #B9BCD3;
+  border: 1px solid var(--ds-color-learning-border-strong);
   border-radius: 10px;
   background: white;
-  color: #151633;
+  color: var(--ds-color-learning-ink);
   font: inherit;
   font-size: 14px;
 }
@@ -318,10 +318,10 @@
 .reset-button {
   height: 44px;
   padding: 0 18px;
-  border: 1px solid #B9BCD3;
+  border: 1px solid var(--ds-color-learning-border-strong);
   border-radius: 10px;
   background: white;
-  color: #151633;
+  color: var(--ds-color-learning-ink);
   cursor: pointer;
 }
 
@@ -338,7 +338,7 @@
   display: flex;
   flex-direction: column;
   background: white;
-  border: 1px solid #E4E6EF;
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 16px;
 }
 
@@ -359,13 +359,13 @@
 
 .course-info h3 {
   margin: 0;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--ds-font-display);
   font-size: 18px;
   line-height: 1.25;
 }
 
 .course-info p {
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -377,7 +377,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
 }
 
@@ -394,16 +394,16 @@
   min-width: 44px;
   height: 44px;
   padding: 0 10px;
-  border: 1px solid #D5D8E8;
+  border: 1px solid var(--ds-color-slate-border);
   border-radius: 10px;
   background: white;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   cursor: pointer;
 }
 
 .pagination button.current-page {
-  border-color: #4338CA;
-  background: #4338CA;
+  border-color: var(--ds-color-learning-primary);
+  background: var(--ds-color-learning-primary);
   color: white;
 }
 
@@ -430,7 +430,7 @@
   flex-direction: column;
   gap: 12px;
   background: white;
-  border: 1px solid #E4E6EF;
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 16px;
 }
 
@@ -447,7 +447,7 @@
 
 .activity-heading a,
 .text-button {
-  color: #4338CA;
+  color: var(--ds-color-learning-primary);
   font-size: 12px;
   text-decoration: none;
 }
@@ -479,7 +479,7 @@
 }
 
 .notification-item span:not(.notification-dot) {
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
 }
 
@@ -497,8 +497,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #151633;
-  font-family: 'Space Grotesk', sans-serif;
+  color: var(--ds-color-learning-ink);
+  font-family: var(--ds-font-display);
   font-weight: 700;
   font-size: 14px;
 }
@@ -524,13 +524,13 @@
 }
 
 .friend-info span {
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
 }
 
 .friend-request {
   padding-top: 12px;
-  border-top: 1px solid #E4E6EF;
+  border-top: 1px solid var(--ds-color-learning-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -567,14 +567,14 @@
 
 .accept-button {
   border: 0;
-  background: #4338CA;
+  background: var(--ds-color-learning-primary);
   color: white;
 }
 
 .decline-button {
-  border: 1px solid #B9BCD3;
+  border: 1px solid var(--ds-color-learning-border-strong);
   background: white;
-  color: #151633;
+  color: var(--ds-color-learning-ink);
 }
 
 /* Footer */
@@ -582,7 +582,7 @@
 .app-footer {
   min-height: 54px;
   padding: 16px 32px;
-  border-top: 1px solid #E4E6EF;
+  border-top: 1px solid var(--ds-color-learning-border);
   background: white;
   display: flex;
   justify-content: center;
@@ -590,7 +590,7 @@
 }
 
 .app-footer a {
-  color: #4338CA;
+  color: var(--ds-color-learning-primary);
   font-size: 13px;
   text-decoration: none;
 }
@@ -653,7 +653,7 @@
   .sidebar {
     padding: 12px;
     border-right: 0;
-    border-bottom: 1px solid #E4E6EF;
+    border-bottom: 1px solid var(--ds-color-learning-border);
     flex-direction: row;
     flex-wrap: wrap;
   }
@@ -733,7 +733,7 @@
     flex-wrap: wrap;
     align-items: center;
     border-right: 0;
-    border-bottom: 1px solid #E4E6EF;
+    border-bottom: 1px solid var(--ds-color-learning-border);
   }
 
   .student-home .dashboard-layout > .sidebar .sidebar-label {

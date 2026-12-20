@@ -1,7 +1,7 @@
 .profile-shell
 {
 	min-height: calc(100svh - 72px);
-	background: #f4f6fa;
+	background: var(--ds-color-canvas);
 	padding: 28px 16px;
 }
 
@@ -12,7 +12,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 18px;
-	color: #102342;
+	color: var(--ds-color-brand-dark);
 }
 
 .profile-dashboard-shell
@@ -59,7 +59,7 @@
 
 .profile-back
 {
-	color: #225bd6;
+	color: var(--ds-color-brand);
 	font-weight: 600;
 	text-decoration: none;
 }
@@ -71,8 +71,8 @@
 
 .profile-card
 {
-	background: #ffffff;
-	border: 1px solid #dbe2ed;
+	background: var(--ds-color-surface);
+	border: 1px solid var(--ds-color-border);
 	border-radius: 16px;
 	padding: 20px;
 	box-shadow: 0 2px 8px rgba(16, 35, 66, 0.05);
@@ -84,8 +84,8 @@
 	height: 64px;
 	border-radius: 50%;
 	object-fit: cover;
-	background: #e4efff;
-	border: 2px solid #225bd6;
+	background: var(--ds-color-brand-soft);
+	border: 2px solid var(--ds-color-brand);
 }
 
 .profile-row
@@ -101,15 +101,15 @@
 {
 	margin: 2px 0;
 	font-size: 14px;
-	color: #52637b;
+	color: var(--ds-color-muted);
 }
 
 .profile-bio
 {
 	margin: 14px 0 0;
 	padding-top: 12px;
-	border-top: 1px solid #edf1f7;
-	color: #243653;
+	border-top: 1px solid var(--ds-color-neutral-soft);
+	color: var(--ds-color-admin-ink);
 }
 
 .profile-grow
@@ -121,45 +121,45 @@
 .profile-input
 {
 	padding: 9px 12px;
-	border: 1px solid #dbe2ed;
+	border: 1px solid var(--ds-color-border);
 	border-radius: 10px;
-	background: #f4f6fa;
-	color: #102342;
+	background: var(--ds-color-canvas);
+	color: var(--ds-color-brand-dark);
 }
 
 .profile-input:focus
 {
 	outline: none;
-	border-color: #225bd6;
-	background: #ffffff;
+	border-color: var(--ds-color-brand);
+	background: var(--ds-color-surface);
 }
 
 .profile-btn
 {
 	padding: 8px 16px;
-	border: 1px solid #225bd6;
+	border: 1px solid var(--ds-color-brand);
 	border-radius: 10px;
-	background: #225bd6;
-	color: #ffffff;
+	background: var(--ds-color-brand);
+	color: var(--ds-color-surface);
 	font-weight: 600;
 	cursor: pointer;
 }
 
 .profile-btn:hover
 {
-	background: #184ab6;
+	background: var(--ds-color-brand-hover);
 }
 
 .profile-btn-light
 {
-	background: #e4efff;
-	color: #184ab6;
-	border-color: #dbe2ed;
+	background: var(--ds-color-brand-soft);
+	color: var(--ds-color-brand-hover);
+	border-color: var(--ds-color-border);
 }
 
 .profile-btn-light:hover
 {
-	background: #dbe2ed;
+	background: var(--ds-color-border);
 }
 
 .profile-item
@@ -169,7 +169,7 @@
 	align-items: center;
 	gap: 10px;
 	padding: 10px 0;
-	border-top: 1px solid #edf1f7;
+	border-top: 1px solid var(--ds-color-neutral-soft);
 }
 
 .dot
@@ -183,12 +183,12 @@
 
 .dot-on
 {
-	background: #10b981;
+	background: var(--ds-color-online);
 }
 
 .dot-off
 {
-	background: #94a3b8;
+	background: var(--ds-color-offline);
 }
 
 .profile-error
@@ -196,8 +196,8 @@
 	margin: 0;
 	padding: 10px 14px;
 	border-radius: 10px;
-	background: #fef2f2;
-	color: #b91c1c;
+	background: var(--ds-color-danger-soft);
+	color: var(--ds-color-danger);
 }
 
 .profile-success
@@ -205,8 +205,8 @@
 	margin: 0;
 	padding: 10px 14px;
 	border-radius: 10px;
-	background: #ecfdf5;
-	color: #047857;
+	background: var(--ds-color-online-soft);
+	color: var(--ds-color-online-ink);
 }
 
 .profile-modal-backdrop
@@ -231,9 +231,9 @@
 	flex-direction: column;
 	gap: 16px;
 	padding: 24px;
-	border: 1px solid #dbe2ed;
+	border: 1px solid var(--ds-color-border);
 	border-radius: 18px;
-	background: #fff;
+	background: var(--ds-color-surface);
 	box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
 }
 
@@ -257,8 +257,8 @@
 	height: 36px;
 	border: 0;
 	border-radius: 9px;
-	background: #f4f6fa;
-	color: #243653;
+	background: var(--ds-color-canvas);
+	color: var(--ds-color-admin-ink);
 	font-size: 24px;
 	cursor: pointer;
 }
@@ -268,7 +268,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
-	color: #243653;
+	color: var(--ds-color-admin-ink);
 	font-size: 13px;
 	font-weight: 600;
 }
@@ -305,7 +305,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		border-right: 0;
-		border-bottom: 1px solid #e4e6ef;
+		border-bottom: 1px solid var(--ds-color-learning-border);
 	}
 
 	.profile-dashboard-layout > .sidebar .sidebar-label

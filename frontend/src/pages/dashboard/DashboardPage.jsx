@@ -31,7 +31,7 @@ export default function DashboardPage({ user, signOut }) {
 
         <main className="main-content">
 
-          {/* <WelcomeSection user={user} /> */}
+          <WelcomeSection user={user} />
 
           <BrowseCourses
             onSelectCourse={(course) => navigate(`/learn/${course.id}`)}

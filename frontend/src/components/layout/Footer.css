@@ -1,8 +1,8 @@
 .app-footer {
   min-height: 54px;
   padding: 16px 32px;
-  border-top: 1px solid #e4e6ef;
-  background: #fff;
+  border-top: 1px solid var(--ds-color-learning-border);
+  background: var(--ds-color-surface);
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -10,7 +10,7 @@
 }
 
 .app-footer a {
-  color: #4338ca;
+  color: var(--ds-color-learning-primary);
   font-size: 13px;
   text-decoration: none;
 }
