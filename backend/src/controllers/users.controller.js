@@ -1,16 +1,9 @@
 const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword } = require("../services/users.service");
 const { z } = require("zod");
 const { heartbeat } = require("../services/presence.service");
+const { profileUpdateSchema } = require("../validators/authSchemas");
 
 const uuidSchema = z.string().uuid();
-const presetAvatars = Array.from({ length: 8 }, (_, index) => `/avatars/avatar-${index + 1}.svg`);
-const profileUpdateSchema = z.object({
-    firstName: z.string().trim().min(1).max(100).optional(),
-    lastName: z.string().trim().min(1).max(100).optional(),
-    username: z.string().trim().min(3).max(10).regex(/^[a-zA-Z0-9_]+$/).transform((value) => value.toLowerCase()).optional(),
-    bio: z.string().trim().max(2000).nullable().optional(),
-    avatar: z.enum(presetAvatars).nullable().optional(),
-}).strict().refine((data) => Object.keys(data).length > 0, "Provide at least one profile field");
 const passwordUpdateSchema = z.object({
     oldPassword: z.string().min(1),
     newPassword: z.string().min(8).refine((value) => Buffer.byteLength(value, "utf8") <= 72),

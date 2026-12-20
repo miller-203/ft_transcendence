@@ -114,21 +114,10 @@ export default function RegisterForm({ onSuccess }) {
             onChange={update}
             placeholder="At least 8 characters"
           />
-          <div className="col-span-2 flex flex-col gap-1">
-            <label className={labelClass} htmlFor="type">
-              I want to
-            </label>
-            <select
-              className={`${inputClass} bg-white`}
-              id="type"
-              name="type"
-              value={form.type}
-              onChange={update}
-            >
-              <option value="STUDENT">Learn as a student</option>
-              <option value="TEACHER">Teach as an instructor</option>
-            </select>
-          </div>
+          <input type="hidden" name="type" value="STUDENT" />
+          <p className="col-span-2 text-[11px] text-admin-muted">
+            New accounts start as student accounts. An administrator can assign teacher access.
+          </p>
 
           <div className="col-span-2 text-xs text-admin-ink">
             <div className="flex items-center gap-2">

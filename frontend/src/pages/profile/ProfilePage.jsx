@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { adminRequest } from "../../api/admin";
 import { fetchProfile, updateProfile, fetchFriends, fetchAllUsers, addFriend, removeFriend } from "../../api/profileApi";
+import { firstSchemaError, profileSchema } from "../../utils/schemas/auth";
 import "./ProfilePage.css";
 
 export default function ProfilePage({ user, profileId })
@@ -59,14 +60,14 @@ export default function ProfilePage({ user, profileId })
 		e.preventDefault();
 		setError("");
 		setSuccess("");
-		if (!form.firstName.trim() || !form.lastName.trim() || !form.username.trim())
-		{
-			setError("First name, last name, and username are required");
+		const parsed = profileSchema.safeParse(form);
+		if (!parsed.success) {
+			setError(firstSchemaError(parsed.error));
 			return;
 		}
 		try
 		{
-			const updated = await updateProfile(user.id, form);
+			const updated = await updateProfile(parsed.data);
 			setProfile(updated);
 			setSuccess("Profile updated");
 		}
@@ -138,12 +139,12 @@ export default function ProfilePage({ user, profileId })
 					<form className="profile-card" onSubmit={handleSaveProfile}>
 						<h3>Edit Profile</h3>
 						<div className="profile-row">
-							<input className="profile-input" placeholder="First name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required />
-							<input className="profile-input" placeholder="Last name" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} required />
-							<input className="profile-input" placeholder="Username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required />
+							<input className="profile-input" placeholder="First name" maxLength={100} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} required />
+							<input className="profile-input" placeholder="Last name" maxLength={100} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} required />
+							<input className="profile-input" placeholder="Username" minLength={3} maxLength={10} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required />
 						</div>
 						<div className="profile-row">
-							<input className="profile-input" style={{ flex: 1 }} placeholder="Bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+							<input className="profile-input" style={{ flex: 1 }} placeholder="Bio" maxLength={2000} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
 							<button className="profile-btn" type="submit">Save Changes</button>
 						</div>
 					</form>

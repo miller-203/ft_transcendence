@@ -20,8 +20,8 @@ export function fetchProfile(userId) {
   return userRequest(`/profile/${userId}`)
 }
 
-export function updateProfile(userId, payload) {
-  return userRequest(`/profile/${userId}`, {
+export function updateProfile(payload) {
+  return userRequest('/profile', {
     method: 'PATCH',
     body: JSON.stringify(payload),
   })
