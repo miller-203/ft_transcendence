@@ -1,5 +1,6 @@
 import { useLanguage } from '../../../context/LanguageContext'
 import LoginChart from './LoginChart'
+import Card from '../../ui/Card'
 
 const panelClass =
   'min-w-0 rounded-[11px] border border-admin-line bg-white p-[21px] transition shadow-sm hover:shadow-md max-[700px]:p-4'
@@ -13,7 +14,7 @@ const textButtonClass =
 
 function MetricCard({ label, value, note, icon }) {
   return (
-    <article className="relative rounded-[11px] border px-4 py-3 transition shadow-sm hover:shadow-md border-admin-line bg-white text-admin-navy">
+    <Card as="article" padding="compact" className="relative !py-3 text-admin-navy">
       <div className="flex items-center justify-between text-xs font-medium max-[700px]:text-[11px] text-admin-ink">
         <span>{label}</span>
         <span className="absolute end-4 top-1/2 -translate-y-1/2 grid h-[31px] w-[31px] place-items-center rounded-lg border text-base max-[700px]:h-[26px] max-[700px]:w-[26px] max-[700px]:text-[13px] border-blue-200 bg-admin-tint text-admin-accent">
@@ -24,7 +25,7 @@ function MetricCard({ label, value, note, icon }) {
         {value ?? '—'}
       </strong>
       <span className="mt-1 block text-[11px] max-[700px]:text-[11px] text-admin-muted">{note}</span>
-    </article>
+    </Card>
   )
 }
 

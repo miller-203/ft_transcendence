@@ -14,29 +14,29 @@ function LegalArtwork({ privacy }) {
     >
       <defs>
         <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#71afff" />
-          <stop offset=".6" stopColor="#225bd6" />
-          <stop offset="1" stopColor="#163b92" />
+          <stop stopColor="var(--ds-color-illustration-blue-light)" />
+          <stop offset=".6" stopColor="var(--ds-color-brand)" />
+          <stop offset="1" stopColor="var(--ds-color-illustration-navy-dark)" />
         </linearGradient>
       </defs>
-      <circle cx="140" cy="100" r="92" fill="#d3e5ff" />
+      <circle cx="140" cy="100" r="92" fill="var(--ds-color-illustration-blue-pale)" />
       <ellipse
         cx="140"
         cy="100"
         rx="139"
         ry="55"
         transform="rotate(-22 140 100)"
-        stroke="#77a8f1"
+        stroke="var(--ds-color-illustration-blue)"
         strokeDasharray="4 6"
       />
       <g transform="rotate(10 140 100)" className="drop-shadow-lg">
         {privacy ? (
           <>
-            <path d="M140 22Q103 47 67 49v47q0 55 73 89 73-34 73-89V49q-36-2-73-27Z" fill="#173f9b" />
+            <path d="M140 22Q103 47 67 49v47q0 55 73 89 73-34 73-89V49q-36-2-73-27Z" fill="var(--ds-color-illustration-navy)" />
             <path d="M140 15Q103 40 67 42v47q0 55 73 89 73-34 73-89V42q-36-2-73-27Z" fill="url(#cover)" />
             <path
               d="M140 30Q111 49 80 53v36q0 44 60 74 60-30 60-74V53q-31-4-60-23Z"
-              stroke="#fff"
+              stroke="var(--ds-color-surface)"
               strokeOpacity=".55"
               strokeWidth="2"
             />
@@ -56,21 +56,21 @@ function LegalArtwork({ privacy }) {
               width="115"
               height="152"
               rx="13"
-              fill="#173f9b"
+              fill="var(--ds-color-illustration-navy)"
               transform="rotate(-19 125 107)"
             />
             <path d="M95 18h78l32 32v111q0 13-13 13H95q-13 0-13-13V31q0-13 13-13Z" fill="url(#cover)" />
-            <path d="M173 18v22q0 10 10 10h22" fill="#bcdcff" />
+            <path d="M173 18v22q0 10 10 10h22" fill="var(--ds-color-illustration-blue-mid)" />
             <path
               d="M106 60h35m-35 24h73m-73 19h73m-73 19h46"
-              stroke="#fff"
+              stroke="var(--ds-color-surface)"
               strokeWidth="7"
               strokeLinecap="round"
             />
             <circle cx="192" cy="148" r="29" fill="white" />
             <path
               d="m180 148 8 8 16-17"
-              stroke="#225bd6"
+              stroke="var(--ds-color-brand)"
               strokeWidth="6"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -80,9 +80,9 @@ function LegalArtwork({ privacy }) {
       </g>
       <path
         d="M47 32q2 14 14 15-12 2-14 15-2-13-14-15 12-1 14-15M231 132q1 12 12 13-11 1-12 13-2-12-12-13 10-1 12-13"
-        fill="#225bd6"
+        fill="var(--ds-color-brand)"
       />
-      <circle cx="235" cy="40" r="5" fill="#84aff7" />
+      <circle cx="235" cy="40" r="5" fill="var(--ds-color-illustration-blue-bright)" />
     </svg>
   )
 }

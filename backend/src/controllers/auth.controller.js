@@ -8,12 +8,12 @@ const { prisma } = require("../config/prisma");
 function googleConfig() {
     const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET } = process.env;
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !SESSION_SECRET || SESSION_SECRET.length < 32) return null;
-    const callbackUrl = process.env.GOOGLE_CALLBACK_URL || "http://localhost:8000/api/auth/google/callback";
+    const callbackUrl = process.env.GOOGLE_CALLBACK_URL || "https://localhost/api/auth/google/callback";
     return { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET, callbackUrl };
 }
 
 function frontendCallbackUrl() {
-    const frontendOrigin = (process.env.FRONTEND_URL || "http://localhost:5173").split(",")[0].trim();
+    const frontendOrigin = (process.env.FRONTEND_URL || "https://localhost").split(",")[0].trim();
     return new URL("/auth/callback", frontendOrigin);
 }
 

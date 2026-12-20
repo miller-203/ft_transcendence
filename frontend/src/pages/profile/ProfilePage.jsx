@@ -173,6 +173,7 @@ export default function ProfilePage({ user, profileId })
 		return (
 			<main className="profile-shell">
 				<div className="profile-page">
+					{profileId && <Link className="profile-back" to="/admin" state={{ adminTab: "Users" }}>← Back to users</Link>}
 					{error && <p className="profile-error">{tError(error, 'profileError')}</p>}
 					{!error && <p className="profile-muted">{t('loadingProfile')}</p>}
 				</div>

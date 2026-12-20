@@ -1,24 +1,8 @@
-@font-face {
-  font-family: 'Teacher Inter';
-  src: url('../fonts/teacher-inter.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Teacher Space Grotesk';
-  src: url('../fonts/teacher-space-grotesk.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-}
-
 .teacher-dashboard {
   min-height: 100vh;
-  background: #F6F7FB;
-  color: #151633;
-  font-family: 'Teacher Inter', Inter, system-ui, sans-serif;
+  background: var(--ds-color-learning-canvas);
+  color: var(--ds-color-learning-ink);
+  font-family: var(--ds-font-body);
   display: flex;
   flex-direction: column;
 }
@@ -28,8 +12,8 @@
 .teacher-header {
   min-height: 68px;
   padding: 12px 32px;
-  background: #fff;
-  border-bottom: 1px solid #E4E6EF;
+  background: var(--ds-color-surface);
+  border-bottom: 1px solid var(--ds-color-learning-border);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -39,18 +23,18 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #151633;
+  color: var(--ds-color-learning-ink);
   text-decoration: none;
   font-weight: 700;
-  font-family: 'Teacher Space Grotesk', 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--ds-font-display);
   font-size: 22px;
 }
 
 .teacher-header .brand-icon {
   display: grid;
   place-items: center;
-  background: #4338CA;
-  color: #fff;
+  background: var(--ds-color-learning-primary);
+  color: var(--ds-color-surface);
   width: 36px;
   height: 36px;
   border-radius: 9px;
@@ -66,8 +50,8 @@
 .teacher-header .teacher-view {
   padding: 6px 12px;
   border-radius: 999px;
-  background: #CCFBF1;
-  color: #0F766E;
+  background: var(--ds-color-learning-success-soft);
+  color: var(--ds-color-learning-success);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -81,15 +65,15 @@
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  background: #99F6E4;
-  color: #134E4A;
-  font-family: 'Teacher Space Grotesk', 'Space Grotesk', system-ui, sans-serif;
+  background: var(--ds-color-learning-success-highlight);
+  color: var(--ds-color-learning-success-ink);
+  font-family: var(--ds-font-display);
   font-size: 16px;
   text-decoration: none;
 }
 
 .teacher-header a:focus-visible {
-  outline: 2px solid #4338CA;
+  outline: 2px solid var(--ds-color-learning-primary);
   outline-offset: 3px;
 }
 
@@ -121,7 +105,7 @@
 
 .teacher-main-content h1 {
   margin: 0;
-  font-family: 'Teacher Space Grotesk', 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--ds-font-display);
   font-weight: 700;
   font-size: 32px;
 }
@@ -144,7 +128,7 @@
 
 .teacher-section-heading p {
   margin: 0;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 15px;
 }
 
@@ -153,8 +137,8 @@
   padding: 0 20px;
   border: 0;
   border-radius: 10px;
-  background: #4338CA;
-  color: #fff;
+  background: var(--ds-color-learning-primary);
+  color: var(--ds-color-surface);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -163,26 +147,26 @@
 }
 
 .teacher-primary-button:hover {
-  background: #2E259B;
+  background: var(--ds-color-learning-primary-hover);
 }
 
 .teacher-primary-button:focus-visible {
-  outline: 2px solid #4338CA;
+  outline: 2px solid var(--ds-color-learning-primary);
   outline-offset: 3px;
 }
 
 .teacher-dashboard .teacher-sidebar {
   flex: 0 0 232px;
   padding: 24px 16px;
-  background: #fff;
-  border-inline-end: 1px solid #E4E6EF;
+  background: var(--ds-color-surface);
+  border-right: 1px solid var(--ds-color-learning-border);
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
 .teacher-sidebar .sidebar-label {
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
   margin-bottom: 0;
   padding: 0 12px 8px;
@@ -200,37 +184,37 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #3B3D5C;
+  color: var(--ds-color-learning-text);
   font-size: 15px;
   text-align: start;
   cursor: pointer;
 }
 
 .teacher-sidebar .nav-item.active {
-  background: #EEF0FF;
-  color: #312E81;
+  background: var(--ds-color-learning-active);
+  color: var(--ds-color-learning-primary-dark);
   font-weight: 600;
 }
 
 .teacher-sidebar .nav-item:hover:not(.active) {
-  background: #F6F7FB;
+  background: var(--ds-color-learning-canvas);
 }
 
 .teacher-sidebar .teacher-signout {
-  color: #B91C1C;
+  color: var(--ds-color-danger);
 }
 
 .teacher-sidebar .teacher-ownership-note {
   margin-top: 24px;
-  border-top: 1px solid #E4E6EF;
+  border-top: 1px solid var(--ds-color-learning-border);
   padding: 16px 12px 0;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .teacher-sidebar :is(a, button):focus-visible {
-  outline: 2px solid #4338CA;
+  outline: 2px solid var(--ds-color-learning-primary);
   outline-offset: 2px;
 }
 
@@ -252,8 +236,8 @@
   .teacher-dashboard .teacher-sidebar {
     flex: 0 0 auto;
     padding: 12px;
-    border-inline-end: 0;
-    border-bottom: 1px solid #E4E6EF;
+    border-right: 0;
+    border-bottom: 1px solid var(--ds-color-learning-border);
     flex-direction: row;
     flex-wrap: wrap;
   }
@@ -281,8 +265,8 @@
 
 /* My courses table */
 .teacher-courses-card {
-  background: #fff;
-  border: 1px solid #E4E6EF;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -300,8 +284,8 @@
 }
 
 .teacher-courses-table thead {
-  background: #F6F7FB;
-  color: #52557A;
+  background: var(--ds-color-learning-canvas);
+  color: var(--ds-color-learning-muted);
 }
 
 .teacher-courses-table th {
@@ -311,7 +295,7 @@
 
 .teacher-courses-table td {
   padding: 14px 12px;
-  border-top: 1px solid #E4E6EF;
+  border-top: 1px solid var(--ds-color-learning-border);
   vertical-align: middle;
 }
 
@@ -336,7 +320,7 @@
 }
 
 .teacher-course-level {
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
   text-transform: capitalize;
 }
@@ -349,12 +333,12 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #3B3D5C;
+  color: var(--ds-color-learning-text);
   cursor: pointer;
 }
 
 .teacher-course-delete {
-  color: #B91C1C;
+  color: var(--ds-color-danger);
 }
 
 .teacher-course-action:disabled {
@@ -363,16 +347,16 @@
 }
 
 .teacher-course-action:not(:disabled):hover {
-  background: #F6F7FB;
+  background: var(--ds-color-learning-canvas);
 }
 
 .teacher-courses-message {
   padding: 24px;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
 }
 
 .teacher-courses-error {
-  color: #B91C1C;
+  color: var(--ds-color-danger);
 }
 
 .teacher-count-warning {
@@ -381,21 +365,21 @@
   align-items: center;
   gap: 12px;
   padding: 12px 20px;
-  border-top: 1px solid #E4E6EF;
-  color: #52557A;
+  border-top: 1px solid var(--ds-color-learning-border);
+  color: var(--ds-color-learning-muted);
   font-size: 13px;
 }
 
 .teacher-retry-button {
   padding: 8px 12px;
-  color: #4338CA;
+  color: var(--ds-color-learning-primary);
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .teacher-courses-card button:focus-visible {
-  outline: 2px solid #4338CA;
+  outline: 2px solid var(--ds-color-learning-primary);
   outline-offset: -2px;
 }
 
@@ -404,8 +388,8 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: #fff;
-  border: 1px solid #E4E6EF;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 16px;
   padding: 24px;
 }
@@ -425,16 +409,16 @@
   width: 100%;
   height: 48px;
   padding: 0 14px;
-  border: 1px solid #B9BCD3;
+  border: 1px solid var(--ds-color-learning-border-strong);
   border-radius: 10px;
-  background: #fff;
-  color: #151633;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-learning-ink);
   font: 400 15px 'Teacher Inter', Inter, system-ui, sans-serif;
 }
 
 .teacher-form-field :is(input, select, textarea):focus,
 .teacher-form-actions button:focus-visible {
-  outline: 2px solid #4338CA;
+  outline: 2px solid var(--ds-color-learning-primary);
   outline-offset: 2px;
 }
 
@@ -443,17 +427,17 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
-  border-top: 1px solid #E4E6EF;
+  border-top: 1px solid var(--ds-color-learning-border);
   padding-top: 18px;
 }
 
 .teacher-secondary-button {
   height: 48px;
   padding: 0 20px;
-  border: 1px solid #B9BCD3;
+  border: 1px solid var(--ds-color-learning-border-strong);
   border-radius: 10px;
-  background: #fff;
-  color: #151633;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-learning-ink);
   font-weight: 500;
   font-size: 15px;
   cursor: pointer;
@@ -465,7 +449,7 @@
 }
 
 .teacher-form-error {
-  color: #B91C1C;
+  color: var(--ds-color-danger);
   font-size: 14px;
 }
 
@@ -477,8 +461,8 @@
   padding: 2px 0;
   border: 0;
   background: transparent;
-  color: #4338CA;
-  text-align: start;
+  color: var(--ds-color-learning-primary);
+  text-align: left;
   cursor: pointer;
 }
 
@@ -489,14 +473,14 @@
 
 .teacher-lessons-heading {
   margin: 0;
-  font-family: 'Teacher Space Grotesk', 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--ds-font-display);
   font-size: 22px;
   font-weight: 700;
 }
 
 .teacher-lessons-message {
   margin: 0;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 14px;
 }
 
@@ -515,7 +499,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid #E4E6EF;
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
@@ -540,7 +524,7 @@
 }
 
 .teacher-form-field input[readonly] {
-  background: #F6F7FB;
+  background: var(--ds-color-learning-canvas);
 }
 
 .teacher-lesson-row-actions {
@@ -557,26 +541,26 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #4338CA;
+  color: var(--ds-color-learning-primary);
   font-weight: 600;
   cursor: pointer;
 }
 
 .teacher-lesson-action:not(:disabled):hover {
-  background: #EEF0FF;
+  background: var(--ds-color-learning-active);
 }
 
 .teacher-lesson-action:focus-visible {
-  outline: 2px solid #4338CA;
+  outline: 2px solid var(--ds-color-learning-primary);
   outline-offset: 2px;
 }
 
 .teacher-lesson-delete {
-  color: #B91C1C;
+  color: var(--ds-color-danger);
 }
 
 .teacher-lesson-delete:not(:disabled):hover {
-  background: #FEF2F2;
+  background: var(--ds-color-danger-soft);
 }
 
 /* Lesson attachments */
@@ -598,16 +582,16 @@
   align-items: center;
   gap: 8px;
   padding: 24px 16px;
-  border: 2px dashed #B9BCD3;
+  border: 2px dashed var(--ds-color-learning-border-strong);
   border-radius: 12px;
-  background: #FAFAFD;
-  color: #4338CA;
+  background: var(--ds-color-learning-paper);
+  color: var(--ds-color-learning-primary);
   text-align: center;
 }
 
 .teacher-upload-zone p {
   margin: 0;
-  color: #151633;
+  color: var(--ds-color-learning-ink);
   font-size: 15px;
   font-weight: 500;
 }
@@ -617,21 +601,21 @@
   padding: 0 2px;
   border: 0;
   background: transparent;
-  color: #4338CA;
+  color: var(--ds-color-learning-primary);
   text-decoration: underline;
   font-weight: 600;
   cursor: pointer;
 }
 
 .teacher-upload-browse:focus-visible {
-  outline: 2px solid #4338CA;
+  outline: 2px solid var(--ds-color-learning-primary);
   outline-offset: 2px;
 }
 
 .teacher-upload-zone .teacher-upload-hint,
 .teacher-upload-hint {
   margin: 0;
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 13px;
   font-weight: 400;
 }
@@ -642,7 +626,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid #E4E6EF;
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 10px;
 }
 
@@ -653,8 +637,8 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: #EEF0FF;
-  color: #312E81;
+  background: var(--ds-color-learning-active);
+  color: var(--ds-color-learning-primary-dark);
   font-size: 11px;
   font-weight: 700;
 }
@@ -670,14 +654,14 @@
 }
 
 .teacher-attachment-info small {
-  color: #52557A;
+  color: var(--ds-color-learning-muted);
   font-size: 12px;
   font-weight: 400;
 }
 
 .teacher-upload-success {
   margin: 0;
-  color: #0F766E;
+  color: var(--ds-color-learning-success);
   font-size: 14px;
 }
 
@@ -696,9 +680,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 12px;
-  border: 1px solid #E4E6EF;
+  border: 1px solid var(--ds-color-learning-border);
   border-radius: 10px;
-  background: #FAFAFD;
+  background: var(--ds-color-learning-paper);
 }
 
 .teacher-attachment-preview h3 {

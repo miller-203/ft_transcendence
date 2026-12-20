@@ -1,7 +1,7 @@
 .api-shell
 {
 	min-height: calc(100svh - 72px);
-	background: #f4f6fa;
+	background: var(--ds-color-canvas);
 	padding: 28px 16px;
 }
 
@@ -12,8 +12,8 @@
 	display: flex;
 	flex-direction: column;
 	gap: 18px;
-	text-align: start;
-	color: #102342;
+	text-align: left;
+	color: var(--ds-color-brand-dark);
 }
 
 .public-api-page h1
@@ -33,22 +33,22 @@
 .public-api-page p
 {
 	margin: 6px 0;
-	color: #52637b;
+	color: var(--ds-color-muted);
 }
 
 .public-api-page code
 {
 	padding: 2px 6px;
 	border-radius: 6px;
-	background: #e4efff;
-	color: #184ab6;
+	background: var(--ds-color-brand-soft);
+	color: var(--ds-color-brand-hover);
 	font-size: 14px;
 }
 
 .api-card
 {
-	background: #ffffff;
-	border: 1px solid #dbe2ed;
+	background: var(--ds-color-surface);
+	border: 1px solid var(--ds-color-border);
 	border-radius: 16px;
 	padding: 20px;
 	box-shadow: 0 2px 8px rgba(16, 35, 66, 0.05);
@@ -66,33 +66,33 @@
 .api-input
 {
 	padding: 9px 12px;
-	border: 1px solid #dbe2ed;
+	border: 1px solid var(--ds-color-border);
 	border-radius: 10px;
-	background: #f4f6fa;
-	color: #102342;
+	background: var(--ds-color-canvas);
+	color: var(--ds-color-brand-dark);
 }
 
 .api-input:focus
 {
 	outline: none;
-	border-color: #225bd6;
-	background: #ffffff;
+	border-color: var(--ds-color-brand);
+	background: var(--ds-color-surface);
 }
 
 .api-btn
 {
 	padding: 8px 16px;
-	border: 1px solid #225bd6;
+	border: 1px solid var(--ds-color-brand);
 	border-radius: 10px;
-	background: #225bd6;
-	color: #ffffff;
+	background: var(--ds-color-brand);
+	color: var(--ds-color-surface);
 	font-weight: 600;
 	cursor: pointer;
 }
 
 .api-btn:hover
 {
-	background: #184ab6;
+	background: var(--ds-color-brand-hover);
 }
 
 .api-error
@@ -100,24 +100,23 @@
 	margin: 0;
 	padding: 10px 14px;
 	border-radius: 10px;
-	background: #fef2f2;
-	color: #b91c1c;
+	background: var(--ds-color-danger-soft);
+	color: var(--ds-color-danger);
 }
 
 .api-secret
 {
 	margin-top: 12px;
 	padding: 12px;
-	border: 1px solid #225bd6;
+	border: 1px solid var(--ds-color-brand);
 	border-radius: 10px;
-	background: #e4efff;
-	color: #102342;
+	background: var(--ds-color-brand-soft);
+	color: var(--ds-color-brand-dark);
 	word-break: break-all;
 }
 
 .api-secret code
 {
-	background: #ffffff;
-	border: 1px solid #dbe2ed;
+	background: var(--ds-color-surface);
+	border: 1px solid var(--ds-color-border);
 }
-.public-api-page code { direction: ltr; unicode-bidi: isolate; }

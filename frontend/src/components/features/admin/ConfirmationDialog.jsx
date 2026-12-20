@@ -1,6 +1,7 @@
 import { useLanguage } from '../../../context/LanguageContext'
 import { useState } from 'react'
 import Modal from '../../ui/Modal'
+import Button from '../../ui/Button'
 export default function ConfirmationDialog({ title, message, confirmLabel = 'Confirm', onClose, onConfirm }) {
   const { t, tr } = useLanguage()
   const [busy, setBusy] = useState(false)
@@ -17,12 +18,15 @@ export default function ConfirmationDialog({ title, message, confirmLabel = 'Con
       </h2>
       <p className="mt-2 text-sm leading-6 text-admin-muted">{tr(message)}</p>
       <div className="mt-6 flex justify-end gap-2 border-t border-admin-mist pt-4">
-        <button
+        <Button
           type="button"
           disabled={busy}
           onClick={onClose}
-          className="rounded-lg border border-admin-line px-4 py-2.5 text-sm font-semibold text-admin-navy transition hover:bg-admin-canvas"
+          variant="secondary"
         >
+          Cancel
+        </Button>
+        <Button
           {t('cancel')}
         </button>
         <button
@@ -32,7 +36,7 @@ export default function ConfirmationDialog({ title, message, confirmLabel = 'Con
             setBusy(true)
             onConfirm()
           }}
-          className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800"
+          variant="danger"
         >
           {tr(confirmLabel)}
         </button>
