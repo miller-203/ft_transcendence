@@ -98,7 +98,7 @@ async function deleteAccountById(req, res) {
     }
     catch (error) {
         if (error.code === "P2003") {
-            return res.status(409).json({ error: "Delete courses owned by this account before deleting it" });
+            return res.status(409).json({ error: "Related records are preventing this account from being deleted" });
         }
         console.error("Delete account error:", error);
 
@@ -140,6 +140,9 @@ async function addFriendById(req, res) {
     if (!isUuid(friendId)) {
         return res.status(400).json({ error: "Invalid user id" });
     }
+    if (friendId === req.user.id) {
+        return res.status(400).json({ error: "You cannot add yourself as a friend" });
+    }
 
     try {
         const user = await addFriend(req.user.id, friendId);
@@ -166,7 +169,10 @@ async function removeFriendById(req, res) {
     if (!isUuid(friendId)) {
         return res.status(400).json({ error: "Invalid user id" });
     }
-    
+    if (friendId === req.user.id) {
+        return res.status(400).json({ error: "You cannot remove yourself as a friend" });
+    }
+
     try {
         const user = await removeFriend(req.user.id, friendId);
 

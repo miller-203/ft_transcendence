@@ -122,15 +122,8 @@ async function changeType(userId, newType) {
 }
 
 async function deleteAccount(userId) {
-    const user = await prisma.user.findUnique({
-        where: { id: userId }
-    });
-    if (!user) return undefined;
-
-    await prisma.user.delete({
-        where: { id: userId }
-    });
-    return true;
+    const result = await prisma.user.deleteMany({ where: { id: userId } });
+    return result.count > 0;
 }
 
 async function editProfile(userId, profileData) {
