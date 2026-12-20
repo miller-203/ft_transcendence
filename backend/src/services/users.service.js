@@ -110,26 +110,27 @@ async function getAllUsersService({ page = 1, limit = 50 }) {
     return users.map(user => toPublicUser(user));
 }
 
-async function changeRole(userId, newRole) {
+async function changeType(userId, newType) {
     const user = await prisma.user.findUnique({
-        where: { id: Number(userId) }
+        where: { id: userId }
     });
     if (!user) return undefined;
 
     const updatedUser = await prisma.user.update({
-        where: { id: Number(userId) },
-        data: { role: newRole }
+        where: { id: userId },
+        data: { type: newType }
     });
+    return toPublicUser(updatedUser);
 }
 
 async function deleteAccount(userId) {
     const user = await prisma.user.findUnique({
-        where: { id: Number(userId) }
+        where: { id: userId }
     });
     if (!user) return undefined;
 
     await prisma.user.delete({
-        where: { id: Number(userId) }
+        where: { id: userId }
     });
 }
 
@@ -153,42 +154,18 @@ async function editProfile(userId, profileData) {
     return toPublicUser(updatedUser);
 }
 
-async function createReportById(reporterId, reportedId, reason, details="") {
-    const reporter = await prisma.user.findUnique({
-        where: { id: Number(reporterId) }
-    });
-    if (!reporter) return undefined;
-
-    const reported = await prisma.user.findUnique({
-        where: { id: Number(reportedId) }
-    });
-    if (!reported) return undefined;
-
-    const report = await prisma.report.create({
-        data: {
-            reporterId: Number(reporterId),
-            reportedId: Number(reportedId),
-            reason: reason.trim(),
-            details: details.trim(),
-            status: "PENDING"
-        }
-    });
-
-    return report;
-}
-
 async function updateUserPassword(userId, oldPassword, newPassword) {
     const user = await prisma.user.findUnique({
-        where: { id: Number(userId) }
+        where: { id: userId }
     });
     if (!user || !(await bcrypt.compare(oldPassword, user.password))) return undefined;
 
     const updatedUser = await prisma.user.update({
-        where: { id: Number(userId) },
+        where: { id: userId },
         data: { password: newPassword }
     });
 
     return toPublicUser(updatedUser);
 }
 
-module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile,createReportById, updateUserPassword};
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword};

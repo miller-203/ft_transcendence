@@ -1,16 +1,21 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeRole, deleteAccount, editProfile, createReportById, updateUserPassword } = require("../services/users.service");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword } = require("../services/users.service");
+const { z } = require("zod");
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidSchema = z.string().uuid();
+
+function isUuid(value) {
+    return uuidSchema.safeParse(value).success;
+}
 
 async function getProfileById(req, res) {
-    if (!req.user) {
-        return res.status(401).json({
-            error: "Unauthorized"
+    const userId = req.params.id;
+    if (!isUuid(userId)) {
+        return res.status(400).json({
+            error: "Invalid user id"
         });
     }
-
     try {
-        const user = await getUserProfile(req.params.id);
+        const user = await getUserProfile(userId);
 
         if (user === undefined) {
             return res.status(404).json({
@@ -29,10 +34,58 @@ async function getProfileById(req, res) {
     }
 }
 
+async function editProfileById(req, res) {
+    const userId = req.user.id;
+    if (!isUuid(userId)) {
+        return res.status(400).json({ error: "Invalid user id" });
+    }
+
+    try {
+        const updatedUser = await editProfile(userId, req.body);
+
+        if (!updatedUser) {
+            return res.status(404).json({
+                error: "Not found"
+            });
+        }
+
+        return res.status(200).json(updatedUser);
+    }
+    catch (error) {
+        console.error("Edit profile error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+async function deleteAccountById(req, res) {
+    const userId = req.user.id;
+    if (!isUuid(userId)) {
+        return res.status(400).json({
+            error: "Invalid user id"
+        });
+    }
+
+    try {
+        await deleteAccount(userId);
+
+        return res.status(200).json({ message: "Account deleted successfully" });
+    }
+    catch (error) {
+        console.error("Delete account error:", error);
+
+        return res.status(500).json({
+            error: "Internal Server Error"
+        });
+    }
+}
+
+
 async function getFriendById(req, res) {
     const userId = req.user?.id;
-    if (typeof userId !== "string" || !UUID_RE.test(userId))
-    {
+    if (!isUuid(userId)) {
         return res.status(400).json({ error: "Invalid user id" });
     }
 
@@ -58,8 +111,7 @@ async function getFriendById(req, res) {
 
 async function addFriendById(req, res) {
     const friendId = req.params.id;
-    if (typeof friendId !== "string" || !UUID_RE.test(friendId))
-    {
+    if (!isUuid(friendId)) {
         return res.status(400).json({ error: "Invalid user id" });
     }
 
@@ -85,11 +137,10 @@ async function addFriendById(req, res) {
 
 async function removeFriendById(req, res) {
     const friendId = req.params.id;
-    if (typeof friendId !== "string" || !UUID_RE.test(friendId))
-    {
+    if (!isUuid(friendId)) {
         return res.status(400).json({ error: "Invalid user id" });
     }
-
+    
     try {
         const user = await removeFriend(req.user.id, friendId);
 
@@ -131,95 +182,33 @@ async function getAllUsers(req, res) {
     }
 }
 
-async function changeRoleById(req, res) {
-    const userId = parseInt(req.params.id, 10);
-    if (isNaN(userId) || userId <= 0) {
+async function changeTypeById(req, res) {
+    const userId = req.user.id;
+    if (!isUuid(userId)) {
         return res.status(400).json({
             error: "Invalid user id"
         });
     }
     
-    const { role } = req.body;
-    if (!role || (role !== "user" && role !== "admin")) {
+    const { type } = req.body;
+    if (!type || (type !== "STUDENT" && type !== "TEACHER")) {
         return res.status(400).json({
-            error: "Invalid role"
-        });
-    }
-
-    if (role === "ADMIN") {
-        return res.status(403).json({
-            error: "cannot change role to ADMIN"
-        });
-    }
-
-    if (req.user.id !== userId) {
-        return res.status(400).json({
-            error: "You cannot change your own role"
+            error: "Invalid type"
         });
     }
 
     try {
-        await changeRole(userId, role);
-
-        return res.status(200).json({ message: "Role updated successfully" });
-    }
-    catch (error) {
-        console.error("Get change role profile error:", error);
-
-        return res.status(500).json({
-            error: "Internal Server Error"
-        });
-    }
-}
-
-async function deleteAccountById(req, res) {
-    const userId = parseInt(req.params.id, 10);
-    if (isNaN(userId) || userId <= 0) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
-    }
-    const requestingUserId = req.user.id;
-    if (requestingUserId !== userId) {
-        return res.status(403).json({
-            error: "Forbidden"
-        });
-    }
-
-    try {
-        await deleteAccount(userId);
-
-        return res.status(200).json({ message: "Account deleted successfully" });
-    }
-    catch (error) {
-        console.error("Delete account error:", error);
-
-        return res.status(500).json({
-            error: "Internal Server Error"
-        });
-    }
-}
-
-async function editProfileById(req, res) {
-    const userId = req.user.id;
-    if (typeof userId !== "string" || !UUID_RE.test(userId))
-    {
-        return res.status(400).json({ error: "Invalid user id" });
-    }
-
-    try {
-        const updatedUser = await editProfile(userId, req.body);
-
-        if (!updatedUser) {
+        const result = await changeType(userId, type);
+        if (!result) {
             return res.status(404).json({
                 error: "Not found"
             });
         }
 
-        return res.status(200).json(updatedUser);
+        return res.status(200).json({ message: "Type updated successfully" });
     }
     catch (error) {
-        console.error("Edit profile error:", error);
+        console.error("Get change type profile error:", error);
 
         return res.status(500).json({
             error: "Internal Server Error"
@@ -227,51 +216,15 @@ async function editProfileById(req, res) {
     }
 }
 
-async function createReport(req, res) {
-    const reportedUserId = parseInt(req.params.id, 10);
-    const requestingUserId = req.user.id;
-    const { reason, details } = req.body;
-
-    if (isNaN(reportedUserId) || reportedUserId <= 0) {
-        return res.status(400).json({
-            error: "Invalid user id"
-        });
-    }
-
-    if (!reason) {
-        return res.status(400).json({
-            error: "Reason is required"
-        });
-    }
-
-    try {
-        await createReportById(reportedUserId, requestingUserId, reason, details);
-
-        return res.status(200).json({ message: "Report created successfully" });
-    }
-    catch (error) {
-        console.error("Create report error:", error);
-
-        return res.status(500).json({
-            error: "Internal Server Error"
-        });
-    }
-}
 
 async function updatePassword(req, res) {
     const userId = req.user.id;
-    const userIdParam = parseInt(req.params.id, 10);
-    if (isNaN(userIdParam) || userIdParam <= 0) {
+    if (!isUuid(userId)) {
         return res.status(400).json({
             error: "Invalid user id"
         });
     }
 
-    if (userId !== userIdParam) {
-        return res.status(403).json({
-            error: "Forbidden"
-        });
-    }
     const { oldPassword, newPassword } = req.body;
 
     if (!oldPassword || !newPassword) {
@@ -300,4 +253,4 @@ async function updatePassword(req, res) {
     }
 }
 
-module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeRoleById, deleteAccountById, editProfileById, createReport, updatePassword};
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword};

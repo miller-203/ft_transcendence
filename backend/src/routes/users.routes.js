@@ -7,10 +7,9 @@ const {
     addFriendById,
     removeFriendById,
     getAllUsers,
-    changeRoleById,
+    changeTypeById,
     deleteAccountById,
     editProfileById,
-    createReport,
     updatePassword
 } = require("../controllers/users.controller");
 
@@ -21,14 +20,13 @@ const { requireTrustedOrigin } = require("../lib/authCookie");
 usersRouter.use(requireTrustedOrigin,requireAuth);
 usersRouter.get("/profile/:id", getProfileById);
 usersRouter.patch("/profile", editProfileById);
-usersRouter.delete("/profile/:id", deleteAccountById);
+usersRouter.delete("/profile", deleteAccountById);
 usersRouter.get("/friends", getFriendById);
 usersRouter.post("/friends/:id", addFriendById);
 usersRouter.delete("/friends/:id", removeFriendById);
 usersRouter.get("/all", getAllUsers);
-usersRouter.patch("/role/:id", changeRoleById);
-usersRouter.post("/report/:id", createReport);
-usersRouter.patch("/password/:id", updatePassword);
+usersRouter.patch("/type", changeTypeById);
+usersRouter.patch("/password", updatePassword);
 
 
 module.exports = { usersRouter };
