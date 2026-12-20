@@ -26,6 +26,7 @@ if (configured) {
                 picture: profile.photos?.[0]?.value,
             });
             if (result.banned) return done(null, false, { message: "This account is not allowed to sign in." });
+            if (result.linkRequired) return done(null, false, { message: "An account already uses this email. Sign in with your password instead." });
             return done(null, result.user);
         } catch (error) {
             return done(error);

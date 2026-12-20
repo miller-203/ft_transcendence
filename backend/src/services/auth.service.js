@@ -67,28 +67,27 @@ async function loginWithGoogle(profile) {
 
     let user = await prisma.user.findUnique({ where: { email } });
     if (user?.status === "BANNED") return { banned: true };
+    if (user) return { linkRequired: true };
 
-    if (!user) {
-        const fullName = (profile.name || email.split("@")[0]).trim().split(/\s+/);
-        const firstName = (fullName.shift() || "Google").slice(0, 100);
-        const lastName = (fullName.join(" ") || "User").slice(0, 100);
-        const baseUsername = `${firstName.toLowerCase()}${lastName.toLowerCase()}`.replace(/[^a-z0-9]/g, "").slice(0, 20);
-        const password = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
-        user = await prisma.user.create({
-            data: {
-                id: crypto.randomUUID(),
-                firstName,
-                lastName,
-                username: baseUsername,
-                email,
-                password,
-                avatar: profile.picture || null,
-                status: "ACTIVE",
-                role: "USER",
-                type: "STUDENT",
-            },
-        });
-    }
+    const fullName = (profile.name || email.split("@")[0]).trim().split(/\s+/);
+    const firstName = (fullName.shift() || "Google").slice(0, 100);
+    const lastName = (fullName.join(" ") || "User").slice(0, 100);
+    const baseUsername = `${firstName.toLowerCase()}${lastName.toLowerCase()}`.replace(/[^a-z0-9]/g, "").slice(0, 20);
+    const password = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
+    user = await prisma.user.create({
+        data: {
+            id: crypto.randomUUID(),
+            firstName,
+            lastName,
+            username: baseUsername,
+            email,
+            password,
+            avatar: profile.picture || null,
+            status: "ACTIVE",
+            role: "USER",
+            type: "STUDENT",
+        },
+    });
 
     await prisma.account.create({
         data: { provider: "google", providerAccountId, userId: user.id },

@@ -2,13 +2,13 @@ const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersServi
 const { z } = require("zod");
 
 const uuidSchema = z.string().uuid();
+const presetAvatars = Array.from({ length: 8 }, (_, index) => `/avatars/avatar-${index + 1}.svg`);
 const profileUpdateSchema = z.object({
     firstName: z.string().trim().min(1).max(100).optional(),
     lastName: z.string().trim().min(1).max(100).optional(),
     username: z.string().trim().min(3).max(10).regex(/^[a-zA-Z0-9_]+$/).transform((value) => value.toLowerCase()).optional(),
     bio: z.string().trim().max(2000).nullable().optional(),
-    avatar: z.string().max(2048).nullable().optional(),
-    email: z.string().trim().max(254).email().transform((value) => value.toLowerCase()).optional(),
+    avatar: z.enum(presetAvatars).nullable().optional(),
 }).strict().refine((data) => Object.keys(data).length > 0, "Provide at least one profile field");
 const passwordUpdateSchema = z.object({
     oldPassword: z.string().min(1),
@@ -70,7 +70,7 @@ async function editProfileById(req, res) {
     }
     catch (error) {
         if (error.code === "P2002") {
-            return res.status(409).json({ error: "Username or email already exists" });
+            return res.status(409).json({ error: "Username already exists" });
         }
         console.error("Edit profile error:", error);
 

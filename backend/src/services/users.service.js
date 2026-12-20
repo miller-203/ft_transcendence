@@ -132,12 +132,12 @@ async function editProfile(userId, profileData) {
     });
     if (!user) return undefined;
 
-    const allowedFields = ["firstName", "lastName", "username", "bio", "avatar", "email"];
+    const allowedFields = ["firstName", "lastName", "username", "bio", "avatar"];
     const data = Object.fromEntries(allowedFields
         .filter((field) => typeof profileData?.[field] === "string" ||
             ((field === "bio" || field === "avatar") && profileData?.[field] === null))
         .map((field) => [field, typeof profileData[field] === "string"
-            ? ((field === "username" || field === "email") ? profileData[field].trim().toLowerCase() : profileData[field].trim())
+            ? (field === "username" ? profileData[field].trim().toLowerCase() : profileData[field].trim())
             : null]));
     if (Object.keys(data).length === 0) return undefined;
 
