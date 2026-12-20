@@ -10,7 +10,6 @@ const { errorHandler } = require("./middlewares/errorHandler");
 const apiKeysRouter = require("./routes/apiKeys.routes");
 const publicRouter = require("./routes/public.routes");
 const fileRouter = require("./routes/files.routes.js");
-const globalLimiter = require("./middlewares/authRateLimiter.js");
 
 const app = express();
 app.use(passport.initialize());
@@ -40,9 +39,6 @@ app.get("/", (req, res) => {
         message: "API is running"
     });
 });
-
-//rateLimitedGlobal
-app.use(globalLimiter);
 
 // API routes
 app.use("/api/auth", authRouter);

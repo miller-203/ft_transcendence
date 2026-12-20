@@ -103,9 +103,10 @@ async function updateUser(userId, data, actorRole) {
 
 
 async function deleteUser(userId) {
-  return prisma.user.deleteMany({
+  const result = await prisma.user.deleteMany({
     where: { id: userId, role: { not: "ADMIN" } },
   });
+  return result;
 }
 
 module.exports = { getLogins, getAdminOverview, listUsers, getUserById, getManagedUser, updateUser, deleteUser };
