@@ -4,6 +4,7 @@ import OAuthCallbackPage from './pages/auth/OAuthCallbackPage'
 import ForbiddenPage from './pages/static/ForbiddenPage'
 import PublicApiPage from './pages/publicApi/PublicApiPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
+import TeacherDashboardPage from './pages/teacher/TeacherDashboardPage'
 import HomePage from './pages/home/HomePage'
 import NotFoundPage from './pages/static/NotFoundPage'
 import ProfilePage from './pages/profile/ProfilePage'
@@ -49,6 +50,14 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
       <Route path="/auth/callback" element={<OAuthCallbackPage />} />
       <Route element={<ProtectedRoute user={user} />}>
         <Route path="/dashboard" element={adminHome || <DashboardPage user={user} signOut={signOut} />} />
+        <Route
+          path="/teacher/dashboard"
+          element={adminHome || (
+            user?.type === 'TEACHER'
+              ? <TeacherDashboardPage user={user} signOut={signOut} />
+              : <ForbiddenPage />
+          )}
+        />
       </Route>
       <Route element={<Layout user={user} signOut={signOut} />}>
         <Route path="/" element={home || <HomePage />} />
