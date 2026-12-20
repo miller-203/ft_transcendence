@@ -1,8 +1,12 @@
 
+const AUTH_COOKIE_NAME = "auth_token";
+const sameSite = process.env.AUTH_COOKIE_SAME_SITE || "lax";
+const secureCookie = process.env.NODE_ENV === "production" || sameSite === "none";
+
 function cookieOptions() {
     return {
         httpOnly: true,
-        secure: true,
+        secure: secureCookie,
         sameSite,
         path: "/",
         maxAge: 60 * 60 * 1000,
@@ -48,4 +52,4 @@ function requireTrustedOrigin(req, res, next) {
     return next();
 }
 
-module.exports = { AUTH_COOKIE_NAME, setAuthCookie, clearAuthCookie, readAuthCookie, isTrustedOrigin, requireTrustedOrigin };
+module.exports = { AUTH_COOKIE_NAME, setAuthCookie, clearAuthCookie, readAuthCookie, isTrustedOrigin, requireTrustedOrigin, secureCookie };
