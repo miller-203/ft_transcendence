@@ -65,11 +65,7 @@ model Course {
 
   teacherId String @db.Uuid
 
-  teacher User @relation(
-    fields: [teacherId],
-    references: [id],
-    onDelete: Restrict
-  )
+  teacher User @relation(fields: [teacherId], references: [id], onDelete: Restrict)
 
   lessons   Lesson[]
 
@@ -86,11 +82,7 @@ model Lesson {
 
   courseId Int
 
-  course Course @relation(
-    fields: [courseId],
-    references: [id],
-    onDelete: Cascade
-  )
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   files File[]
 
@@ -103,19 +95,9 @@ model Friend {
   userId   String @db.Uuid
   friendId String @db.Uuid
 
-  user User @relation(
-    "UserFriends",
-    fields: [userId],
-    references: [id],
-    onDelete: Cascade
-  )
+  user User @relation("UserFriends", fields: [userId], references: [id], onDelete: Cascade)
 
-  friend User @relation(
-    "FriendUsers",
-    fields: [friendId],
-    references: [id],
-    onDelete: Cascade
-  )
+  friend User @relation("FriendUsers", fields: [friendId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
@@ -130,11 +112,7 @@ model Account {
 
   userId String @db.Uuid
 
-  user User @relation(
-    fields: [userId],
-    references: [id],
-    onDelete: Cascade
-  )
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
   @@index([userId])
@@ -148,11 +126,7 @@ model ApiKey {
 
   userId String @db.Uuid
 
-  user User @relation(
-    fields: [userId],
-    references: [id],
-    onDelete: Cascade
-  )
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   lastUsedAt DateTime?
   revokedAt  DateTime?
@@ -172,11 +146,7 @@ model File {
 
   lessonId Int
 
-  lesson Lesson @relation(
-    fields: [lessonId],
-    references: [id],
-    onDelete: Cascade
-  )
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@index([lessonId])
 }
