@@ -22,7 +22,7 @@ const cors = require("cors");
 
 app.use(helmet());
 
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,https://localhost:3000")
+const allowedOrigins = (process.env.FRONTEND_URL || "https://localhost")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);

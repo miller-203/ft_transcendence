@@ -1,8 +1,8 @@
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 
-const BASE_URL = "http://localhost:8000/api";
-const ORIGIN = "http://localhost:5173";
+const BASE_URL = process.env.API_BASE_URL || "https://localhost/api";
+const ORIGIN = process.env.SITE_ORIGIN || new URL(BASE_URL).origin;
 
 let passed = 0;
 let failed = 0;
