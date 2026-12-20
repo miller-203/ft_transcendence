@@ -7,25 +7,28 @@ const {
     addFriendById,
     removeFriendById,
     getAllUsers,
-    changeRoleById,
+    changeTypeById,
     deleteAccountById,
     editProfileById,
-    createReport,
-    updatePassword
+    updatePassword,
+    heartbeatById,
 } = require("../controllers/users.controller");
 
 const {requireAuth} = require("../middlewares/requireAuth");
+const { requireTrustedOrigin } = require("../lib/authCookie");
 
-usersRouter.get("/profile/:id", requireAuth, getProfileById);
-usersRouter.patch("/profile/:id", requireAuth, editProfileById);
-usersRouter.delete("/profile/:id", requireAuth, deleteAccountById);
-usersRouter.get("/friends", requireAuth, getFriendById);
-usersRouter.post("/friends/:id", requireAuth, addFriendById);
-usersRouter.delete("/friends/:id", requireAuth, removeFriendById);
-usersRouter.get("/all", requireAuth, getAllUsers);
-usersRouter.patch("/role/:id", requireAuth, changeRoleById);
-usersRouter.post("/report/:id", requireAuth, createReport);
-usersRouter.patch("/password/:id", requireAuth, updatePassword);
+
+usersRouter.use(requireTrustedOrigin,requireAuth);
+usersRouter.post("/heartbeat", heartbeatById);
+usersRouter.get("/profile/:id", getProfileById);
+usersRouter.patch("/profile", editProfileById);
+usersRouter.delete("/profile", deleteAccountById);
+usersRouter.get("/friends", getFriendById);
+usersRouter.post("/friends/:id", addFriendById);
+usersRouter.delete("/friends/:id", removeFriendById);
+usersRouter.get("/all", getAllUsers);
+usersRouter.patch("/type", changeTypeById);
+usersRouter.patch("/password", updatePassword);
 
 
 module.exports = { usersRouter };

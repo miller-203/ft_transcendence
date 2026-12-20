@@ -20,6 +20,10 @@ const passwordSchema = z
   .min(8, 'Password must be at least 8 characters')
   .refine((value) => new TextEncoder().encode(value).length <= 72, 'Password must be at most 72 bytes')
 
+const firstNameSchema = z.string().trim().min(1, 'First name is required').max(100, 'First name must be at most 100 characters')
+const lastNameSchema = z.string().trim().min(1, 'Last name is required').max(100, 'Last name must be at most 100 characters')
+const bioSchema = z.string().trim().max(2000, 'Bio must be at most 2000 characters').optional().or(z.literal(''))
+
 export const loginSchema = z.object({
   identifier: z
     .string()
@@ -34,32 +38,24 @@ export const loginSchema = z.object({
 })
 
 export const registerSchema = z.object({
-  firstName: z
-    .string()
-    .trim()
-    .min(1, 'First name is required')
-    .max(100, 'First name must be at most 100 characters'),
-  lastName: z
-    .string()
-    .trim()
-    .min(1, 'Last name is required')
-    .max(100, 'Last name must be at most 100 characters'),
+  firstName: firstNameSchema,
+  lastName: lastNameSchema,
   username: usernameSchema,
   email: emailSchema,
   password: passwordSchema,
   type: z.enum(['STUDENT', 'TEACHER']),
-  bio: z.string().trim().max(2000, 'Bio must be at most 2000 characters').optional().or(z.literal('')),
+  bio: bioSchema,
 })
 
 export function firstSchemaError(error) {
   return error.issues[0]?.message || 'Please check the information you entered.'
 }
 
-export const profileSchema = registerSchema.pick({
-  firstName: true,
-  lastName: true,
-  username: true,
-  bio: true,
+export const profileSchema = z.object({
+  firstName: firstNameSchema,
+  lastName: lastNameSchema,
+  username: usernameSchema,
+  bio: bioSchema,
 })
 
 export const editUserSchema = registerSchema.omit({ password: true, email: true }).partial()

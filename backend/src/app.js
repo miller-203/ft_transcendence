@@ -1,4 +1,5 @@
 const express = require("express");
+const { passport } = require("./config/googlePassport");
 
 const { authRouter } = require("./routes/auth.routes");
 const { usersRouter } = require("./routes/users.routes");
@@ -11,13 +12,8 @@ const publicRouter = require("./routes/public.routes");
 const fileRouter = require("./routes/files.routes.js");
 
 const app = express();
+app.use(passport.initialize());
 
-if (process.env.TRUST_PROXY === "1") {
-    app.set("trust proxy", 1);
-}
-
-// Security middleware
-const helmet = require("helmet");
 const cors = require("cors");
 
 app.use(helmet());
@@ -47,14 +43,14 @@ app.get("/", (req, res) => {
 });
 
 // API routes
-app.use("/api/lessons", fileRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/admin", adminRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/lessons", fileRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/lessons", courseLessonsRouter);
 app.use("/api/keys", apiKeysRouter);
 app.use("/api/public", publicRouter);
-app.use("/api/admin", adminRouter);
 
 
 // Handle unknown routes

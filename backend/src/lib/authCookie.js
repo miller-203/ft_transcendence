@@ -1,33 +1,25 @@
-const AUTH_COOKIE_NAME = process.env.NODE_ENV === "production" ? "__Host-learnhub_auth" : "learnhub_auth";
 
-function cookieOptions() {
-    const configuredSameSite = (process.env.AUTH_COOKIE_SAME_SITE || "lax").toLowerCase();
-    const sameSite = ["lax", "strict", "none"].includes(configuredSameSite) ? configuredSameSite : "lax";
-    return {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production" || sameSite === "none",
-        sameSite,
-        path: "/",
-        maxAge: 60 * 60 * 1000,
-    };
-}
+const AUTH_COOKIE_NAME = "auth_token";
+const sameSite = process.env.AUTH_COOKIE_SAME_SITE || "lax";
+const secureCookie = process.env.NODE_ENV === "production" || sameSite === "none";
+const cookieOptions = { httpOnly: true, secure: secureCookie, sameSite, path: "/", maxAge: 60 * 60 * 1000 };
+const frontendOrigins = (process.env.FRONTEND_URL || "").split(",").map((origin) => origin.trim()).filter(Boolean);
 
 function setAuthCookie(res, token) {
     res.set("Cache-Control", "no-store");
-    res.cookie(AUTH_COOKIE_NAME, token, cookieOptions());
+    res.cookie(AUTH_COOKIE_NAME, token, cookieOptions);
 }
 
 function clearAuthCookie(res) {
-    const { maxAge, ...options } = cookieOptions();
     res.set("Cache-Control", "no-store");
+    const { maxAge, ...options } = cookieOptions;
     res.clearCookie(AUTH_COOKIE_NAME, options);
 }
 
 function readAuthCookie(req) {
     const prefix = `${AUTH_COOKIE_NAME}=`;
-    const item = (req.headers.cookie || "").split(";").map((part) => part.trim()).find((part) => part.startsWith(prefix));
-    if (!item) return "";
-    const value = item.slice(prefix.length);
+    const value = req.headers.cookie?.split(";").map((part) => part.trim()).find((part) => part.startsWith(prefix))?.slice(prefix.length);
+    if (!value) return "";
     try {
         return decodeURIComponent(value);
     } catch {
@@ -37,18 +29,13 @@ function readAuthCookie(req) {
 
 function isTrustedOrigin(req) {
     const origin = req.get("Origin");
-    const allowedOrigins = (process.env.FRONTEND_URL || "https://localhost")
-        .split(",")
-        .map((value) => value.trim())
-        .filter(Boolean);
-    return Boolean(origin && allowedOrigins.includes(origin));
+    return Boolean(origin && frontendOrigins.includes(origin));
 }
 
 function requireTrustedOrigin(req, res, next) {
-    if (req.get("Origin") && !isTrustedOrigin(req)) {
-        return res.status(403).json({ error: "Request origin is not allowed" });
-    }
-    return next();
+    return req.get("Origin") && !isTrustedOrigin(req)
+        ? res.status(403).json({ error: "Request origin is not allowed" })
+        : next();
 }
 
-module.exports = { AUTH_COOKIE_NAME, setAuthCookie, clearAuthCookie, readAuthCookie, isTrustedOrigin, requireTrustedOrigin };
+module.exports = { AUTH_COOKIE_NAME, setAuthCookie, clearAuthCookie, readAuthCookie, isTrustedOrigin, requireTrustedOrigin, secureCookie };

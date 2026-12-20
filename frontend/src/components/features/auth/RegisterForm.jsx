@@ -116,6 +116,12 @@ export default function RegisterForm({ onSuccess }) {
             onChange={update}
             placeholder={t('minPassword')}
           />
+<<<<<<< HEAD
+          <input type="hidden" name="type" value="STUDENT" />
+          <p className="col-span-2 text-[11px] text-admin-muted">
+            New accounts start as student accounts. An administrator can assign teacher access.
+          </p>
+=======
           <div className="col-span-2 flex flex-col gap-1">
             <label className={labelClass} htmlFor="type">
               {t('iWantTo')}
@@ -131,6 +137,7 @@ export default function RegisterForm({ onSuccess }) {
               <option value="TEACHER">{t('teachAsInstructor')}</option>
             </select>
           </div>
+>>>>>>> main
 
           <div className="col-span-2 text-xs text-admin-ink">
             <div className="flex items-center gap-2">

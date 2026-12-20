@@ -21,7 +21,7 @@ export async function adminRequest(path, options = {}) {
       404: 'The requested item was not found.',
       409: 'Username or email already exists.',
     }
-    throw new RequestError(messages[response.status] || 'Unable to complete this action.', { cause: data })
+    throw new RequestError(data.error || messages[response.status] || 'Unable to complete this action.', { cause: data })
   }
   return data
 }

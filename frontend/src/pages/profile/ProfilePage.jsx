@@ -2,14 +2,8 @@ import { useLanguage } from '../../context/LanguageContext'
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { adminRequest } from "../../api/admin";
-import {
-	fetchProfile,
-	updateProfile,
-	fetchFriends,
-	fetchAllUsers,
-	addFriend,
-	removeFriend
-} from "../../api/profileApi";
+import { fetchProfile, updateProfile, fetchFriends, fetchAllUsers, addFriend, removeFriend } from "../../api/profileApi";
+import { firstSchemaError, profileSchema } from "../../utils/schemas/auth";
 import "./ProfilePage.css";
 import AvatarPicker from "../../components/features/auth/AvatarPicker";
 import { saveAuthSession } from "../../config/authStorage";

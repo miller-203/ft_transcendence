@@ -6,12 +6,14 @@ import { logoutRequest } from './api/client'
 import { resetRequests } from './api/session'
 import { notify, reportError } from './utils/notifications'
 import useSessionVerification from './hooks/useSessionVerification'
+import usePresenceHeartbeat from './hooks/usePresenceHeartbeat'
 import Toast from './components/ui/Toast'
 import AppRoutes from './router'
 
 function Session({ refresh }) {
   const { t } = useLanguage()
   const { user, verifying } = useSessionVerification()
+  usePresenceHeartbeat(verifying ? null : user?.id)
   const navigate = useNavigate()
   async function signOut(redirect = true) {
     try {

@@ -1,29 +1,22 @@
 const {
     getAdminOverview,
     getLogins,
-    getAdminReports,
-    updateReportStatus,
     listUsers,
     getUserById,
     getManagedUser,
     updateUser,
     deleteUser,
-    listCourses,
-    getCourseById,
-    updateCourse,
-    deleteCourse,
 } = require("../services/admin.service");
 
 const { registerUser } = require("../services/auth.service");
 
 const { adminUpdateSchema, formatIssues } = require("../validators/authSchemas");
+const { z } = require("zod");
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const uuidSchema = z.string().uuid();
 
-
-function parseCourseId(value) {
-    const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 ? id : null;
+function isUuid(value) {
+    return uuidSchema.safeParse(value).success;
 }
 
 async function getOverview(req, res, next) {
@@ -43,8 +36,8 @@ async function logins(req, res, next) {
 }
 
 async function sendPage(req, res, next, list) {
-    const page = Number(req.query.page ?? 1);
-    const pageSize = Number(req.query.pageSize ?? 10);
+    const page = Number(req.query?.page ?? 1);
+    const pageSize = Number(req.query?.pageSize ?? 10);
     if (!Number.isSafeInteger(page) || page < 1 ||
         !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 20) {
         return res.status(400).json({ error: "Invalid query parameters" });
@@ -59,25 +52,6 @@ async function sendPage(req, res, next, list) {
     }
 }
 
-function getReports(req, res, next) {
-    return sendPage(req, res, next, getAdminReports);
-}
-
-async function editReport(req, res, next) {
-    const reportId = req.params.id;
-    if (!UUID_PATTERN.test(reportId)) return res.status(400).json({ error: "Invalid report id" });
-    const status = req.body?.status;
-    if (!["PENDING", "REVIEWED", "DISMISSED"].includes(status)) {
-        return res.status(400).json({ error: "Status must be PENDING, REVIEWED, or DISMISSED" });
-    }
-    try {
-        const report = await updateReportStatus(reportId, status);
-        if (!report) return res.status(404).json({ error: "Report not found" });
-        return res.json(report);
-    } catch (error) {
-        return next(error);
-    }
-}
 
 function getUsers(req, res, next) {
     return sendPage(req, res, next, listUsers);
@@ -97,7 +71,7 @@ async function addUser(req, res, next) {
 
 async function getUser(req, res, next) {
     const userId = req.params.id;
-    if (!UUID_PATTERN.test(userId)) return res.status(400).json({ error: "Invalid user id" });
+    if (!isUuid(userId)) return res.status(400).json({ error: "Invalid user id" });
     try {
         const user = await getUserById(userId);
         if (!user) return res.status(404).json({ error: "User not found" });
@@ -113,7 +87,7 @@ async function getUser(req, res, next) {
 
 async function editUser(req, res, next) {
     const userId = req.params.id;
-    if (!UUID_PATTERN.test(userId)) return res.status(400).json({ error: "Invalid user id" });
+    if (!isUuid(userId)) return res.status(400).json({ error: "Invalid user id" });
     if (userId === req.user.id) return res.status(400).json({ error: "You cannot change your own account status or role" });
     const parsed = adminUpdateSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -142,74 +116,21 @@ async function editUser(req, res, next) {
 
 async function removeUser(req, res, next) {
     const userId = req.params.id;
-    if (!UUID_PATTERN.test(userId)) return res.status(400).json({ error: "Invalid user id" });
+    if (!isUuid(userId)) return res.status(400).json({ error: "Invalid user id" });
     if (userId === req.user.id) return res.status(400).json({ error: "You cannot delete your own account" });
     try {
         const target = await getManagedUser(userId);
         if (!target) return res.status(404).json({ error: "User not found" });
         if (target.role === "ADMIN") return res.status(403).json({ error: "Admin accounts cannot be deleted here" });
-        await deleteUser(userId);
+        const deleted = await deleteUser(userId);
+        if (!deleted) return res.status(404).json({ error: "User not found" });
         return res.json({ message: "User deleted" });
     } catch (error) {
-        return next(error);
-    }
-}
-
-function getCourses(req, res, next) {
-    return sendPage(req, res, next, listCourses);
-}
-
-async function getCourse(req, res, next) {
-    const courseId = parseCourseId(req.params.id);
-    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
-    try {
-        const course = await getCourseById(courseId);
-        if (!course) return res.status(404).json({ error: "Course not found" });
-        return res.json(course);
-    } catch (error) {
-        return next(error);
-    }
-}
-
-async function editCourse(req, res, next) {
-    const courseId = parseCourseId(req.params.id);
-    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
-    const { title, level } = req.body ?? {};
-    const data = {};
-    if (title !== undefined) {
-        if (typeof title !== "string" || !title.trim() || title.trim().length > 200) {
-            return res.status(400).json({ error: "Title must be a non-empty string up to 200 characters" });
+        if (error.code === "P2003") {
+            return res.status(409).json({ error: "Related records are preventing this account from being deleted" });
         }
-        data.title = title.trim();
-    }
-    if (level !== undefined) {
-        if (!["beginner", "intermediate", "advanced"].includes(level)) {
-            return res.status(400).json({ error: "Level must be beginner, intermediate, or advanced" });
-        }
-        data.level = level;
-    }
-    if (Object.keys(data).length === 0) {
-        return res.status(400).json({ error: "Provide title and/or level" });
-    }
-    try {
-        const result = await updateCourse(courseId, data);
-        if (!result) return res.status(404).json({ error: "Course not found" });
-        return res.json(result);
-    } catch (error) {
         return next(error);
     }
 }
 
-async function removeCourse(req, res, next) {
-    const courseId = parseCourseId(req.params.id);
-    if (!courseId) return res.status(400).json({ error: "Invalid course id" });
-    try {
-        const result = await deleteCourse(courseId);
-        if (!result.count) return res.status(404).json({ error: "Course not found or cannot be managed" });
-        return res.json({ message: "Course deleted" });
-    } catch (error) {
-        return next(error);
-    }
-}
-
-module.exports = { logins, getOverview, getReports, editReport, getUsers, addUser, getUser, editUser, removeUser, getCourses, getCourse, editCourse, removeCourse };
+module.exports = { logins, getOverview, getUsers, addUser, getUser, editUser, removeUser };
