@@ -3,7 +3,6 @@ import '../../assets/styles/dashboard.css'
 
 import Header from '../../components/layout/Header'
 import Sidebar from '../../components/layout/Sidebar'
-import Footer from '../../components/layout/Footer'
 
 import WelcomeSection from '../../components/features/dashboard/WelcomeSection'
 import BrowseCourses from '../../components/features/dashboard/BrowseCourses'
@@ -32,7 +31,7 @@ export default function DashboardPage({ user, signOut }) {
 
         <main className="main-content">
 
-          <WelcomeSection user={user} />
+          {/* <WelcomeSection user={user} /> */}
 
           <BrowseCourses
             onSelectCourse={(course) => navigate(`/learn/${course.id}`)}
@@ -47,9 +46,6 @@ export default function DashboardPage({ user, signOut }) {
         </div>
 
       </div>
-
-      <Footer navigate={navigate} />
-
     </div>
   )
 }

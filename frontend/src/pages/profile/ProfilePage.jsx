@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { adminRequest } from "../../api/admin";
 import {
 	fetchProfile,
@@ -11,9 +11,14 @@ import {
 } from "../../api/profileApi";
 import "./ProfilePage.css";
 import AvatarPicker from "../../components/features/auth/AvatarPicker";
+import { saveAuthSession } from "../../config/authStorage";
+import Sidebar from "../../components/layout/Sidebar";
+import ActivitySidebar from "../../components/features/dashboard/ActivitySidebar";
+import "../../assets/styles/dashboard.css";
 
 export default function ProfilePage({ user, profileId })
 {
+	const navigate = useNavigate();
 	const [profile, setProfile] = useState(null);
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
@@ -25,6 +30,7 @@ export default function ProfilePage({ user, profileId })
 	const [message, setMessage] = useState("");
 	const [error, setError] = useState("");
 	const [showEdit, setShowEdit] = useState(false);
+	const [changingType, setChangingType] = useState(false);
 
 	async function loadPage()
 	{
@@ -67,12 +73,17 @@ export default function ProfilePage({ user, profileId })
 		e.preventDefault();
 		setError("");
 		setMessage("");
+		if (!firstName.trim() || !lastName.trim() || !username.trim())
+		{
+			setError("First name, last name, and username are required.");
+			return;
+		}
 		try
 		{
 			const updated = await updateProfile(user.id, {
-				firstName: firstName,
-				lastName: lastName,
-				username: username,
+				firstName: firstName.trim(),
+				lastName: lastName.trim(),
+				username: username.trim(),
 				bio: bio,
 				avatar: avatar
 			});
@@ -83,6 +94,29 @@ export default function ProfilePage({ user, profileId })
 		catch (err)
 		{
 			setError(err.message);
+		}
+	}
+
+	async function changeAccountType()
+	{
+		setError("");
+		setMessage("");
+		setChangingType(true);
+		try
+		{
+			const nextType = profile.type === "TEACHER" ? "STUDENT" : "TEACHER";
+			const updated = await updateProfile(user.id, { type: nextType });
+			setProfile(updated);
+			saveAuthSession({ ...user, ...updated });
+			window.location.reload();
+		}
+		catch (err)
+		{
+			setError(err.message);
+		}
+		finally
+		{
+			setChangingType(false);
 		}
 	}
 
@@ -168,8 +202,10 @@ export default function ProfilePage({ user, profileId })
 	}
 
 	return (
-		<main className="profile-shell">
-			<div className="profile-page">
+		<div className="profile-shell profile-dashboard-shell">
+			<div className="dashboard-layout profile-dashboard-layout">
+				<Sidebar navigate={navigate} userType={profile.type} userRole={user.role} />
+				<main className="profile-page profile-dashboard-main">
 				<h1>My Profile</h1>
 				{error && <p className="profile-error">{error}</p>}
 				{message && <p className="profile-success">{message}</p>}
@@ -185,26 +221,42 @@ export default function ProfilePage({ user, profileId })
 					</div>
 					<p className="profile-bio">{profile.bio || "No bio yet."}</p>
 					<div className="profile-row">
-						<button className="profile-btn" type="button" onClick={() => setShowEdit(!showEdit)}>
-							{showEdit ? "Cancel" : "Edit Profile"}
+						<button className="profile-btn" type="button" onClick={() => setShowEdit(true)}>
+							Edit Profile
+						</button>
+						<button className="profile-btn profile-btn-light" type="button" onClick={changeAccountType} disabled={changingType}>
+							{changingType ? "Updating…" : profile.type === "TEACHER" ? "Switch to student" : "Become a teacher"}
 						</button>
 					</div>
 				</section>
 
 				{showEdit && (
-					<form className="profile-card" onSubmit={saveProfile}>
-						<h2>Edit Profile</h2>
-						<AvatarPicker value={avatar} onChange={setAvatar} />
-						<div className="profile-row">
-							<input className="profile-input" placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
-							<input className="profile-input" placeholder="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
-							<input className="profile-input" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
-						</div>
-						<div className="profile-row">
-							<input className="profile-input profile-grow" placeholder="Bio" value={bio} onChange={(e) => setBio(e.target.value)} />
-							<button className="profile-btn" type="submit">Save Changes</button>
-						</div>
-					</form>
+					<div className="profile-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setShowEdit(false)}>
+						<form className="profile-modal" onSubmit={saveProfile} role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
+							<div className="profile-modal-heading">
+								<h2 id="edit-profile-title">Edit Profile</h2>
+								<button className="profile-modal-close" type="button" aria-label="Close edit profile" onClick={() => setShowEdit(false)}>×</button>
+							</div>
+							{error && <p className="profile-error" role="alert">{error}</p>}
+							<AvatarPicker value={avatar} onChange={setAvatar} />
+							<label className="profile-field">First name
+								<input className="profile-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} required maxLength={100} />
+							</label>
+							<label className="profile-field">Last name
+								<input className="profile-input" value={lastName} onChange={(e) => setLastName(e.target.value)} required maxLength={100} />
+							</label>
+							<label className="profile-field">Username
+								<input className="profile-input" value={username} onChange={(e) => setUsername(e.target.value)} required minLength={3} maxLength={10} pattern="[a-zA-Z0-9_]+" title="Use 3–10 letters, numbers, or underscores." />
+							</label>
+							<label className="profile-field">Bio
+								<textarea className="profile-input" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={2000} rows={3} />
+							</label>
+							<div className="profile-modal-actions">
+								<button className="profile-btn profile-btn-light" type="button" onClick={() => setShowEdit(false)}>Cancel</button>
+								<button className="profile-btn" type="submit">Save Changes</button>
+							</div>
+						</form>
+					</div>
 				)}
 
 				<section className="profile-card">
@@ -235,7 +287,11 @@ export default function ProfilePage({ user, profileId })
 						</div>
 					))}
 				</section>
+				</main>
+				<div className="activity-sidebar profile-activity-sidebar">
+					<ActivitySidebar user={profile} />
+				</div>
 			</div>
-		</main>
+		</div>
 	);
 }

@@ -12,9 +12,10 @@ import AdminPage from './pages/admin/AdminPage'
 import PrivacyPolicyPage from './pages/static/PrivacyPolicyPage'
 import TermsOfServicePage from './pages/static/TermsOfServicePage.jsx'
 
-import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { homePathFor } from './config/authStorage'
 import SiteHeader from './components/layout/header/SiteHeader'
+import Footer from './components/layout/Footer'
 
 import CourseLearningPage from './pages/learning/CourseLearningPage'
 
@@ -42,10 +43,12 @@ function Layout({ user, signOut }) {
 }
 
 export default function AppRoutes({ user, signOut, onApiLogin }) {
+  const navigate = useNavigate()
   const isAuthenticated = Boolean(user)
   const home = isAuthenticated && <Navigate replace to={homePathFor(user.role)} />
   const adminHome = user?.role === 'ADMIN' && home
   return (
+    <>
     <Routes>
       <Route path="/login" element={home || <LoginPage />} />
       <Route path="/register" element={home || <RegisterPage />} />
@@ -88,5 +91,7 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
         <Route path="*" element={adminHome || <NotFoundPage />} />
       </Route>
     </Routes>
+    <Footer navigate={navigate} />
+    </>
   )
 }
