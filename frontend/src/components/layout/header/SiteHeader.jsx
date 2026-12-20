@@ -1,3 +1,5 @@
+import { useLanguage } from '../../../context/LanguageContext'
+import LanguageSwitcher from '../../ui/LanguageSwitcher'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { homePathFor } from '../../../config/authStorage'
@@ -6,6 +8,7 @@ const navLink =
   'rounded-lg px-3 py-2 text-sm font-medium text-blue-100 transition hover:bg-admin-panel hover:text-white'
 
 export default function SiteHeader({ user, signOut }) {
+  const { t } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
   const landing = pathname === '/'
@@ -19,7 +22,7 @@ export default function SiteHeader({ user, signOut }) {
       }}
     >
       <div
-        className={`relative mx-auto flex min-h-[72px] items-center justify-between gap-2 px-4 sm:px-8 ${landing ? 'max-w-7xl' : 'max-w-[1440px]'}`}
+        className={`site-header-main relative mx-auto flex min-h-[72px] items-center justify-between gap-2 px-4 sm:px-8 ${landing ? 'max-w-7xl' : 'max-w-[1440px]'}`}
       >
         <Link
           to={homePath}
@@ -32,62 +35,63 @@ export default function SiteHeader({ user, signOut }) {
         {user?.role !== 'ADMIN' && (
           <nav
             id="main-navigation"
-            aria-label="Main navigation"
+            aria-label={t('mainNavigation')}
             onClick={() => setMenuOpen(false)}
             className={`${menuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-1 bg-admin-navy p-4 shadow-lg md:static md:flex md:flex-row md:items-center md:p-0 md:shadow-none lg:gap-4`}
           >
             {landing ? (
               <>
                 <a className={navLink} href="#features">
-                  Features
+                  {t('features')}
                 </a>
                 <a className={navLink} href="#how-it-works">
-                  How it works
+                  {t('howItWorks')}
                 </a>
                 <a className={navLink} href="#faq">
-                  FAQ
+                  {t('faq')}
                 </a>
               </>
             ) : (
               <>
                 <Link className={navLink} to="/privacy-policy">
-                  Privacy
+                  {t('privacy')}
                 </Link>
                 <Link className={navLink} to="/terms-of-service">
-                  Terms
+                  {t('terms')}
                 </Link>
               </>
             )}
             <Link className={navLink} to="/public-api">
-              Public API
+              {t('publicApi')}
             </Link>
           </nav>
         )}
-        <div className="flex items-center gap-2 sm:gap-5">
+        <div className="site-header-controls flex items-center gap-2 sm:gap-5">
+          <LanguageSwitcher dark />
           {user ? (
             <button
               onClick={() => signOut()}
               className="cursor-pointer rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-admin-panel"
             >
-              Log out
+              {t('logOut')}
             </button>
           ) : (
             <>
               <Link to="/login" className="text-sm font-semibold hover:text-admin-sky">
-                Sign in
+                {t('signIn')}
               </Link>
               <Link
                 to="/register"
                 className="hidden rounded-lg bg-admin-blue px-5 py-2.5 text-sm font-semibold transition hover:bg-blue-500 sm:block"
               >
-                Get started
+                {t('getStarted')}
               </Link>
             </>
           )}
           {user?.role !== 'ADMIN' && (
             <button
               type="button"
-              aria-label="Toggle navigation"
+              aria-label={t('toggleNavigation')}
               aria-controls="main-navigation"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}

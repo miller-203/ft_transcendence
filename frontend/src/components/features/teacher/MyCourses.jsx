@@ -1,7 +1,9 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { fetchMyCoursesWithLessonCounts } from '../../../api/teacherApi'
 
 export default function MyCourses({ onEdit, onDelete, onSelect, selectedCourseId }) {
+  const { t, tError } = useLanguage()
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -37,18 +39,18 @@ export default function MyCourses({ onEdit, onDelete, onSelect, selectedCourseId
 
   if (loading) {
     return (
-      <section className="teacher-courses-card teacher-courses-message" aria-label="My courses" role="status">
-        Loading your courses...
+      <section className="teacher-courses-card teacher-courses-message" aria-label={t('myCourses')} role="status">
+        {t('loadingMyCourses')}
       </section>
     )
   }
 
   if (error) {
     return (
-      <section className="teacher-courses-card teacher-courses-message teacher-courses-error" aria-label="My courses">
-        <p role="alert">{error}</p>
+      <section className="teacher-courses-card teacher-courses-message teacher-courses-error" aria-label={t('myCourses')}>
+        <p role="alert">{tError(error, 'coursesError')}</p>
         <button type="button" className="teacher-retry-button" onClick={retry}>
-          Try again
+          {t('tryAgain')}
         </button>
       </section>
     )
@@ -56,8 +58,8 @@ export default function MyCourses({ onEdit, onDelete, onSelect, selectedCourseId
 
   if (courses.length === 0) {
     return (
-      <section className="teacher-courses-card teacher-courses-message" aria-label="My courses" role="status">
-        You have no courses yet. Create your first course.
+      <section className="teacher-courses-card teacher-courses-message" aria-label={t('myCourses')} role="status">
+        {t('noMyCourses')}
       </section>
     )
   }
@@ -65,14 +67,14 @@ export default function MyCourses({ onEdit, onDelete, onSelect, selectedCourseId
   const hasMissingCounts = courses.some(course => course.lessonCount === null)
 
   return (
-    <section className="teacher-courses-card" aria-label="My courses">
+    <section className="teacher-courses-card" aria-label={t('myCourses')}>
       <div className="teacher-table-scroll">
         <table className="teacher-courses-table">
           <thead>
             <tr>
-              <th scope="col">Course</th>
-              <th scope="col">Lessons</th>
-              <th scope="col" className="teacher-course-actions">Actions</th>
+              <th scope="col">{t('course')}</th>
+              <th scope="col">{t('lessons')}</th>
+              <th scope="col" className="teacher-course-actions">{t('actions')}</th>
             </tr>
           </thead>
 
@@ -88,14 +90,14 @@ export default function MyCourses({ onEdit, onDelete, onSelect, selectedCourseId
                   >
                     {course.title}
                   </button>
-                  <div className="teacher-course-level">{course.level}</div>
+                  <div className="teacher-course-level">{t(course.level || 'allLevels')}</div>
                 </td>
                 <td>{course.lessonCount ?? '—'}</td>
                 <td className="teacher-course-actions">
                   <button
                     type="button"
                     className="teacher-course-action"
-                    aria-label={`Edit ${course.title}`}
+                    aria-label={t('editItem', { title: course.title })}
                     disabled={!onEdit}
                     onClick={() => onEdit?.(course)}
                   >
@@ -108,7 +110,7 @@ export default function MyCourses({ onEdit, onDelete, onSelect, selectedCourseId
                   <button
                     type="button"
                     className="teacher-course-action teacher-course-delete"
-                    aria-label={`Delete ${course.title}`}
+                    aria-label={t('deleteItem', { title: course.title })}
                     disabled={!onDelete}
                     onClick={() => onDelete?.(course)}
                   >
@@ -125,9 +127,9 @@ export default function MyCourses({ onEdit, onDelete, onSelect, selectedCourseId
 
       {hasMissingCounts && (
         <div className="teacher-count-warning" role="status">
-          Some lesson counts could not be loaded.
+          {t('missingLessonCounts')}
           <button type="button" className="teacher-retry-button" onClick={retry}>
-            Try again
+            {t('tryAgain')}
           </button>
         </div>
       )}

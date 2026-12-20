@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext'
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { adminRequest } from "../../api/admin";
@@ -18,6 +19,7 @@ import "../../assets/styles/dashboard.css";
 
 export default function ProfilePage({ user, profileId })
 {
+  const { language, t, tr, tError } = useLanguage()
 	const navigate = useNavigate();
 	const [profile, setProfile] = useState(null);
 	const [firstName, setFirstName] = useState("");
@@ -171,8 +173,8 @@ export default function ProfilePage({ user, profileId })
 		return (
 			<main className="profile-shell">
 				<div className="profile-page">
-					{error && <p className="profile-error">{error}</p>}
-					{!error && <p className="profile-muted">Loading profile...</p>}
+					{error && <p className="profile-error">{tError(error, 'profileError')}</p>}
+					{!error && <p className="profile-muted">{t('loadingProfile')}</p>}
 				</div>
 			</main>
 		);
@@ -183,18 +185,18 @@ export default function ProfilePage({ user, profileId })
 		return (
 			<main className="profile-shell">
 				<div className="profile-page">
-					<Link className="profile-back" to="/admin" state={{ adminTab: "Users" }}>← Back to users</Link>
-					<h1>User Profile</h1>
+					<Link className="profile-back" to="/admin" state={{ adminTab: "Users" }}>{language === 'ar' ? '→' : '←'} {t('backToUsers')}</Link>
+					<h1>{t('userProfile')}</h1>
 					<section className="profile-card">
 						<div className="profile-row">
 							<img className="profile-avatar" src={profile.avatar || "/avatars/avatar-1.svg"} alt={profile.username} />
 							<div>
 								<h2>{profile.firstName} {profile.lastName}</h2>
-								<p className="profile-muted">@{profile.username} • {profile.type || profile.role}</p>
+								<p className="profile-muted">@{profile.username} • {t(profile.type || profile.role)}</p>
 								<p className="profile-muted">{profile.email}</p>
 							</div>
 						</div>
-						<p className="profile-bio">{profile.bio || "No bio yet."}</p>
+						<p className="profile-bio">{profile.bio || t('noBio')}</p>
 					</section>
 				</div>
 			</main>
@@ -206,26 +208,26 @@ export default function ProfilePage({ user, profileId })
 			<div className="dashboard-layout profile-dashboard-layout">
 				<Sidebar navigate={navigate} userType={profile.type} userRole={user.role} />
 				<main className="profile-page profile-dashboard-main">
-				<h1>My Profile</h1>
-				{error && <p className="profile-error">{error}</p>}
-				{message && <p className="profile-success">{message}</p>}
+				<h1>{t('myProfile')}</h1>
+				{error && <p className="profile-error">{tError(error, 'profileError')}</p>}
+				{message && <p className="profile-success">{tr(message)}</p>}
 
 				<section className="profile-card">
 					<div className="profile-row">
 						<img className="profile-avatar" src={profile.avatar || "/avatars/avatar-1.svg"} alt={profile.username} />
 						<div>
 							<h2>{profile.firstName} {profile.lastName}</h2>
-							<p className="profile-muted">@{profile.username} • {profile.type || profile.role}</p>
+							<p className="profile-muted">@{profile.username} • {t(profile.type || profile.role)}</p>
 							<p className="profile-muted">{profile.email}</p>
 						</div>
 					</div>
-					<p className="profile-bio">{profile.bio || "No bio yet."}</p>
+					<p className="profile-bio">{profile.bio || t('noBio')}</p>
 					<div className="profile-row">
 						<button className="profile-btn" type="button" onClick={() => setShowEdit(true)}>
-							Edit Profile
+							{t('editProfile')}
 						</button>
 						<button className="profile-btn profile-btn-light" type="button" onClick={changeAccountType} disabled={changingType}>
-							{changingType ? "Updating…" : profile.type === "TEACHER" ? "Switch to student" : "Become a teacher"}
+							{changingType ? t('updating') : profile.type === "TEACHER" ? t('switchStudent') : t('becomeTeacher')}
 						</button>
 					</div>
 				</section>
@@ -234,55 +236,55 @@ export default function ProfilePage({ user, profileId })
 					<div className="profile-modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setShowEdit(false)}>
 						<form className="profile-modal" onSubmit={saveProfile} role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
 							<div className="profile-modal-heading">
-								<h2 id="edit-profile-title">Edit Profile</h2>
-								<button className="profile-modal-close" type="button" aria-label="Close edit profile" onClick={() => setShowEdit(false)}>×</button>
+								<h2 id="edit-profile-title">{t('editProfile')}</h2>
+								<button className="profile-modal-close" type="button" aria-label={t('closeEditProfile')} onClick={() => setShowEdit(false)}>×</button>
 							</div>
-							{error && <p className="profile-error" role="alert">{error}</p>}
+							{error && <p className="profile-error" role="alert">{tError(error, 'profileError')}</p>}
 							<AvatarPicker value={avatar} onChange={setAvatar} />
-							<label className="profile-field">First name
+							<label className="profile-field">{t('firstName')}
 								<input className="profile-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} required maxLength={100} />
 							</label>
-							<label className="profile-field">Last name
+							<label className="profile-field">{t('lastName')}
 								<input className="profile-input" value={lastName} onChange={(e) => setLastName(e.target.value)} required maxLength={100} />
 							</label>
-							<label className="profile-field">Username
-								<input className="profile-input" value={username} onChange={(e) => setUsername(e.target.value)} required minLength={3} maxLength={10} pattern="[a-zA-Z0-9_]+" title="Use 3–10 letters, numbers, or underscores." />
+							<label className="profile-field">{t('username')}
+								<input className="profile-input" value={username} onChange={(e) => setUsername(e.target.value)} required minLength={3} maxLength={10} pattern="[a-zA-Z0-9_]+" title={t('usernameHint')} />
 							</label>
-							<label className="profile-field">Bio
+							<label className="profile-field">{t('bio')}
 								<textarea className="profile-input" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={2000} rows={3} />
 							</label>
 							<div className="profile-modal-actions">
-								<button className="profile-btn profile-btn-light" type="button" onClick={() => setShowEdit(false)}>Cancel</button>
-								<button className="profile-btn" type="submit">Save Changes</button>
+								<button className="profile-btn profile-btn-light" type="button" onClick={() => setShowEdit(false)}>{t('cancel')}</button>
+								<button className="profile-btn" type="submit">{t('saveChangesTitle')}</button>
 							</div>
 						</form>
 					</div>
 				)}
 
 				<section className="profile-card">
-					<h2>Friends ({friends.length})</h2>
-					{friends.length === 0 && <p className="profile-muted">No friends yet.</p>}
+					<h2>{t('friends')} ({friends.length})</h2>
+					{friends.length === 0 && <p className="profile-muted">{t('noFriendsYet')}</p>}
 					{friends.map((f) => (
 						<div key={f.id} className="profile-item">
 							<span>
 								<span className={f.isOnline ? "dot dot-on" : "dot dot-off"} />
-								{f.firstName} {f.lastName} (@{f.username}) — {f.isOnline ? "Online" : "Offline"}
+								{f.firstName} {f.lastName} (@{f.username}) — {f.isOnline ? t('online') : t('offline')}
 							</span>
 							<button className="profile-btn profile-btn-light" type="button" onClick={() => onRemoveFriend(f.id)}>
-								Remove
+								{t('remove')}
 							</button>
 						</div>
 					))}
 				</section>
 
 				<section className="profile-card">
-					<h2>Add Friends</h2>
-					{notFriendsYet.length === 0 && <p className="profile-muted">No other users available.</p>}
+					<h2>{t('addFriends')}</h2>
+					{notFriendsYet.length === 0 && <p className="profile-muted">{t('noOtherUsers')}</p>}
 					{notFriendsYet.map((u) => (
 						<div key={u.id} className="profile-item">
 							<span>{u.firstName} {u.lastName} (@{u.username})</span>
 							<button className="profile-btn" type="button" onClick={() => onAddFriend(u.id)}>
-								Add Friend
+								{t('addFriend')}
 							</button>
 						</div>
 					))}

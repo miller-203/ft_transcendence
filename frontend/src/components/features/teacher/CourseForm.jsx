@@ -1,19 +1,21 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { useState } from 'react'
 
 const levels = [
-  { value: 'beginner', label: 'Beginner' },
-  { value: 'intermediate', label: 'Intermediate' },
-  { value: 'advanced', label: 'Advanced' },
+  { value: 'beginner' },
+  { value: 'intermediate' },
+  { value: 'advanced' },
 ]
 
 export default function CourseForm({ course = null, onSave, onCancel }) {
+  const { t, tError } = useLanguage()
   const isEditing = course !== null
   const [title, setTitle] = useState(course?.title ?? '')
   const [level, setLevel] = useState(course?.level ?? 'beginner')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const submitLabel = isEditing ? 'Save changes' : 'Create course'
-  const savingLabel = isEditing ? 'Saving...' : 'Creating...'
+  const submitLabel = isEditing ? t('saveChanges') : t('createCourse')
+  const savingLabel = isEditing ? t('saving') : t('creating')
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -42,16 +44,16 @@ export default function CourseForm({ course = null, onSave, onCancel }) {
   return (
     <form
       className="teacher-form-card"
-      aria-label={isEditing ? "Edit course" : "New course"}
+      aria-label={isEditing ? t('editCourse') : t('newCourse')}
       aria-busy={saving}
       onSubmit={handleSubmit}
     >
       <div className="teacher-form-field">
-        <label htmlFor="course-title">Course title</label>
+        <label htmlFor="course-title">{t('courseTitle')}</label>
         <input
           id="course-title"
           type="text"
-          placeholder="Enter course title"
+          placeholder={t('enterCourseTitle')}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           required
@@ -60,7 +62,7 @@ export default function CourseForm({ course = null, onSave, onCancel }) {
       </div>
 
       <div className="teacher-form-field">
-        <label htmlFor="course-level">Level</label>
+        <label htmlFor="course-level">{t('level')}</label>
         <select
           id="course-level"
           value={level}
@@ -70,13 +72,13 @@ export default function CourseForm({ course = null, onSave, onCancel }) {
         >
           {levels.map(item => (
             <option key={item.value} value={item.value}>
-              {item.label}
+              {t(item.value)}
             </option>
           ))}
         </select>
       </div>
 
-      {error && <p className="teacher-form-error" role="alert">{error}</p>}
+      {error && <p className="teacher-form-error" role="alert">{tError(error, 'saveCourseError')}</p>}
 
       <div className="teacher-form-actions">
         <button
@@ -85,7 +87,7 @@ export default function CourseForm({ course = null, onSave, onCancel }) {
           onClick={onCancel}
           disabled={saving}
         >
-          Cancel
+          {t('cancel')}
         </button>
         <button
           type="submit"

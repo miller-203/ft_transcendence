@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -87,13 +88,19 @@ function LegalArtwork({ privacy }) {
 }
 
 export default function LegalPage({ privacy = false, summary, sections }) {
+  const { t, tr, language } = useLanguage()
   const title = privacy ? 'Privacy Policy' : 'Terms of Service'
   const related = privacy ? 'Terms of Service' : 'Privacy Policy'
+  const localizedTitle = tr(title)
   const [active, setActive] = useState(sections[0].id)
 
   useEffect(() => {
     const previousTitle = document.title
-    document.title = title + ' · LearnHub'
+    document.title = localizedTitle + ' · LearnHub'
+    return () => { document.title = previousTitle }
+  }, [localizedTitle])
+
+  useEffect(() => {
     const items = sections.map((section) => document.getElementById(section.id))
     const target = document.getElementById(window.location.hash.slice(1))
     if (target) target.scrollIntoView()
@@ -110,7 +117,6 @@ export default function LegalPage({ privacy = false, summary, sections }) {
     window.addEventListener('scroll', updateSection)
     return () => {
       window.removeEventListener('scroll', updateSection)
-      document.title = previousTitle
     }
   }, [sections, title])
 
@@ -123,17 +129,17 @@ export default function LegalPage({ privacy = false, summary, sections }) {
         <div className={`${container} flex items-center justify-between gap-8 py-10 sm:py-12`}>
           <div>
             <nav
-              aria-label="Breadcrumb"
+              aria-label={t('breadcrumb')}
               className="mb-6 flex items-center gap-3 text-sm font-semibold text-admin-muted"
             >
               <Link to="/" className="text-admin-blue hover:underline">
-                Home
+                {t('home')}
               </Link>
               <span aria-hidden="true">/</span>
-              {title}
+              {localizedTitle}
             </nav>
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-admin-muted sm:text-lg">{summary}</p>
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{localizedTitle}</h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-admin-muted sm:text-lg">{tr(summary)}</p>
             <p className="mt-5 flex items-center gap-2 text-sm text-admin-muted">
               <svg
                 aria-hidden="true"
@@ -148,7 +154,7 @@ export default function LegalPage({ privacy = false, summary, sections }) {
                 <rect x="3" y="5" width="18" height="16" rx="3" />
                 <path d="M7 3v4m10-4v4M3 10h18" />
               </svg>
-              Last updated <time dateTime="2026-12-17">17 December 2026</time>
+              {t('lastUpdated')} <time dateTime="2026-12-17">{new Date('2026-12-17T00:00:00Z').toLocaleDateString(language, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>
             </p>
           </div>
           <LegalArtwork privacy={privacy} />
@@ -156,11 +162,11 @@ export default function LegalPage({ privacy = false, summary, sections }) {
       </header>
       <div className={`${container} grid items-start gap-6 py-8 lg:grid-cols-[275px_1fr] lg:gap-9 lg:py-12`}>
         <nav
-          aria-label="On this page"
+          aria-label={t('onThisPage')}
           className="rounded-2xl border border-admin-line bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto"
         >
           <h2 className="px-3 py-2 text-xs font-bold uppercase tracking-[.14em] text-admin-muted">
-            On this page
+            {t('onThisPage')}
           </h2>
           <ol className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
             {sections.map(({ id, heading }, index) => (
@@ -171,7 +177,7 @@ export default function LegalPage({ privacy = false, summary, sections }) {
                   className="flex gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-admin-muted transition hover:bg-admin-canvas aria-[current=location]:bg-admin-tint aria-[current=location]:font-semibold aria-[current=location]:text-admin-blue"
                 >
                   <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
-                  {heading}
+                  {tr(heading)}
                 </a>
               </li>
             ))}
@@ -184,21 +190,21 @@ export default function LegalPage({ privacy = false, summary, sections }) {
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-admin-tint text-sm font-bold text-admin-blue">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                {heading}
+                {tr(heading)}
               </h2>
               {paragraphs.map((text, i) => (
                 <p key={i} className="mt-3 leading-7 text-admin-ink">
-                  {text}
+                  {typeof text === 'string' ? tr(text) : text}
                 </p>
               ))}
             </section>
           ))}
           <footer className="flex flex-wrap justify-between gap-5 py-7 text-sm font-semibold text-admin-blue">
             <a className="hover:underline" href="#top">
-              ↑ Back to top
+              ↑ {t('backToTop')}
             </a>
             <Link className="hover:underline" to={privacy ? '/terms-of-service' : '/privacy-policy'}>
-              {related} →
+              {tr(related)} {language === 'ar' ? '←' : '→'}
             </Link>
           </footer>
         </article>

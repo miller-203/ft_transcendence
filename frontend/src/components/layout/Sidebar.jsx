@@ -1,24 +1,26 @@
+import { useLanguage } from '../../context/LanguageContext'
 function Sidebar({ navigate, userType, userRole }) {
+  const { t } = useLanguage()
   const canManage =
     userRole === 'ADMIN' || userRole === 'MODERATOR'
 
   const isTeacher = userType === 'TEACHER'
 
   const navigationItems = [
-    { id: 'home', label: 'Home', icon: '⌂', href: '/dashboard' },
-    { id: 'api', label: 'Public API', icon: '↗', href: '/public-api' },
-    { id: 'settings', label: 'Profile and settings', icon: '⚙', href: '/profile' },
+    { id: 'home', label: t('home'), icon: '⌂', href: '/dashboard' },
+    { id: 'api', label: t('publicApi'), icon: '↗', href: '/public-api' },
+    { id: 'settings', label: t('profileSettings'), icon: '⚙', href: '/profile' },
     ...(isTeacher
-      ? [{ id: 'teacher', label: 'Teacher Dashboard', icon: '⇄', href: '/teacher/dashboard' }]
+      ? [{ id: 'teacher', label: t('teacherDashboard'), icon: '⇄', href: '/teacher/dashboard' }]
       : []),
     ...(canManage
-      ? [{ id: 'admin', label: 'Admin', icon: '▤', href: '/admin' }]
+      ? [{ id: 'admin', label: t('admin'), icon: '▤', href: '/admin' }]
       : []),
   ]
 
   return (
-    <nav className="sidebar" aria-label="Main navigation">
-      <p className="sidebar-label">{userType || 'LEARNER'}</p>
+    <nav className="sidebar" aria-label={t('mainNavigation')}>
+      <p className="sidebar-label">{t(userType || 'LEARNER')}</p>
 
       {navigationItems.map((item) => (
         <a
