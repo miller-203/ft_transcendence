@@ -41,6 +41,7 @@ model User {
   password    String
   isOnline    Boolean   @default(false)
   lastLoginAt DateTime?
+  lastSeenAt  DateTime?
   status      Status    @default(ACTIVE)
   role        UserRole  @default(USER)
   type        UserType?
@@ -56,6 +57,7 @@ model User {
   accounts Account[]
 
   @@index([lastLoginAt])
+  @@index([lastSeenAt])
 }
 
 model Course {

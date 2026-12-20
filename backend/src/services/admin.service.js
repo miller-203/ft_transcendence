@@ -97,7 +97,7 @@ async function updateUser(userId, data, actorRole) {
             id: userId,
             role: actorRole === "MODERATOR" ? "USER" : { not: "ADMIN" },
         },
-        data: data.status === "BANNED" ? { ...data, isOnline: false } : data,
+        data: data.status === "BANNED" ? { ...data, isOnline: false, lastSeenAt: null } : data,
     });
 }
 

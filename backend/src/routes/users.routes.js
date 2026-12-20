@@ -10,7 +10,8 @@ const {
     changeTypeById,
     deleteAccountById,
     editProfileById,
-    updatePassword
+    updatePassword,
+    heartbeatById,
 } = require("../controllers/users.controller");
 
 const {requireAuth} = require("../middlewares/requireAuth");
@@ -18,6 +19,7 @@ const { requireTrustedOrigin } = require("../lib/authCookie");
 
 
 usersRouter.use(requireTrustedOrigin,requireAuth);
+usersRouter.post("/heartbeat", heartbeatById);
 usersRouter.get("/profile/:id", getProfileById);
 usersRouter.patch("/profile", editProfileById);
 usersRouter.delete("/profile", deleteAccountById);

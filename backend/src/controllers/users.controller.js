@@ -1,5 +1,6 @@
 const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword } = require("../services/users.service");
 const { z } = require("zod");
+const { heartbeat } = require("../services/presence.service");
 
 const uuidSchema = z.string().uuid();
 const presetAvatars = Array.from({ length: 8 }, (_, index) => `/avatars/avatar-${index + 1}.svg`);
@@ -17,6 +18,16 @@ const passwordUpdateSchema = z.object({
 
 function isUuid(value) {
     return uuidSchema.safeParse(value).success;
+}
+
+async function heartbeatById(req, res, next) {
+    try {
+        const result = await heartbeat(req.user.id);
+        if (!result.count) return res.status(404).json({ error: "User not found" });
+        return res.status(204).end();
+    } catch (error) {
+        return next(error);
+    }
 }
 
 async function getProfileById(req, res) {
@@ -290,4 +301,4 @@ async function updatePassword(req, res) {
     }
 }
 
-module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword};
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword, heartbeatById};

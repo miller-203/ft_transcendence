@@ -103,7 +103,7 @@ async function logout(req, res, next) {
 
         const user = await prisma.user.update({
             where: { id: userId },
-            data: { isOnline: false },
+            data: { isOnline: false, lastSeenAt: null },
         });
 
         if (!user) {

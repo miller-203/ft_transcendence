@@ -26,7 +26,7 @@ function toPublicUser(user) {
 async function registerUser({ firstName, lastName, username, bio = null, avatar = null, email, password, type }, signedIn = false) {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await prisma.user.create({
-        data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, isOnline: signedIn, status: "ACTIVE", role: "USER", type },
+        data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, isOnline: signedIn, lastSeenAt: signedIn ? new Date() : null, status: "ACTIVE", role: "USER", type },
         select: publicUserSelect,
     });
 
@@ -46,7 +46,7 @@ async function loginUser(identifier, password) {
 async function markOnline(id) {
     const user = await prisma.user.update({
         where: { id },
-        data: { isOnline: true, lastLoginAt: new Date() },
+        data: { isOnline: true, lastLoginAt: new Date(), lastSeenAt: new Date() },
         select: publicUserSelect,
     });
     return toPublicUser(user);
