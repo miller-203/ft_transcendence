@@ -1,17 +1,57 @@
+.api-shell
+{
+	min-height: calc(100svh - 72px);
+	background: var(--ds-color-canvas);
+	padding: 28px 16px;
+}
+
 .public-api-page
 {
-	text-align: left;
-	padding: 24px;
+	max-width: 820px;
+	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: 18px;
+	text-align: left;
+	color: var(--ds-color-brand-dark);
+}
+
+.public-api-page h1
+{
+	margin: 0;
+	font-size: 26px;
+	font-weight: 700;
+}
+
+.public-api-page h2
+{
+	margin: 0 0 8px;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.public-api-page p
+{
+	margin: 6px 0;
+	color: var(--ds-color-muted);
+}
+
+.public-api-page code
+{
+	padding: 2px 6px;
+	border-radius: 6px;
+	background: var(--ds-color-brand-soft);
+	color: var(--ds-color-brand-hover);
+	font-size: 14px;
 }
 
 .api-card
 {
-	border: 1px solid var(--border);
-	padding: 14px;
-	border-radius: 8px;
+	background: var(--ds-color-surface);
+	border: 1px solid var(--ds-color-border);
+	border-radius: 16px;
+	padding: 20px;
+	box-shadow: 0 2px 8px rgba(16, 35, 66, 0.05);
 }
 
 .api-row
@@ -25,34 +65,58 @@
 
 .api-input
 {
-	padding: 8px 10px;
-	border: 1px solid var(--border);
-	border-radius: 6px;
-	background: var(--code-bg);
-	color: var(--text-h);
+	padding: 9px 12px;
+	border: 1px solid var(--ds-color-border);
+	border-radius: 10px;
+	background: var(--ds-color-canvas);
+	color: var(--ds-color-brand-dark);
+}
+
+.api-input:focus
+{
+	outline: none;
+	border-color: var(--ds-color-brand);
+	background: var(--ds-color-surface);
 }
 
 .api-btn
 {
-	padding: 8px 14px;
-	border: 1px solid var(--accent-border);
-	border-radius: 6px;
-	background: var(--accent-bg);
-	color: var(--text-h);
+	padding: 8px 16px;
+	border: 1px solid var(--ds-color-brand);
+	border-radius: 10px;
+	background: var(--ds-color-brand);
+	color: var(--ds-color-surface);
+	font-weight: 600;
 	cursor: pointer;
+}
+
+.api-btn:hover
+{
+	background: var(--ds-color-brand-hover);
 }
 
 .api-error
 {
-	color: #ef4444;
+	margin: 0;
+	padding: 10px 14px;
+	border-radius: 10px;
+	background: var(--ds-color-danger-soft);
+	color: var(--ds-color-danger);
 }
 
 .api-secret
 {
-	margin-top: 10px;
-	padding: 10px;
-	border: 1px solid var(--accent-border);
-	border-radius: 6px;
-	background: var(--accent-bg);
+	margin-top: 12px;
+	padding: 12px;
+	border: 1px solid var(--ds-color-brand);
+	border-radius: 10px;
+	background: var(--ds-color-brand-soft);
+	color: var(--ds-color-brand-dark);
 	word-break: break-all;
+}
+
+.api-secret code
+{
+	background: var(--ds-color-surface);
+	border: 1px solid var(--ds-color-border);
 }

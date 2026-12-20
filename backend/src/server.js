@@ -14,7 +14,7 @@ async function startServer() {
         presenceTimer.unref();
 
         app.listen(PORT, () => {
-            console.log(`Server running on http://localhost:${PORT}`);
+            console.log(`Backend listening on internal port ${PORT}`);
         });
     } catch (error) {
         console.error("Failed to start server:", error);

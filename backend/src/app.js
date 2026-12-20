@@ -16,7 +16,9 @@ app.use(passport.initialize());
 
 const cors = require("cors");
 
-const allowedOrigins = process.env.FRONTEND_URL
+app.use(helmet());
+
+const allowedOrigins = (process.env.FRONTEND_URL || "https://localhost")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);

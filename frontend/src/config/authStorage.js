@@ -17,6 +17,7 @@ export function saveAuthSession(user) {
 export function clearAuthSession() {
   clearLegacyStorage()
   window.sessionStorage.removeItem(AUTH_USER_KEY)
+  window.sessionStorage.removeItem('learnhub_dashboard_api_key')
 }
 
 export function homePathFor(role) {

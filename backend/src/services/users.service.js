@@ -134,11 +134,11 @@ async function editProfile(userId, profileData) {
 
     const allowedFields = ["firstName", "lastName", "username", "bio", "avatar"];
     const data = Object.fromEntries(allowedFields
-        .filter((field) => typeof profileData?.[field] === "string" ||
-            ((field === "bio" || field === "avatar") && profileData?.[field] === null))
-        .map((field) => [field, typeof profileData[field] === "string"
-            ? (field === "username" ? profileData[field].trim().toLowerCase() : profileData[field].trim())
-            : null]));
+        .filter((field) => typeof profileData?.[field] === "string")
+        .map((field) => [field, profileData[field].trim()]));
+    if (["STUDENT", "TEACHER"].includes(profileData?.type)) {
+        data.type = profileData.type;
+    }
     if (Object.keys(data).length === 0) return undefined;
 
     const updatedUser = await prisma.user.update({

@@ -1,3 +1,4 @@
+import { useLanguage } from './context/LanguageContext'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { clearAuthSession } from './config/authStorage'
@@ -10,6 +11,7 @@ import Toast from './components/ui/Toast'
 import AppRoutes from './router'
 
 function Session({ refresh }) {
+  const { t } = useLanguage()
   const { user, verifying } = useSessionVerification()
   usePresenceHeartbeat(verifying ? null : user?.id)
   const navigate = useNavigate()
@@ -27,7 +29,7 @@ function Session({ refresh }) {
   if (verifying)
     return (
       <p role="status" className="p-8 text-center">
-        Checking session…
+        {t('checkingSession')}
       </p>
     )
   return <AppRoutes user={user} signOut={signOut} onApiLogin={refresh} />

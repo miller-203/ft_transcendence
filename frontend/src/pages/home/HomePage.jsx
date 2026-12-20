@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext'
 import { Link } from 'react-router-dom'
 import learningArt from './learning.svg'
 
@@ -46,36 +47,37 @@ const primary =
 const eyebrow = 'text-xs font-bold uppercase tracking-[0.16em] text-admin-blue'
 
 function Hero() {
+  const { t, language } = useLanguage()
   return (
     <section className="overflow-hidden bg-linear-to-br from-white via-admin-canvas to-admin-tint">
       <div
-        className={`${container} grid items-center gap-4 py-12 text-center md:grid-cols-2 md:py-16 md:text-left lg:py-20`}
+        className={`${container} grid items-center gap-4 py-12 text-center md:grid-cols-2 md:py-16 md:text-start lg:py-20`}
       >
         <div>
           <p className={`${eyebrow} inline-flex items-center gap-3`}>
             <span className="h-0.5 w-8 bg-admin-blue" />
-            Online learning platform
+            {t('onlinePlatform')}
           </p>
           <h1 className="mt-5 text-[clamp(2.35rem,5.35vw,4.75rem)] leading-[1.06] font-extrabold tracking-[-0.055em]">
-            Learn together.
+            {t('learnTogether')}
             <br />
-            <span className="text-admin-blue">Grow together.</span>
+            <span className="text-admin-blue">{t('growTogether')}</span>
           </h1>
           <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-admin-muted md:mx-0 lg:text-lg">
-            Explore courses, share what you know and connect with people learning the same skills.
+            {t('heroDescription')}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
             <Link className={primary} to="/register">
-              Get started{' '}
+              {t('getStarted')}{' '}
               <span aria-hidden="true" className="text-lg leading-none">
-                →
+                {language === 'ar' ? '←' : '→'}
               </span>
             </Link>
             <a
               href="#how-it-works"
               className="inline-flex items-center justify-center rounded-xl border border-admin-line bg-white px-5 py-3.5 text-sm font-bold transition hover:border-admin-blue hover:text-admin-blue"
             >
-              How it works
+              {t('howItWorks')}
             </a>
           </div>
         </div>
@@ -92,11 +94,12 @@ function Hero() {
 }
 
 function Features() {
+  const { t, tr } = useLanguage()
   return (
     <section
       id="features"
       className={`${container} grid scroll-mt-20 gap-8 py-14 md:grid-cols-3 lg:gap-14 lg:py-16`}
-      aria-label="Features"
+      aria-label={t('features')}
     >
       {features.map(({ title, text, icon }) => (
         <article key={title} className="flex items-start gap-4 md:flex-col lg:flex-row">
@@ -116,8 +119,8 @@ function Features() {
             </svg>
           </div>
           <div>
-            <h2 className="text-lg font-bold tracking-tight">{title}</h2>
-            <p className="mt-2 text-sm leading-6 text-admin-muted">{text}</p>
+            <h2 className="text-lg font-bold tracking-tight">{tr(title)}</h2>
+            <p className="mt-2 text-sm leading-6 text-admin-muted">{tr(text)}</p>
           </div>
         </article>
       ))}
@@ -126,6 +129,7 @@ function Features() {
 }
 
 export default function HomePage() {
+  const { t, tr, language } = useLanguage()
   return (
     <>
       <main className="bg-white text-admin-navy">
@@ -133,18 +137,18 @@ export default function HomePage() {
         <Features />
         <section id="how-it-works" className="scroll-mt-[72px] bg-admin-navy py-16 text-white">
           <div className={container}>
-            <h2 className="text-3xl font-bold tracking-tight">How it works</h2>
+            <h2 className="text-3xl font-bold tracking-tight">{t('howItWorks')}</h2>
             <ol className="my-9 grid gap-8 md:grid-cols-3">
               {steps.map(([title, text], index) => (
                 <li key={title} className="border-t border-white/20 pt-5">
                   <span className="text-sm font-bold text-admin-sky">0{index + 1}</span>
-                  <h3 className="mt-3 text-xl font-semibold">{title}</h3>
-                  <p className="mt-2 max-w-sm leading-relaxed text-blue-100">{text}</p>
+                  <h3 className="mt-3 text-xl font-semibold">{tr(title)}</h3>
+                  <p className="mt-2 max-w-sm leading-relaxed text-blue-100">{tr(text)}</p>
                 </li>
               ))}
             </ol>
             <Link className={primary} to="/register">
-              Create your account →
+              {t('createYourAccount')} {language === 'ar' ? '←' : '→'}
             </Link>
           </div>
         </section>
@@ -153,19 +157,19 @@ export default function HomePage() {
           className={`${container} grid scroll-mt-[72px] gap-8 py-16 md:grid-cols-[1fr_1.6fr]`}
         >
           <div>
-            <p className={eyebrow}>FAQ</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight">Common questions</h2>
+            <p className={eyebrow}>{t('faq')}</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight">{t('commonQuestions')}</h2>
           </div>
           <div className="divide-y divide-admin-line">
             {questions.map(([question, answer]) => (
               <details key={question} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
-                  {question}
+                  {tr(question)}
                   <span aria-hidden="true" className="text-xl text-admin-blue group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mt-3 leading-relaxed text-admin-muted">{answer}</p>
+                <p className="mt-3 leading-relaxed text-admin-muted">{tr(answer)}</p>
               </details>
             ))}
           </div>
@@ -176,10 +180,10 @@ export default function HomePage() {
           <span className="font-bold text-admin-navy">© LearnHub</span>
           <div className="flex gap-5">
             <Link className="hover:underline" to="/privacy-policy">
-              Privacy Policy
+              {t('privacyPolicy')}
             </Link>
             <Link className="hover:underline" to="/terms-of-service">
-              Terms of Service
+              {t('termsOfService')}
             </Link>
           </div>
         </div>

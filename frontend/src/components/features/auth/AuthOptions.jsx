@@ -1,22 +1,24 @@
+import { useLanguage } from '../../../context/LanguageContext'
 import { Link } from 'react-router-dom'
 import { googleAuthUrl } from '../../../api/client'
 import GoogleMark from '../../ui/GoogleMark'
 
 export default function AuthOptions({ registering = false, googleDisabled = false }) {
+  const { t } = useLanguage()
   const path = registering ? '/login' : '/register'
   return (
     <>
       <p className="mt-4 text-center text-xs text-admin-muted">
-        {registering ? 'Already have an account?' : 'New to LearnHub?'}{' '}
+        {registering ? t('alreadyAccount') : t('newToLearnHub')}{' '}
         <Link className="font-bold text-admin-blue hover:underline" to={path}>
-          {registering ? 'Sign in' : 'Create an account'}
+          {registering ? t('signIn') : t('createAnAccount')}
         </Link>
       </p>
       <div
         className={`${registering ? 'my-4' : 'my-8'} flex items-center gap-3 text-[10px] font-semibold tracking-widest text-admin-muted`}
       >
         <span className="h-px flex-1 bg-admin-line" />
-        OR
+        {t('or')}
         <span className="h-px flex-1 bg-admin-line" />
       </div>
       <a
@@ -29,7 +31,7 @@ export default function AuthOptions({ registering = false, googleDisabled = fals
         aria-describedby={registering ? 'privacy' : undefined}
       >
         <GoogleMark />
-        {registering ? 'Sign up with Google' : 'Continue with Google'}
+        {registering ? t('googleSignup') : t('googleContinue')}
       </a>
     </>
   )

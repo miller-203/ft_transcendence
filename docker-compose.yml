@@ -4,9 +4,9 @@ services:
     image: postgres:17
     restart: on-failure
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-learnhub_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-learnhub_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-learnhub}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in the root .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in the root .env}
     ports:
       - "5433:5432"
     volumes:
@@ -16,27 +16,49 @@ services:
     build:
       context: ./backend
     env_file:
-      - ./backend/.env
+      - ./.env
     restart: on-failure
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     environment:
       PORT: 8000
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:${FRONTEND_PORT:-5173}}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-learnhub_user}:${POSTGRES_PASSWORD:-learnhub_dev_password}@postgres:5432/${POSTGRES_DB:-learnhub}?schema=public
+      NODE_ENV: production
+      FRONTEND_URL: https://${SITE_ADDRESS:-localhost}
+      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:-https://localhost/api/auth/google/callback}
+      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER in the root .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB in the root .env}?schema=public
     depends_on:
       - postgres
 
   frontend:
     build: ./frontend
     restart: on-failure
-    ports:
-      - "${FRONTEND_PORT:-5173}:5173"
+    expose:
+      - "5173"
     environment:
       VITE_API_URL: "/"
       API_PROXY_TARGET: http://backend:8000
     depends_on:
       - backend
 
+  caddy:
+    image: caddy:2-alpine
+    restart: on-failure
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      - "5173:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:

@@ -5,7 +5,7 @@ import { showLoginError } from '../utils/loginError'
 import { RequestError } from '../utils/notifications'
 
 export default function useSessionVerification() {
-  const [cached, setCached] = useState(readStoredUser)
+  const [cached] = useState(readStoredUser)
   const [user, setUser] = useState(null)
   useEffect(() => {
     if (!cached.id) return
