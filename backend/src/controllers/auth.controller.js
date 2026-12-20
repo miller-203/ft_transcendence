@@ -1,9 +1,9 @@
-const crypto = require("crypto");
 const fs = require("fs");
 const { registerUser, loginUser } = require("../services/auth.service");
 const { passport, googleOAuthConfigured } = require("../config/googlePassport");
 const { signToken } = require("../lib/jwt");
 const { setAuthCookie, clearAuthCookie, secureCookie } = require("../lib/authCookie");
+const { startGoogleOAuth, consumeGoogleOAuthState } = require("../lib/googleOAuthState");
 const { prisma } = require("../config/prisma");
 
 function frontendCallbackUrl() {
@@ -21,35 +21,13 @@ function finishGoogleSignIn(res, { token, user, error }, status = 302) {
     return res.redirect(status, callbackUrl.toString());
 }
 
-function cookieValue(req, name) {
-    const pair = (req.headers.cookie || "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
-    return pair ? decodeURIComponent(pair.slice(name.length + 1)) : "";
-}
-
-function stateSignature(state, secret) {
-    return crypto.createHmac("sha256", secret).update(state).digest("base64url");
-}
-
-function safeEqual(left, right) {
-    const a = Buffer.from(left);
-    const b = Buffer.from(right);
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
 function requireGoogleOAuth(req, res, next) {
     if (!googleOAuthConfigured) return res.status(503).json({ error: "Google sign-in is not configured" });
     return next();
 }
 
 function startGoogleSignIn(req, res, next) {
-    const state = crypto.randomBytes(32).toString("base64url");
-    res.cookie("google_oauth_state", `${state}.${stateSignature(state, process.env.SESSION_SECRET)}`, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: secureCookie,
-        maxAge: 10 * 60 * 1000,
-        path: "/api/auth/google/callback",
-    });
+    const state = startGoogleOAuth(res, secureCookie);
     return passport.authenticate("google", {
         session: false,
         scope: ["email", "profile"],
@@ -60,10 +38,7 @@ function startGoogleSignIn(req, res, next) {
 
 function completeGoogleSignIn(req, res, next) {
     try {
-        const state = typeof req.query.state === "string" ? req.query.state : "";
-        const [cookieState, cookieSignature] = cookieValue(req, "google_oauth_state").split(".");
-        res.clearCookie("google_oauth_state", { path: "/api/auth/google/callback" });
-        if (!state || !cookieState || !cookieSignature || !safeEqual(state, cookieState) || !safeEqual(cookieSignature, stateSignature(cookieState, process.env.SESSION_SECRET))) {
+        if (!consumeGoogleOAuthState(req, res)) {
             return finishGoogleSignIn(res, { error: "Invalid Google sign-in state. Please try again." });
         }
         if (req.query.error) return finishGoogleSignIn(res, { error: "Google sign-in was cancelled." });
