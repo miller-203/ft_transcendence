@@ -24,12 +24,9 @@ export default function ConfirmationDialog({ title, message, confirmLabel = 'Con
           onClick={onClose}
           variant="secondary"
         >
-          Cancel
+          {t('cancel')}
         </Button>
         <Button
-          {t('cancel')}
-        </button>
-        <button
           type="button"
           disabled={busy}
           onClick={() => {
@@ -39,7 +36,7 @@ export default function ConfirmationDialog({ title, message, confirmLabel = 'Con
           variant="danger"
         >
           {tr(confirmLabel)}
-        </button>
+        </Button>
       </div>
     </Modal>
   )

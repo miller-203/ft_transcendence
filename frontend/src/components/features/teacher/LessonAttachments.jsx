@@ -7,7 +7,7 @@ import {
 } from '../../../api/teacherApi'
 
 import AttachmentPreview from './AttachmentPreview'
-import ConfirmationDialog from '../admin/ConfirmationDialog'
+import ConfirmationDialog from './TeacherConfirmationDialog'
 
 
 export default function LessonAttachments({ lessonId }) {
@@ -28,6 +28,7 @@ export default function LessonAttachments({ lessonId }) {
   const [pendingDelete, setPendingDelete] = useState(null)
 
   const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
     useEffect(() => {
 
@@ -130,9 +131,10 @@ export default function LessonAttachments({ lessonId }) {
 
   async function handleDeleteAttachment() {
 
-    if (!pendingDelete) return
+    if (!pendingDelete || deleting) return
 
     const fileId = pendingDelete.id
+    setDeleting(true)
 
     try {
 
@@ -153,12 +155,14 @@ export default function LessonAttachments({ lessonId }) {
 
     } finally {
 
+      setDeleting(false)
       setPendingDelete(null)
 
     }
   }
 
   return (
+    <>
     <form
       className="teacher-attachments-card"
       onSubmit={handleUpload}
@@ -265,7 +269,7 @@ export default function LessonAttachments({ lessonId }) {
                   <button
                     type="button"
                     className="teacher-delete-button"
-                    disabled={loading || pendingDelete !== null}
+                  disabled={loading || deleting || pendingDelete !== null}
                     onClick={() => requestDeleteAttachment(attachment)}
                   >
                     Delete
@@ -282,6 +286,18 @@ export default function LessonAttachments({ lessonId }) {
         </div>
 
     </form>
+    {pendingDelete && (
+      <ConfirmationDialog
+        title="Delete attachment?"
+        message={`Delete ${pendingDelete.originalName}?`}
+        confirmLabel={deleting ? 'Deleting...' : 'Delete attachment'}
+        busy={deleting}
+        error={deleteError}
+        onClose={cancelDeleteAttachment}
+        onConfirm={handleDeleteAttachment}
+      />
+    )}
+    </>
   )
 }
 

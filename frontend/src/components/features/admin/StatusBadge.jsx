@@ -12,12 +12,10 @@ const badgeTones = {
 export default function StatusBadge({ children }) {
   const { t } = useLanguage()
   const value = String(children || '—')
-  const tone = badgeTones[value] ?? 'bg-admin-mist text-admin-accent'
+  const tone = badgeTones[value] ?? 'neutral'
   return (
-    <span
-      className={`inline-flex w-max items-center rounded-full px-2 py-[5px] text-[11px] font-bold ${tone}`}
-    >
+    <Badge tone={tone}>
       {t(value)}
-    </span>
+    </Badge>
   )
 }

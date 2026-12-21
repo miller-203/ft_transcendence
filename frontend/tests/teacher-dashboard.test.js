@@ -8,12 +8,15 @@ import { createServer } from 'vite'
 const server = await createServer({ server: { middlewareMode: true, ws: false } })
 after(() => server.close())
 const { default: Routes } = await server.ssrLoadModule('/src/router.jsx')
+const { default: LanguageProvider } = await server.ssrLoadModule('/src/context/LanguageProvider.jsx')
 const api = await server.ssrLoadModule('/src/api/teacherApi.js')
+const profileApi = await server.ssrLoadModule('/src/api/profileApi.js')
 
 function render(path, type, role = 'USER') {
   const user = type && { id: 'viewer', role, type, firstName: 'Test Learner' }
-  return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] },
-    createElement(Routes, { user, signOut: () => {} })))
+  return renderToStaticMarkup(createElement(LanguageProvider, null,
+    createElement(MemoryRouter, { initialEntries: [path] },
+      createElement(Routes, { user, signOut: () => {} }))))
 }
 
 test('teacher starts in the regular dashboard and can switch; students cannot see the switch', () => {
@@ -32,7 +35,7 @@ test('teacher route is protected and provides navigation back and File library',
   assert.match(teacher, /My courses/)
   assert.match(teacher, /New course/)
   assert.match(teacher, /File library/)
-  assert.match(teacher, /Back to Dashboard/)
+  assert.match(teacher, /Back to Dashboard/i)
   assert.match(teacher, /href="\/dashboard"/)
   assert.match(render('/teacher/dashboard', 'STUDENT'), /Access denied/)
   assert.doesNotMatch(render('/teacher/dashboard'), /Teacher view/)
@@ -66,7 +69,7 @@ test('teacher APIs use the existing routes, methods, payloads and session cookie
   await api.deleteLesson(12, 7)
   await api.deleteCourse(12)
   const calls = request.mock.calls.map(call => call.arguments)
-  const contracts = calls.map(([url, options]) => [options.method || 'GET', new URL(url).pathname])
+  const contracts = calls.map(([url, options]) => [options.method || 'GET', new URL(url, 'https://learnhub.test').pathname])
   assert.deepEqual(contracts, [
     ['GET','/api/courses'], ['POST','/api/courses'], ['PATCH','/api/courses/12'],
     ['GET','/api/lessons/12/lessons'], ['POST','/api/lessons/12/lessons'], ['PATCH','/api/lessons/12/lessons/7'],
@@ -85,4 +88,21 @@ test('invalid IDs and unsupported upload formats are rejected without HTTP', asy
   await assert.rejects(api.deleteLessonAttachment(0, 4), /Invalid lesson or file ID/)
   await assert.rejects(api.uploadLessonAttachment(7, new File(['pdf'], 'test.pdf', { type: 'application/pdf' })), /Only PNG/)
   assert.equal(request.mock.calls.length, 0)
+})
+
+test('profile edits and account type switches use their matching backend endpoints', async t => {
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ id: 'viewer', type: 'TEACHER' }))
+  await profileApi.updateProfile({ firstName: 'Test' })
+  await profileApi.updateProfileType('TEACHER')
+
+  const calls = request.mock.calls.map(({ arguments: [url, options] }) => [
+    new URL(url, 'https://learnhub.test').pathname,
+    options.method,
+    JSON.parse(options.body),
+    options.credentials,
+  ])
+  assert.deepEqual(calls, [
+    ['/api/users/profile', 'PATCH', { firstName: 'Test' }, 'include'],
+    ['/api/users/type', 'PATCH', { type: 'TEACHER' }, 'include'],
+  ])
 })

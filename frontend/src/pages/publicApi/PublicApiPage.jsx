@@ -1,5 +1,5 @@
 import { useLanguage } from '../../context/LanguageContext'
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { getDocs, getKeys, createKey, revokeKey } from "../../api/publicApi";
 import { login } from "../../api/client";
 import { saveAuthSession } from "../../config/authStorage";
@@ -46,20 +46,21 @@ export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
 		}
 	}
 
+	const loadDocsFromEffect = useEffectEvent(() => { void loadDocs(); });
+	const loadKeysFromEffect = useEffectEvent(() => { if (isAuthenticated) void loadKeys(); });
+
 	useEffect(function ()
 	{
-		loadDocs();
+		// This effect starts an async fetch; state changes happen only after the response settles.
+		// eslint-disable-next-line react-hooks/set-state-in-effect
+		loadDocsFromEffect();
 	}, []);
 
 	useEffect(function ()
 	{
-		if (!isAuthenticated)
-		{
-			setKeys([]);
-			setNewKey("");
-			return;
-		}
-		loadKeys();
+		// This effect starts an async fetch; state changes happen only after the response settles.
+		// eslint-disable-next-line react-hooks/set-state-in-effect
+		loadKeysFromEffect();
 	}, [isAuthenticated]);
 
 	async function handleLogin(e)
