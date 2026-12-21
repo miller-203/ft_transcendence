@@ -7,6 +7,9 @@ const target = process.env.API_PROXY_TARGET
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    manifest: 'vite-manifest.json',
+  },
   server: {
     proxy: target ? { '/api': target, '/uploads': target } : undefined,
   },

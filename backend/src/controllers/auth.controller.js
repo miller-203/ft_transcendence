@@ -1,56 +1,8 @@
 const fs = require("fs");
 const { registerUser, loginUser } = require("../services/auth.service");
-const { passport, googleOAuthConfigured } = require("../config/googlePassport");
 const { signToken } = require("../lib/jwt");
-const { setAuthCookie, clearAuthCookie, secureCookie } = require("../lib/authCookie");
-const { startGoogleOAuth, consumeGoogleOAuthState } = require("../lib/googleOAuthState");
+const { setAuthCookie, clearAuthCookie } = require("../lib/authCookie");
 const { prisma } = require("../config/prisma");
-
-function frontendCallbackUrl() {
-    const frontendOrigin = (process.env.FRONTEND_URL).split(",")[0].trim();
-    return new URL("/auth/callback", frontendOrigin);
-}
-
-function finishGoogleSignIn(res, { token, user, error }, status = 302) {
-    if (token) setAuthCookie(res, token);
-    const callbackUrl = frontendCallbackUrl();
-    const fragment = new URLSearchParams();
-    if (user) fragment.set("user", JSON.stringify(user));
-    if (error) fragment.set("error", error);
-    callbackUrl.hash = fragment.toString();
-    return res.redirect(status, callbackUrl.toString());
-}
-
-function requireGoogleOAuth(req, res, next) {
-    if (!googleOAuthConfigured) return res.status(503).json({ error: "Google sign-in is not configured" });
-    return next();
-}
-
-function startGoogleSignIn(req, res, next) {
-    const state = startGoogleOAuth(res, secureCookie);
-    return passport.authenticate("google", {
-        session: false,
-        scope: ["email", "profile"],
-        state,
-        prompt: "select_account",
-    })(req, res, next);
-}
-
-function completeGoogleSignIn(req, res, next) {
-    try {
-        if (!consumeGoogleOAuthState(req, res)) {
-            return finishGoogleSignIn(res, { error: "Invalid Google sign-in state. Please try again." });
-        }
-        if (req.query.error) return finishGoogleSignIn(res, { error: "Google sign-in was cancelled." });
-        return passport.authenticate("google", { session: false }, (error, user, info) => {
-            if (error) return next(error);
-            if (!user) return finishGoogleSignIn(res, { error: info?.message || "Google sign-in failed. Please try again." });
-            return finishGoogleSignIn(res, { user, token: signToken(user.id) });
-        })(req, res, next);
-    } catch (error) {
-        return next(error);
-    }
-}
 
 async function register(req, res, next) {
     try {
@@ -115,4 +67,4 @@ async function logout(req, res, next) {
     }
 }
 
-module.exports = { register, login, logout, requireGoogleOAuth, startGoogleSignIn, completeGoogleSignIn };
+module.exports = { register, login, logout };

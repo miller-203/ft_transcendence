@@ -54,7 +54,6 @@ model User {
   friendOf Friend[] @relation("FriendUsers")
 
   apiKeys  ApiKey[]
-  accounts Account[]
 
   @@index([lastLoginAt])
   @@index([lastSeenAt])
@@ -105,19 +104,6 @@ model Friend {
 
   @@unique([userId, friendId])
   @@index([friendId])
-}
-
-model Account {
-  id                String @id @default(uuid()) @db.Uuid
-  provider          String
-  providerAccountId String
-
-  userId String @db.Uuid
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-  @@index([userId])
 }
 
 model ApiKey {

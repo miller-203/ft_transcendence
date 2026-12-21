@@ -6,7 +6,7 @@ const sections = [
     heading: 'Account information',
     paragraphs: [
       'When you register, LearnHub collects your first and last name, username, email address and account type. You can also choose an avatar and write a short bio. We use these details to create your profile and identify you across the platform.',
-      'For email sign-in, we store a hash of your password. If you choose Google, we use your verified email and Google account identifier to find or link your account. We may also use your Google name and picture to set up your profile.',
+      'We store a hash of your password to verify sign-in attempts.',
     ],
   },
   {
@@ -54,7 +54,7 @@ const sections = [
     id: 'choices',
     heading: 'Your choices',
     paragraphs: [
-      'Open Profile settings to change your name, username or bio and to add or remove friends. If you use Google, you can also manage LearnHub’s access in your Google account settings.',
+      'Open Profile settings to change your name, username or bio and to add or remove friends.',
       'For account deletion or corrections you cannot make in your profile, contact the administrator of your LearnHub instance. Never send a password or API key with your request.',
       'We update this page when our data practices change. The date above shows the latest revision.',
     ],

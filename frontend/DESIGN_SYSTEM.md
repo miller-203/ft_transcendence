@@ -53,7 +53,6 @@ The reusable library includes more than ten components:
 | `Modal` | Keyboard-aware dialog surface with focus restoration |
 | `Toast` | Shared success and error feedback |
 | `BrandLink` | LearnHub wordmark link |
-| `GoogleMark` | Google sign-in mark |
 | `AvatarPicker` | Reusable avatar selection control |
 | `AuthOptions` | Shared sign-in and registration options |
 | `StatusBadge` | Role and account status built on `Badge` |

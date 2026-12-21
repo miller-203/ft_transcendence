@@ -5,7 +5,7 @@
 Prerequisite: Docker Engine with the Docker Compose plugin.
 
 1. Copy `.env.example` to `.env`.
-2. Replace the PostgreSQL password, backend JWT/session/admin values, and Google OAuth placeholders. For Google sign-in, authorize `https://localhost/api/auth/google/callback` as a redirect URI in Google Cloud.
+2. Replace the PostgreSQL password and backend JWT/admin values.
 3. Start the whole app with one command:
 
    ```sh
@@ -27,7 +27,7 @@ Prerequisite: Docker Engine with the Docker Compose plugin.
 
    Firefox may require importing it in Firefox's certificate settings. Caddy documents the local trust setup in its [Automatic HTTPS guide](https://caddyserver.com/docs/automatic-https).
 
-For a public deployment, set `SITE_ADDRESS` in the root `.env` to a domain whose DNS points to the server and whose ports 80 and 443 can reach Caddy. Set the matching Google OAuth redirect URI to `https://<domain>/api/auth/google/callback`. Caddy will provision and renew a publicly trusted certificate automatically when the domain and network requirements are met.
+For a public deployment, set `SITE_ADDRESS` in the root `.env` to a domain whose DNS points to the server and whose ports 80 and 443 can reach Caddy. Caddy will provision and renew a publicly trusted certificate automatically when the domain and network requirements are met.
 
 ## Browser compatibility
 
@@ -41,7 +41,7 @@ Cross-browser checks were run on 20 December 2026 at 390 × 844 (mobile) and 128
 | Firefox | 162.0.1 | Same authenticated feature flows and responsive checks as Chrome |
 | Playwright WebKit | 27.2 | Same authenticated feature flows and responsive checks as Chrome; WebKit is a Safari-engine approximation, not a test in Safari itself |
 
-All listed routes and flows completed without JavaScript page errors or browser-console warnings/errors. No horizontal overflow was observed at the tested viewport sizes. The checks covered the main public and authenticated user paths, including backend-backed changes; they do not exercise every possible input, third-party OAuth provider, or browser/OS combination. Safari itself was unavailable because the test environment is Linux, so Safari-specific behavior remains unverified. WebKit checks provide additional coverage but are not a substitute for running Safari on macOS.
+All listed routes and flows completed without JavaScript page errors or browser-console warnings/errors. No horizontal overflow was observed at the tested viewport sizes. The checks covered the main public and authenticated user paths, including backend-backed changes; they do not exercise every possible input or browser/OS combination. Safari itself was unavailable because the test environment is Linux, so Safari-specific behavior remains unverified. WebKit checks provide additional coverage but are not a substitute for running Safari on macOS.
 
 ## Design system
 

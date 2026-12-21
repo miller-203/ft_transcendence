@@ -1,6 +1,5 @@
 import { useLanguage } from '../../../context/LanguageContext'
 import { Link } from 'react-router-dom'
-import AuthOptions from './AuthOptions'
 import useAuthForm from '../../../hooks/useAuthForm'
 import { register } from '../../../api/client'
 import { registerSchema } from '../../../utils/schemas/auth'
@@ -180,7 +179,6 @@ export default function RegisterForm({ onSuccess }) {
           </button>
         </div>
       </form>
-      <AuthOptions registering googleDisabled={!accepted || busy} />
     </>
   )
 }

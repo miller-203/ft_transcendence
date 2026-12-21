@@ -52,7 +52,6 @@ export default function UserFields({ user, canChangeType, form, update }) {
           className={fieldClass}
           name="email"
           type="email"
-          title={editing ? t('emailGoogleHint') : undefined}
           required
           maxLength="254"
           autoComplete="email"

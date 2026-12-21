@@ -21,7 +21,7 @@ const features = [
 ]
 
 const steps = [
-  ['Create your account', 'Choose a username and an avatar, or sign in with Google.'],
+  ['Create your account', 'Choose a username and an avatar, then sign in with your email or username.'],
   ['Choose your role', 'Register as a student to learn or as a teacher to share your own lessons.'],
   ['Build your network', 'Open your profile to find friends and connect with other learners.'],
 ]
@@ -36,8 +36,8 @@ const questions = [
     'Sign in, open Profile settings and find the person under Add Friends. Select Add Friend to connect.',
   ],
   [
-    'Can I sign in without Google?',
-    'Yes. Register with your email and a password. You can then sign in with either your username or email.',
+    'How do I sign in?',
+    'Register with your email and a password. You can then sign in with either your username or email.',
   ],
 ]
 

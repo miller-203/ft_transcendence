@@ -26,7 +26,7 @@ const sections = [
     id: 'account',
     heading: 'Your account',
     paragraphs: [
-      'Provide accurate details when you register. You can sign in with an email address or username and password, or with a supported Google account.',
+      'Provide accurate details when you register. Sign in with your email address or username and password.',
       'Keep your credentials private and sign out on shared devices. You are responsible for activity through your account. Tell your LearnHub administrator if you suspect someone else has access.',
     ],
   },
