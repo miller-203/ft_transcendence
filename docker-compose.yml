@@ -41,19 +41,10 @@ services:
       start_period: 20s
       retries: 5
 
-  frontend:
-    build: ./frontend
-    restart: on-failure
-    expose:
-      - "80"
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-
   caddy:
-    image: caddy:2-alpine
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     restart: on-failure
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
@@ -69,8 +60,11 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-      frontend:
-        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
 volumes:
   postgres_data:
