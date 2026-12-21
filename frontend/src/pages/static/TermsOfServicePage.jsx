@@ -34,8 +34,8 @@ const sections = [
     id: 'roles',
     heading: 'Roles and permissions',
     paragraphs: [
-      'Students can use learning materials they have access to and record their progress. Teachers can create courses and manage their own lessons and files.',
-      'Moderators can review reports and manage regular user profiles and account status. Administrators have additional permissions to create or delete accounts and manage moderator roles.',
+      'Students can use learning materials they have access to. Teachers can create courses and manage their own lessons and files.',
+      'Administrators can manage user accounts and roles. Users can edit their own profile details and manage their friends.',
       'Only use the permissions assigned to you. Finding a link to a restricted page or file does not give you permission to access it.',
     ],
   },
@@ -51,7 +51,7 @@ const sections = [
     id: 'conduct',
     heading: 'Community rules',
     paragraphs: [
-      'Treat other members with respect. Do not impersonate someone, harass classmates, send spam, submit misleading reports or share another person’s information without permission.',
+      'Treat other members with respect. Do not impersonate someone, harass classmates, send spam or share another person’s information without permission.',
       'Do not upload harmful files, interfere with the platform, misuse member information or try to bypass sign-in, role checks, file restrictions or request limits.',
     ],
   },
@@ -67,8 +67,8 @@ const sections = [
     id: 'moderation',
     heading: 'Moderation and removal',
     paragraphs: [
-      'Moderators and administrators may review reports and restrict accounts to protect the community. Administrators may remove accounts or content that violate these terms.',
-      'You may stop using LearnHub at any time. Contact your LearnHub administrator to request account deletion. Removing a teacher’s account also removes their courses, lessons and associated student progress.',
+      'Administrators may restrict accounts to protect the community and may remove accounts or content that violate these terms.',
+      'You may stop using LearnHub at any time. You can delete your account from Profile settings. Removing a teacher’s account also removes their courses, lessons and attached files.',
     ],
   },
   {

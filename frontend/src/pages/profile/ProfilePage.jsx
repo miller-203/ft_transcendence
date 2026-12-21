@@ -1,8 +1,8 @@
 import { useLanguage } from '../../context/LanguageContext'
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { adminRequest } from "../../api/admin";
-import { fetchProfile, updateProfile, fetchFriends, fetchAllUsers, addFriend, removeFriend } from "../../api/profileApi";
+import { fetchProfile, updateProfile, updateProfileType, fetchFriends, fetchAllUsers, addFriend, removeFriend } from "../../api/profileApi";
 import { firstSchemaError, profileSchema } from "../../utils/schemas/auth";
 import "./ProfilePage.css";
 import AvatarPicker from "../../components/features/auth/AvatarPicker";
@@ -27,22 +27,28 @@ export default function ProfilePage({ user, profileId })
 	const [error, setError] = useState("");
 	const [showEdit, setShowEdit] = useState(false);
 	const [changingType, setChangingType] = useState(false);
+	const [savingProfile, setSavingProfile] = useState(false);
+	const loadSequence = useRef(0);
 
-	async function loadPage()
+	const loadPage = useCallback(async function loadPage()
 	{
-		setError("");
+		const sequence = ++loadSequence.current;
 		try
 		{
 			if (profileId)
 			{
 				const otherUser = await adminRequest("/users/" + profileId);
+				if (sequence !== loadSequence.current) return;
+				setError("");
 				setProfile(otherUser);
 				return;
 			}
 
-			const myProfile = await fetchProfile(user.id);
-			const myFriends = await fetchFriends();
-			const allUsers = await fetchAllUsers();
+			const [myProfile, myFriends, allUsers] = await Promise.all([
+				fetchProfile(user.id), fetchFriends(), fetchAllUsers(),
+			]);
+			if (sequence !== loadSequence.current) return;
+			setError("");
 
 			setProfile(myProfile);
 			setFirstName(myProfile.firstName || "");
@@ -55,13 +61,17 @@ export default function ProfilePage({ user, profileId })
 		}
 		catch (err)
 		{
-			setError(err.message);
+			if (sequence === loadSequence.current) setError(err.message);
 		}
-	}
+	}, [profileId, user.id]);
+
+	const loadPageFromEffect = useEffectEvent(() => { void loadPage(); });
 
 	useEffect(() =>
 	{
-		loadPage();
+		// The effect starts a network request; loadPage only updates state after awaited responses.
+		// eslint-disable-next-line react-hooks/set-state-in-effect
+		loadPageFromEffect();
 	}, [profileId, user.id]);
 
 	async function saveProfile(e)
@@ -69,18 +79,18 @@ export default function ProfilePage({ user, profileId })
 		e.preventDefault();
 		setError("");
 		setMessage("");
-		if (!firstName.trim() || !lastName.trim() || !username.trim())
+		if (savingProfile) return;
+		const parsed = profileSchema.safeParse({ firstName, lastName, username, bio });
+		if (!parsed.success)
 		{
-			setError("First name, last name, and username are required.");
+			setError(firstSchemaError(parsed.error));
 			return;
 		}
+		setSavingProfile(true);
 		try
 		{
-			const updated = await updateProfile(user.id, {
-				firstName: firstName.trim(),
-				lastName: lastName.trim(),
-				username: username.trim(),
-				bio: bio,
+			const updated = await updateProfile({
+				...parsed.data,
 				avatar: avatar
 			});
 			setProfile(updated);
@@ -90,6 +100,10 @@ export default function ProfilePage({ user, profileId })
 		catch (err)
 		{
 			setError(err.message);
+		}
+		finally
+		{
+			setSavingProfile(false);
 		}
 	}
 
@@ -101,7 +115,7 @@ export default function ProfilePage({ user, profileId })
 		try
 		{
 			const nextType = profile.type === "TEACHER" ? "STUDENT" : "TEACHER";
-			const updated = await updateProfile(user.id, { type: nextType });
+			const updated = await updateProfileType(nextType);
 			setProfile(updated);
 			saveAuthSession({ ...user, ...updated });
 			window.location.reload();
@@ -250,7 +264,7 @@ export default function ProfilePage({ user, profileId })
 							</label>
 							<div className="profile-modal-actions">
 								<button className="profile-btn profile-btn-light" type="button" onClick={() => setShowEdit(false)}>{t('cancel')}</button>
-								<button className="profile-btn" type="submit">{t('saveChangesTitle')}</button>
+								<button className="profile-btn" type="submit" disabled={savingProfile}>{savingProfile ? t('updating') : t('saveChangesTitle')}</button>
 							</div>
 						</form>
 					</div>

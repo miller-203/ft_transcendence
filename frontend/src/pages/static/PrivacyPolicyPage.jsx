@@ -21,8 +21,8 @@ const sections = [
     id: 'activity',
     heading: 'Learning and activity',
     paragraphs: [
-      'We store courses, lessons and student progress so teachers can organise materials and students can track their learning. Lesson uploads include the file itself, its original name, file type, size and associated lesson.',
-      'We record the people you add to your friends list. Reports can include the accounts involved, the reason, additional details and the review status.',
+      'We store courses and lessons so teachers can organise learning materials. Lesson uploads include the file itself, its original name, file type, size and associated lesson.',
+      'We record the people you add to your friends list, your account type, online presence and recent sign-in time.',
       'Course information can also be available through the public API. Avoid putting personal or confidential information in course titles, descriptions and lesson materials.',
     ],
   },
@@ -46,8 +46,8 @@ const sections = [
     id: 'retention',
     heading: 'Storage and deletion',
     paragraphs: [
-      'Account and learning records remain in the LearnHub database between sessions. Signing out does not delete your account or learning history.',
-      'When an administrator deletes an account, LearnHub removes the profile, linked sign-in records, friendships, associated reports, API keys and progress records. Deleting a teacher’s account also removes their courses, lessons and the progress students recorded in those courses.',
+      'Account, course and lesson records remain in the LearnHub database between sessions. Signing out does not delete your account.',
+      'When an administrator deletes an account, LearnHub removes the profile, linked sign-in records, friendships and API keys. Deleting a teacher’s account also removes their courses, lessons and attached files.',
     ],
   },
   {

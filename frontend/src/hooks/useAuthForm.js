@@ -26,7 +26,6 @@ export default function useAuthForm(initialValues, schema, request, onSuccess) {
       saveAuthSession(user)
       onSuccess?.(user)
     } catch (err) {
-      if (import.meta.env.DEV) console.debug(err)
       setError(err instanceof RequestError ? err.message : 'Unable to complete your request. Please try again.')
     } finally {
       setBusy(false)

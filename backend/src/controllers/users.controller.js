@@ -237,10 +237,6 @@ async function changeTypeById(req, res) {
             error: "Invalid type"
         });
     }
-    if (type === "TEACHER") {
-        return res.status(403).json({ error: "Teacher accounts must be assigned by an administrator" });
-    }
-
     try {
         const result = await changeType(userId, type);
         if (!result) {
@@ -249,7 +245,7 @@ async function changeTypeById(req, res) {
             });
         }
 
-        return res.status(200).json({ message: "Type updated successfully" });
+        return res.status(200).json({ ...result, message: "Type updated successfully" });
     }
     catch (error) {
         console.error("Get change type profile error:", error);

@@ -54,7 +54,7 @@ function completeGoogleSignIn(req, res, next) {
 
 async function register(req, res, next) {
     try {
-        const user = await registerUser({ ...req.body, type: "STUDENT" }, true);
+        const user = await registerUser(req.body, true);
         setAuthCookie(res, signToken(user.id));
         return res.status(201).json({ user });
     }

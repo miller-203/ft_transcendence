@@ -30,8 +30,8 @@ export default function TeacherConfirmationDialog({
           variant="secondary"
         >
           {t('cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           disabled={busy}
           onClick={() => {
@@ -42,7 +42,7 @@ export default function TeacherConfirmationDialog({
           variant="danger"
         >
           {confirmLabel ?? t('confirm')}
-        </button>
+        </Button>
       </div>
     </Modal>
   )

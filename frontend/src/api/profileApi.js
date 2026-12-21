@@ -27,6 +27,13 @@ export function updateProfile(payload) {
   })
 }
 
+export function updateProfileType(type) {
+  return userRequest('/type', {
+    method: 'PATCH',
+    body: JSON.stringify({ type }),
+  })
+}
+
 export function fetchFriends() {
   return userRequest('/friends')
 }
