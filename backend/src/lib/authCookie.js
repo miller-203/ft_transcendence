@@ -38,4 +38,4 @@ function requireTrustedOrigin(req, res, next) {
         : next();
 }
 
-module.exports = { AUTH_COOKIE_NAME, setAuthCookie, clearAuthCookie, readAuthCookie, isTrustedOrigin, requireTrustedOrigin, secureCookie };
+module.exports = { AUTH_COOKIE_NAME, setAuthCookie, clearAuthCookie, readAuthCookie, isTrustedOrigin, requireTrustedOrigin };

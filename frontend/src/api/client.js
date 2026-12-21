@@ -2,8 +2,6 @@ import { API_URL } from '../config/env'
 import { RequestError } from '../utils/notifications'
 import { bannedMessage, expiredMessage } from '../utils/loginError'
 
-export const googleAuthUrl = `${API_URL}/api/auth/google`
-
 async function authRequest(path, payload) {
   let response
   try {

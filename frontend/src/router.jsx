@@ -1,6 +1,5 @@
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
-import OAuthCallbackPage from './pages/auth/OAuthCallbackPage'
 import ForbiddenPage from './pages/static/ForbiddenPage'
 import PublicApiPage from './pages/publicApi/PublicApiPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
@@ -52,7 +51,6 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
     <Routes>
       <Route path="/login" element={home || <LoginPage />} />
       <Route path="/register" element={home || <RegisterPage />} />
-      <Route path="/auth/callback" element={<OAuthCallbackPage />} />
       <Route element={<ProtectedRoute user={user} />}>
         <Route path="/dashboard" element={adminHome || <DashboardPage user={user} signOut={signOut} />} />
         <Route

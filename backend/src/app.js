@@ -1,5 +1,4 @@
 const express = require("express");
-const { passport } = require("./config/googlePassport");
 
 const { authRouter } = require("./routes/auth.routes");
 const { usersRouter } = require("./routes/users.routes");
@@ -12,8 +11,6 @@ const publicRouter = require("./routes/public.routes");
 const fileRouter = require("./routes/files.routes.js");
 
 const app = express();
-app.use(passport.initialize());
-
 const cors = require("cors");
 const helmet = require("helmet");
 
