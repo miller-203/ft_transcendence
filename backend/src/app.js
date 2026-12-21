@@ -17,6 +17,7 @@ app.use(passport.initialize());
 const cors = require("cors");
 const helmet = require("helmet");
 
+app.set("trust proxy", 1);
 app.use(helmet());
 
 const allowedOrigins = (process.env.FRONTEND_URL || "https://localhost")
