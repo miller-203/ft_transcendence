@@ -17,15 +17,17 @@ const storage = multer.diskStorage({
         cb(null, crypto.randomUUID());
     }
 });
-
 function validateFile(data, mimetype){
     
     if (!data)
         return false;
 
+    const pdfSignature = data.subarray(0, 5).toString();
     const pngSignature = data.subarray(0, 8).toString("hex");
     const jpegSignature = data.subarray(0, 3).toString("hex");
 
+    if (mimetype === "application/pdf" && pdfSignature === "%PDF-" )
+        return true; 
     if (mimetype === "image/png" && pngSignature === "89504e470d0a1a0a")
         return true;
     if (mimetype === "image/jpeg" && jpegSignature === "ffd8ff")
@@ -75,7 +77,8 @@ const upload = multer({
     fileFilter: (req, file, cb)=>{
         const extension =  path.extname(file.originalname).toLowerCase();
 
-        if ((file.mimetype === "image/png" &&  extension === ".png")||
+        if ((file.mimetype === "application/pdf" && extension === ".pdf") || 
+            (file.mimetype === "image/png" &&  extension === ".png")|| 
             (file.mimetype === "image/jpeg" && ( extension === ".jpeg" || extension === ".jpg"))) 
             cb(null, true); 
         else
@@ -86,6 +89,7 @@ const upload = multer({
         }
     }
 });
+
 
 module.exports={
     upload, validateFileContent, uploadPath

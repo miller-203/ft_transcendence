@@ -54,10 +54,10 @@ async function updateLesson(teacherId, courseId, lessonId, title, content)
     const lesson = await prisma.lesson.update({
         where: {
             courseId: courseId,
-            id: lessonId 
+            id: lessonId
         },
         data:{
-            title: title,
+            title: titleretrieve,
             content: content,
         }
     });
@@ -75,6 +75,7 @@ async function deleteLesson(teacherId, courseId, lessonId)
             id: lessonId 
         },
     });
+
     return result;
 }
 
