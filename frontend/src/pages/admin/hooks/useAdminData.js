@@ -1,13 +1,16 @@
-import { notify, reportError } from '../../../utils/notifications'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { adminRequest } from '../../../api/admin'
-const pageSize = 10
+import { notify, reportError } from '../../../utils/notifications'
 
-export default function useAdminData(allowed) {
+const USERS_PER_PAGE = 10
+const REFRESH_INTERVAL_MS = 30_000
+
+export default function useAdminData(canViewAdminPage) {
   const navigate = useNavigate()
   const { state } = useLocation()
   const tab = state?.adminTab === 'Users' ? 'Users' : 'Overview'
+
   const [overview, setOverview] = useState(null)
   const [logins, setLogins] = useState(null)
   const [rows, setRows] = useState([])
@@ -15,87 +18,105 @@ export default function useAdminData(allowed) {
   const [page, setPage] = useState(1)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [refreshVersion, setRefreshVersion] = useState(0)
 
-  const [refreshCount, setRefreshCount] = useState(0)
-
+  // Change the version to ask the effect below to reload the current tab.
   function reload() {
-    setRefreshCount((count) => count + 1)
+    setRefreshVersion((version) => version + 1)
   }
 
   useEffect(() => {
-    if (!allowed) return
+    if (!canViewAdminPage) return
+
     const controller = new AbortController()
     const { signal } = controller
-    let loading = false
+    let requestInProgress = false
 
-    async function load(silent = false) {
-      if (loading) return
-      loading = true
+    // Load one tab. Silent loads happen in the background and keep the current view visible.
+    async function loadTab(silent = false) {
+      if (requestInProgress) return
+      requestInProgress = true
+
       if (!silent) {
         setRows([])
         setHasNext(false)
         setBusy(true)
         setError('')
       }
+
       try {
         if (tab === 'Overview') {
-          const [summary, recent] = await Promise.all([
+          const [summary, recentLogins] = await Promise.all([
             adminRequest('/overview', { signal }),
             adminRequest('/logins', { signal }),
           ])
           if (signal.aborted) return
+
           setOverview(summary)
-          setLogins(recent)
+          setLogins(recentLogins)
         } else {
-          const data = await adminRequest(`/users?page=${page}&pageSize=${pageSize}&pagination=true`, {
-            signal,
-          })
+          const result = await adminRequest(
+            `/users?page=${page}&pageSize=${USERS_PER_PAGE}&pagination=true`,
+            { signal },
+          )
           if (signal.aborted) return
-          if (!data.rows.length && page > 1) {
+
+          // If a deletion emptied this page, go back to the last page with users.
+          if (result.rows.length === 0 && page > 1) {
             setPage(page - 1)
             return
           }
-          setRows(data.rows)
-          setHasNext(data.hasNext)
+
+          setRows(result.rows)
+          setHasNext(result.hasNext)
         }
+
         setError('')
-      } catch (err) {
-        if (!signal.aborted && !silent) setError(reportError(err))
+      } catch (requestError) {
+        if (!signal.aborted && !silent) setError(reportError(requestError))
       } finally {
-        loading = false
+        requestInProgress = false
         if (!signal.aborted) setBusy(false)
       }
     }
 
-    const task = setTimeout(load, 0)
-    const timer = setInterval(() => {
-      if (!document.hidden) load(true)
-    }, 30000)
+    const firstLoad = setTimeout(() => loadTab(), 0)
+    const backgroundRefresh = setInterval(() => {
+      if (!document.hidden) loadTab(true)
+    }, REFRESH_INTERVAL_MS)
+
     return () => {
       controller.abort()
-      clearTimeout(task)
-      clearInterval(timer)
+      clearTimeout(firstLoad)
+      clearInterval(backgroundRefresh)
     }
-  }, [allowed, page, tab, refreshCount])
+  }, [canViewAdminPage, page, tab, refreshVersion])
 
-  async function mutate(path, method, payload, success) {
+  // Apply one user change, show feedback, then reload the current tab.
+  async function updateUser(path, method, changes, successMessage) {
     setError('')
     try {
-      await adminRequest(path, { method, ...(payload ? { body: JSON.stringify(payload) } : {}) })
-      notify(success, false)
+      await adminRequest(path, {
+        method,
+        ...(changes ? { body: JSON.stringify(changes) } : {}),
+      })
+      notify(successMessage, false)
       reload()
-    } catch (err) {
-      reportError(err)
+    } catch (requestError) {
+      reportError(requestError)
     }
   }
 
-  function changeTab(next) {
-    if (tab === next) return
-    navigate('/admin', { replace: true, state: { adminTab: next } })
+  // Remember the selected tab in route state and reset pagination when switching views.
+  function changeTab(nextTab) {
+    if (tab === nextTab) return
+
+    navigate('/admin', { replace: true, state: { adminTab: nextTab } })
     setRows([])
     setHasNext(false)
     setPage(1)
   }
+
   return {
     tab,
     overview,
@@ -107,7 +128,7 @@ export default function useAdminData(allowed) {
     busy,
     error,
     reload,
-    mutate,
+    updateUser,
     changeTab,
   }
 }

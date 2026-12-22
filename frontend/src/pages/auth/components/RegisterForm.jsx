@@ -5,10 +5,12 @@ import { register } from '../../../api/client'
 import { registerSchema } from '../../../utils/schemas/auth'
 import { useState } from 'react'
 import AvatarPicker from '../../../components/features/auth/AvatarPicker'
+
 const inputClass =
   'min-w-0 h-9 rounded-lg border border-slate-300 px-3 text-xs outline-none placeholder:text-admin-muted focus:border-admin-blue focus:ring-2 focus:ring-admin-tint'
 const labelClass = 'text-[11px] font-bold text-admin-ink'
 
+// One small component keeps every registration field labelled and styled the same way.
 function RegisterField({ label, id, ...props }) {
   return (
     <div className="flex flex-col gap-1">
@@ -25,25 +27,32 @@ export default function RegisterForm({ onSuccess }) {
   const [accepted, setAccepted] = useState(false)
   const [showPrivacyError, setShowPrivacyError] = useState(false)
   const [avatar, setAvatar] = useState('/avatars/avatar-1.svg')
-  const { form, update, submit, busy, error } = useAuthForm(
+  const { form, updateField, submitForm, busy, error } = useAuthForm(
     { firstName: '', lastName: '', username: '', email: '', bio: '', password: '', type: 'STUDENT' },
     registerSchema,
     (fields) => register({ ...fields, privacyAccepted: accepted }, avatar),
     onSuccess,
   )
-  function handleRegister(event) {
+
+  // Ask for privacy-policy acceptance before sending the registration request.
+  function handleRegisterSubmit(event) {
     if (!accepted) {
       event.preventDefault()
       setShowPrivacyError(true)
       event.currentTarget.elements.privacy.focus()
       return
     }
-    submit(event)
+    submitForm(event)
+  }
+
+  // Clear the warning immediately after the user accepts the policy.
+  function handlePrivacyAcceptance(event) {
+    setAccepted(event.target.checked)
+    setShowPrivacyError(false)
   }
 
   return (
-    <>
-      <form noValidate onSubmit={handleRegister}>
+      <form noValidate onSubmit={handleRegisterSubmit}>
         <AvatarPicker value={avatar} onChange={setAvatar} />
         <div className="grid grid-cols-2 gap-x-3 gap-y-4.5">
           <RegisterField
@@ -54,7 +63,7 @@ export default function RegisterForm({ onSuccess }) {
             required
             maxLength="100"
             value={form.firstName}
-            onChange={update}
+            onChange={updateField}
             placeholder={t('firstName')}
           />
           <RegisterField
@@ -65,7 +74,7 @@ export default function RegisterForm({ onSuccess }) {
             required
             maxLength="100"
             value={form.lastName}
-            onChange={update}
+            onChange={updateField}
             placeholder={t('lastName')}
           />
           <RegisterField
@@ -77,7 +86,7 @@ export default function RegisterForm({ onSuccess }) {
             minLength="3"
             maxLength="10"
             value={form.username}
-            onChange={update}
+            onChange={updateField}
             placeholder={t('usernameLength')}
           />
           <RegisterField
@@ -89,7 +98,7 @@ export default function RegisterForm({ onSuccess }) {
             required
             maxLength="254"
             value={form.email}
-            onChange={update}
+            onChange={updateField}
             placeholder="you@example.com"
           />
           <RegisterField
@@ -99,7 +108,7 @@ export default function RegisterForm({ onSuccess }) {
             autoComplete="off"
             maxLength="2000"
             value={form.bio}
-            onChange={update}
+            onChange={updateField}
             placeholder={t('optional')}
           />
           <RegisterField
@@ -112,7 +121,7 @@ export default function RegisterForm({ onSuccess }) {
             minLength="8"
             maxLength="72"
             value={form.password}
-            onChange={update}
+            onChange={updateField}
             placeholder={t('minPassword')}
           />
           <div className="col-span-2 flex flex-col gap-1">
@@ -124,7 +133,7 @@ export default function RegisterForm({ onSuccess }) {
               id="type"
               name="type"
               value={form.type}
-              onChange={update}
+              onChange={updateField}
             >
               <option value="STUDENT">{t('learnAsStudent')}</option>
               <option value="TEACHER">{t('teachAsInstructor')}</option>
@@ -142,10 +151,7 @@ export default function RegisterForm({ onSuccess }) {
                 aria-invalid={showPrivacyError}
                 aria-describedby={showPrivacyError ? 'privacy-error' : undefined}
                 className="size-4 shrink-0 cursor-pointer accent-admin-blue"
-                onChange={(event) => {
-                  setAccepted(event.target.checked)
-                  setShowPrivacyError(false)
-                }}
+                onChange={handlePrivacyAcceptance}
               />
               <label htmlFor="privacy" className="cursor-pointer leading-5">
                 {t('agreeTo')}{' '}
@@ -179,6 +185,5 @@ export default function RegisterForm({ onSuccess }) {
           </button>
         </div>
       </form>
-    </>
   )
 }

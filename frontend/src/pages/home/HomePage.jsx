@@ -46,7 +46,8 @@ const primary =
   'inline-flex items-center justify-center gap-3 rounded-xl bg-admin-blue px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-admin-blue/15 transition hover:bg-admin-accent'
 const eyebrow = 'text-xs font-bold uppercase tracking-[0.16em] text-admin-blue'
 
-function Hero() {
+// Introduce LearnHub and link visitors to registration or the page sections below.
+function HeroSection() {
   const { t, language } = useLanguage()
   return (
     <section className="overflow-hidden bg-linear-to-br from-white via-admin-canvas to-admin-tint">
@@ -93,7 +94,8 @@ function Hero() {
   )
 }
 
-function Features() {
+// Show the three main things a learner can do on LearnHub.
+function FeatureList() {
   const { t, tr } = useLanguage()
   return (
     <section
@@ -130,11 +132,13 @@ function Features() {
 
 export default function HomePage() {
   const { t, tr, language } = useLanguage()
+
+  // This page is static marketing content; the section text is translated here.
   return (
     <>
       <main className="bg-white text-admin-navy">
-        <Hero />
-        <Features />
+        <HeroSection />
+        <FeatureList />
         <section id="how-it-works" className="scroll-mt-[72px] bg-admin-navy py-16 text-white">
           <div className={container}>
             <h2 className="text-3xl font-bold tracking-tight">{t('howItWorks')}</h2>
