@@ -12,13 +12,15 @@ const {
     editProfileById,
     updatePassword,
     heartbeatById,
+    uploadAvatarController
 } = require("../controllers/users.controller");
 
 const {requireAuth} = require("../middlewares/requireAuth");
 const { requireTrustedOrigin } = require("../lib/authCookie");
-
+const { upload, validateFileContent } = require("../middlewares/uploadAvatar.middleware");
 
 usersRouter.use(requireTrustedOrigin,requireAuth);
+usersRouter.patch("/me/avatar", upload.single("avatar"), validateFileContent , uploadAvatarController);
 usersRouter.post("/heartbeat", heartbeatById);
 usersRouter.get("/profile/:id", getProfileById);
 usersRouter.patch("/profile", editProfileById);

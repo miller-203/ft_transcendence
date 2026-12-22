@@ -1,4 +1,4 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword } = require("../services/users.service");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword, uploadUserAvatar} = require("../services/users.service");
 const { z } = require("zod");
 const { heartbeat } = require("../services/presence.service");
 const { profileUpdateSchema } = require("../validators/authSchemas");
@@ -290,4 +290,24 @@ async function updatePassword(req, res) {
     }
 }
 
-module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword, heartbeatById};
+async function uploadAvatarController(req, res, next)
+{
+    try {
+        const userId = req.user.id;
+        const uploadFile = req.file;
+
+        const updatedFile = await uploadUserAvatar(userId, uploadFile);
+
+        if (!updatedFile)
+            return res.status(404).json({
+                error: "User not found"
+            });
+
+        return res.status(200).json(updatedFile);
+
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword, heartbeatById, uploadAvatarController};
