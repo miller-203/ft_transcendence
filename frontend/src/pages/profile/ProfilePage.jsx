@@ -101,7 +101,7 @@ export default function ProfilePage({ user, profileId })
 		try
 		{
 			const updated = await uploadAvatar(file);
-			setProfile(updated);
+			setProfile({...profile, ...updated });
 			saveAuthSession({ ...user, ...updated });
 			setMessage(t("profileUpdated"));
 		}
