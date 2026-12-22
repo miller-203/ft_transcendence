@@ -2,11 +2,11 @@ const express = require("express");
 const { requireApiKey } = require("../middlewares/requireApiKey");
 const { publicApiLimiter } = require("../middlewares/publicApiLimiter");
 const {
-    listCourses,
-    getCourse,
-    postCourse,
-    putCourse,
-    deleteCourse
+	listCourses,
+	getCourse,
+	postCourse,
+	putCourse,
+	deleteCourse
 } = require("../controllers/publicCourses.controller");
 const { getDocs } = require("../controllers/publicDocs.controller");
 
