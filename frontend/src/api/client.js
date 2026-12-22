@@ -29,7 +29,7 @@ async function authRequest(path, payload) {
 }
 
 export const login = (credentials) => authRequest('login', credentials)
-export const register = (fields, avatar) => authRequest('register', { ...fields, avatar })
+export const register = (fields) => authRequest('register', { ...fields, avatar: '/avatars/avatar-1.svg' })
 
 export async function verifySession(signal) {
   const response = await fetch(`${API_URL}/api/auth/verify`, {
