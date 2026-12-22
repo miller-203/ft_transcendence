@@ -1,4 +1,4 @@
-const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword } = require("../services/users.service");
+const { getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword, uploadUserAvatar} = require("../services/users.service");
 const { z } = require("zod");
 const { heartbeat } = require("../services/presence.service");
 const { profileUpdateSchema } = require("../validators/authSchemas");
@@ -290,4 +290,55 @@ async function updatePassword(req, res) {
     }
 }
 
-module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword, heartbeatById};
+async function uploadAvatarController(req, res, next)
+{
+    try {
+        const userId = req.user.id;
+        const uploadFile = req.file;
+
+        const updatedFile = await uploadUserAvatar(userId, uploadFile);
+
+        if (!updatedFile)
+            return res.status(404).json({
+                error: "User not found"
+            });
+
+        return res.status(200).json(updatedFile);
+
+    } catch (error) {
+        return next(error);
+    }
+}
+
+const path = require("path");
+const {avatarPath} = require("../middlewares/uploadAvatar.middleware");
+
+async function getAvatarController(req, res, next)
+{
+    const fileName = req.params.filename;
+
+    const filenamePattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(png|jpg|jpeg)$/i;
+const test = filenamePattern.test(fileName);
+
+    if (!test)
+    {
+        return res.status(400).json({
+            error: "Invalid file format"
+        });
+    }
+    const filePath = path.join(avatarPath, fileName);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.sendFile(filePath, (error) => {
+        if (error)
+        {
+            if (!res.headersSent && error.status === 404)
+                return res.status(404).json({
+                    error: "Avatar not found"
+                });
+
+            return next(error);
+        }
+    });
+}
+
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword, heartbeatById, uploadAvatarController, getAvatarController};

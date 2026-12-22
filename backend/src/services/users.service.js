@@ -165,4 +165,47 @@ async function updateUserPassword(userId, oldPassword, newPassword) {
     return true;
 }
 
-module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword};
+const { deleteUploadedAvatar } = require("./user.avatar.service");
+const { getUserAvatar, updateUserAvatar } = require("../repositories/users.repository");
+const { avatarPath } = require("../middlewares/uploadAvatar.middleware");
+const fs = require("fs/promises");
+const path = require("path");
+
+async function uploadUserAvatar(userId, file)
+{
+    let user;
+    let updatedUser;
+    const newAvatar = `/api/avatars/${file.filename}`;
+
+    try {
+
+        user = await getUserAvatar(userId);
+
+        if (user)
+            updatedUser = await updateUserAvatar(userId, newAvatar);
+
+    } catch (error) {
+
+        try {
+            await fs.unlink(file.path);
+        } catch (unlinkError) {
+            if (unlinkError.code !== "ENOENT")
+                console.error("File cleanup failed:", unlinkError);
+        }
+        throw error;
+    }
+
+    if (!user)
+    {
+        await fs.unlink(file.path);
+        return null;
+    }
+
+    const oldAvatar = user.avatar;
+
+    await deleteUploadedAvatar(user.avatar);
+
+    return updatedUser;
+}
+
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword, uploadUserAvatar};

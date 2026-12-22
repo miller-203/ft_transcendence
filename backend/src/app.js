@@ -9,6 +9,7 @@ const { errorHandler } = require("./middlewares/errorHandler");
 const apiKeysRouter = require("./routes/apiKeys.routes");
 const publicRouter = require("./routes/public.routes");
 const fileRouter = require("./routes/files.routes.js");
+const avatarRouter = require("./routes/avatars.routes");
 
 const app = express();
 
@@ -32,12 +33,14 @@ app.get("/", (req, res) => {
 });
 
 // API routes
+
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/lessons", fileRouter);
 app.use("/api/courses", coursesRouter);
 app.use("/api/lessons", courseLessonsRouter);
+app.use("/api/avatars", avatarRouter);
 app.use("/api/keys", apiKeysRouter);
 app.use("/api/public", publicRouter);
 
