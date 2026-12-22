@@ -15,7 +15,6 @@ const registerSchema = z.object({
     password: z.string().min(8, "Password must be at least 8 characters").refine(passwordBytes, "Password must be at most 72 bytes"),
     type: z.enum(["STUDENT", "TEACHER"], { error: "Type must be STUDENT or TEACHER" }),
     bio: bioSchema.nullable().optional(),
-    avatar: z.enum(presetAvatars).nullable().optional(),
     role: z.never({ error: "Role is assigned by the server" }).optional(),
     status: z.never({ error: "Status is assigned by the server" }).optional(),
 }).strip();
