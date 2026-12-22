@@ -24,7 +24,7 @@ function ProtectedRoute({ user, staff = false }) {
   return <Outlet />
 }
 
-function StaffProfile({ user }) {
+function UserProfile({ user }) {
   const profileId = useParams().profileId.toLowerCase()
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(profileId))
     return <NotFoundPage />
@@ -81,9 +81,9 @@ export default function AppRoutes({ user, signOut, onApiLogin }) {
         <Route path="/403" element={<ForbiddenPage />} />
         <Route element={<ProtectedRoute user={user} />}>
           <Route path="/profile" element={adminHome || <ProfilePage user={user} />} />
+          <Route path="/profile/:profileId" element={<UserProfile user={user} />} />
           <Route element={<ProtectedRoute user={user} staff />}>
             <Route path="/admin" element={<AdminPage user={user} />} />
-            <Route path="/profile/:profileId" element={<StaffProfile user={user} />} />
           </Route>
         </Route>
         <Route path="*" element={adminHome || <NotFoundPage />} />

@@ -1,5 +1,7 @@
-const CACHE_NAME = 'learnhub-pwa-v1'
-const APP_SHELL = [
+
+const CACHE = 'learnhub-pwa-v1'
+
+const SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
@@ -9,97 +11,90 @@ const APP_SHELL = [
   '/pwa-512.png',
 ]
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(cacheAppShell().then(() => self.skipWaiting()))
+// INSTALL
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE)
+
+    const response = await fetch('/index.html')
+    if (!response.ok) throw new Error('Failed to load app shell')
+
+    await cache.put('/index.html', response)
+
+    const manifest = await fetch('/vite-manifest.json').then(response => {
+      if (!response.ok) throw new Error('Failed to load Vite manifest')
+      return response.json()
+    })
+
+    const assets = Object.values(manifest).flatMap(entry => [
+      entry.file,
+      ...(entry.css || []),
+      ...(entry.assets || [])
+    ]).map(path => `/${path}`)
+
+    const files = new Set([...SHELL, ...assets])
+    files.delete('/index.html')
+
+    await cache.addAll(files)
+    await self.skipWaiting()
+  })())
 })
 
-async function cacheAppShell() {
-  const cache = await caches.open(CACHE_NAME)
-  const response = await fetch('/index.html')
-  if (!response.ok) throw new Error('Could not cache the LearnHub app shell.')
+// ACTIVATE
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const oldCaches = (await caches.keys()).filter(
+      name => name.startsWith('learnhub-pwa-') && name !== CACHE
+    )
 
-  const html = await response.clone().text()
-  await cache.put('/index.html', response)
-
-  const manifestResponse = await fetch('/vite-manifest.json')
-  if (!manifestResponse.ok) throw new Error('Could not read the Vite build manifest.')
-  const manifest = await manifestResponse.json()
-  const builtAssets = Object.values(manifest).flatMap((entry) => [
-    entry.file,
-    ...(entry.css || []),
-    ...(entry.assets || []),
-  ]).map((path) => `/${path}`)
-
-  const htmlAssets = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
-    .map((match) => match[1])
-    .filter((path) => path.startsWith('/') && !path.startsWith('//'))
-
-  const resources = new Set([...APP_SHELL, ...htmlAssets, ...builtAssets])
-  resources.delete('/index.html')
-  await cache.addAll([...resources])
-}
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(activateCurrentCache())
+    await Promise.all(oldCaches.map(name => caches.delete(name)))
+    await self.clients.claim()
+  })())
 })
 
-async function activateCurrentCache() {
-  const cacheNames = await caches.keys()
-  await Promise.all(
-    cacheNames
-      .filter((name) => name.startsWith('learnhub-pwa-') && name !== CACHE_NAME)
-      .map((name) => caches.delete(name)),
-  )
-  await self.clients.claim()
-}
-
-self.addEventListener('fetch', (event) => {
-  const request = event.request
+// FETCH
+self.addEventListener('fetch', event => {
+  const { request } = event
   if (request.method !== 'GET') return
 
   const url = new URL(request.url)
-  if (url.origin !== self.location.origin || isBackendRequest(url.pathname)) return
+  const path = url.pathname
+
+  if (url.origin !== self.location.origin) return
+
+  if (
+    path === '/api' || path.startsWith('/api/') ||
+    path === '/uploads' || path.startsWith('/uploads/')
+  ) return
 
   if (request.mode === 'navigate') {
-    event.respondWith(loadPageOrAppShell(request))
+    event.respondWith(
+      fetch(request).catch(() => caches.match('/index.html'))
+    )
     return
   }
 
-  if (isStaticAsset(url.pathname)) {
-    event.respondWith(loadAsset(request))
-  }
+  const staticFiles = [
+    '/favicon.svg',
+    '/apple-touch-icon.png',
+    '/manifest.webmanifest',
+    '/pwa-192.png',
+    '/pwa-512.png'
+  ]
+
+  if (!path.startsWith('/assets/') && !staticFiles.includes(path)) return
+
+  event.respondWith((async () => {
+    const cached = await caches.match(request)
+    if (cached) return cached
+
+    const response = await fetch(request)
+
+    if (response.ok) {
+      const cache = await caches.open(CACHE)
+      await cache.put(request, response.clone())
+    }
+
+    return response
+  })())
 })
-
-function isBackendRequest(pathname) {
-  return pathname === '/api' || pathname.startsWith('/api/') ||
-    pathname === '/uploads' || pathname.startsWith('/uploads/')
-}
-
-function isStaticAsset(pathname) {
-  return pathname.startsWith('/assets/') ||
-    pathname === '/favicon.svg' ||
-    pathname === '/apple-touch-icon.png' ||
-    pathname === '/manifest.webmanifest' ||
-    pathname === '/pwa-192.png' ||
-    pathname === '/pwa-512.png'
-}
-
-async function loadPageOrAppShell(request) {
-  try {
-    return await fetch(request)
-  } catch {
-    return caches.match('/index.html')
-  }
-}
-
-async function loadAsset(request) {
-  const cached = await caches.match(request)
-  if (cached) return cached
-
-  const response = await fetch(request)
-  if (response.ok) {
-    const cache = await caches.open(CACHE_NAME)
-    await cache.put(request, response.clone())
-  }
-  return response
-}

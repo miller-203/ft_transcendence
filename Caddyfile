@@ -1,10 +1,4 @@
 {$SITE_ADDRESS:localhost} {
-	encode zstd gzip
-	header {
-		Strict-Transport-Security "max-age=31536000"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
-	}
 
 	@backend path /api /api/* /uploads /uploads/*
 	handle @backend {
@@ -12,10 +6,8 @@
 	}
 
 	handle {
-		root * /srv
-		try_files {path} /index.html
-		@assets path /assets/*
-		header @assets Cache-Control "public, max-age=604800, immutable"
-		file_server
+    	root * /srv
+    	try_files {path} /index.html
+    	file_server
 	}
 }
