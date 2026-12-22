@@ -12,21 +12,36 @@ export default function useAuthForm(initialValues, formSchema, sendRequest, onSu
     setForm((current) => ({ ...current, [name]: value }))
   }
 
-  // Validate locally, send the request, then save the returned user session.
-  async function submitForm(event) {
-    event.preventDefault()
-    if (busy) return
-    setError('')
+  // Return cleaned form values or show the first validation message.
+  function validateForm() {
     const parsed = formSchema.safeParse(form)
     if (!parsed.success) {
       setError(firstSchemaError(parsed.error))
-      return
+      return null
     }
+
+    return parsed.data
+  }
+
+  // Store the user returned by the server and then continue to the next page.
+  async function saveSessionAfterRequest(validForm) {
+    const { user } = await sendRequest(validForm)
+    saveAuthSession(user)
+    onSuccess?.(user)
+  }
+
+  // Stop duplicate submits, validate once, and show request errors in the form.
+  async function submitForm(event) {
+    event.preventDefault()
+    if (busy) return
+
+    setError('')
+    const validForm = validateForm()
+    if (!validForm) return
+
     setBusy(true)
     try {
-      const { user } = await sendRequest(parsed.data)
-      saveAuthSession(user)
-      onSuccess?.(user)
+      await saveSessionAfterRequest(validForm)
     } catch (err) {
       setError(err instanceof RequestError ? err.message : 'Unable to complete your request. Please try again.')
     } finally {
