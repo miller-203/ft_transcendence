@@ -1,16 +1,23 @@
 
 const AUTH_COOKIE_NAME = "auth_token";
 const sameSite = process.env.AUTH_COOKIE_SAME_SITE || "lax";
-const secureCookie = sameSite === "none";
-const cookieOptions = { httpOnly: true, secure: secureCookie, sameSite, path: "/", maxAge: 60 * 60 * 1000 };
+function cookieOptions(req) {
+    return {
+        httpOnly: true,
+        secure: sameSite === "none" || req?.secure === true,
+        sameSite,
+        path: "/",
+        maxAge: 60 * 60 * 1000,
+    };
+}
 function setAuthCookie(res, token) {
     res.set("Cache-Control", "no-store");
-    res.cookie(AUTH_COOKIE_NAME, token, cookieOptions);
+    res.cookie(AUTH_COOKIE_NAME, token, cookieOptions(res.req));
 }
 
 function clearAuthCookie(res) {
     res.set("Cache-Control", "no-store");
-    const { maxAge, ...options } = cookieOptions;
+    const { maxAge, ...options } = cookieOptions(res.req);
     res.clearCookie(AUTH_COOKIE_NAME, options);
 }
 

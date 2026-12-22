@@ -122,8 +122,8 @@ async function changeType(userId, newType) {
 }
 
 async function deleteAccount(userId) {
-    const result = await prisma.user.deleteMany({ where: { id: userId } });
-    return result.count > 0;
+    const { deleteUserAndUploads } = require("./userDeletion.service");
+    return deleteUserAndUploads(userId);
 }
 
 async function editProfile(userId, profileData) {
@@ -159,7 +159,7 @@ async function updateUserPassword(userId, oldPassword, newPassword) {
     const passwordHash = await bcrypt.hash(newPassword, 12);
     await prisma.user.update({
         where: { id: userId },
-        data: { password: passwordHash }
+        data: { password: passwordHash, tokenVersion: { increment: 1 } }
     });
 
     return true;

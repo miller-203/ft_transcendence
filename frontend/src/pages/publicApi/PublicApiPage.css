@@ -72,6 +72,12 @@
 	color: var(--ds-color-brand-dark);
 }
 
+.api-field
+{
+	flex: 1 1 180px;
+	min-width: 0;
+}
+
 .api-input:focus
 {
 	outline: none;

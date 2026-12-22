@@ -39,6 +39,7 @@ model User {
   avatar      String?
   email       String    @unique
   password    String
+  tokenVersion Int       @default(0)
   isOnline    Boolean   @default(false)
   lastLoginAt DateTime?
   lastSeenAt  DateTime?

@@ -40,7 +40,7 @@ Shared CSS variables define spacing steps (`--ds-space-1` through `--ds-space-8`
 
 ## Shared components
 
-The reusable library includes more than ten components:
+The shared UI library contains ten components:
 
 | Component | Purpose |
 | --- | --- |
@@ -53,14 +53,7 @@ The reusable library includes more than ten components:
 | `Modal` | Keyboard-aware dialog surface with focus restoration |
 | `Toast` | Shared success and error feedback |
 | `BrandLink` | LearnHub wordmark link |
-| `AvatarPicker` | Reusable avatar selection control |
-| `AuthOptions` | Shared sign-in and registration options |
-| `StatusBadge` | Role and account status built on `Badge` |
-| `Presence` | Online/offline status |
-| `Pagination` | Previous/next pagination controls |
-| `ConfirmationDialog` | Admin and teacher confirmation dialogs built on `Modal` and `Button` |
-| `StatusPage` | Shared access-denied and not-found layout |
-| `AdminSidebar` / `TeacherSidebar` | Consistent section navigation for staff workspaces |
+| `LanguageSwitcher` | Language selection shared by site, auth, and learning layouts |
 
 ## Examples
 
@@ -79,3 +72,5 @@ import { Badge, Button, Card, SelectField, TextField } from './components/ui'
 ```
 
 `TextField` and `SelectField` connect their labels and optional hint/error text to the control. `Button`, `Card`, and `Badge` accept `className` for layout adjustments while keeping their shared visual treatment.
+
+The shared controls are used across multiple feature areas: authentication, teacher course forms, profile management, and the API key page. Admin dashboards and dialogs also use `Card`, `Modal`, `Button`, and `Badge`. Keep new screens on these components so shared interaction and accessibility fixes carry through the application.
