@@ -1,5 +1,6 @@
 import { useLanguage } from '../../context/LanguageContext'
 import { Link } from 'react-router-dom'
+import Icon from '../../components/ui/Icon'
 import learningArt from './components/learning.svg'
 
 const features = [
@@ -106,19 +107,9 @@ function FeatureList() {
       {features.map(({ title, text, icon }) => (
         <article key={title} className="flex items-start gap-4 md:flex-col lg:flex-row">
           <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-admin-tint text-admin-blue">
-            <svg
-              width="25"
-              height="25"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
+            <Icon size={25}>
               <path d={icon} />
-            </svg>
+            </Icon>
           </div>
           <div>
             <h2 className="text-lg font-bold tracking-tight">{tr(title)}</h2>
