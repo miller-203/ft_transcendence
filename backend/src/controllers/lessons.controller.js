@@ -55,7 +55,7 @@ async function getLesson(req, res) {
 async function postLesson(req, res, next) {
 
     const courseId = Number(req.params.courseId);
-    const { title, content } = req.body;
+    const { title, content } = req.body ?? {};
 
     if (!isValidId(courseId)) {
         return res.status(400).json({
@@ -73,7 +73,8 @@ async function postLesson(req, res, next) {
         typeof title !== "string" ||
         typeof content !== "string" ||
         !title.trim() ||
-        !content.trim()
+        !content.trim() ||
+        title.includes("\0") || content.includes("\0") || title.length > 120
     ) {
         return res.status(400).json({
             error: "Bad Request"
@@ -103,7 +104,7 @@ async function patchLesson(req, res, next){
         return res.status(400).json({ error: "Invalid ID" });
     }
 
-    const {title, content} = req.body;
+    const {title, content} = req.body ?? {};
     if (title === undefined && content === undefined){
         return res.status(400).json({
                     error: "Provide title or content"
@@ -111,9 +112,9 @@ async function patchLesson(req, res, next){
     }
     if (
         (title !== undefined &&
-            (typeof title !== "string" || !title.trim())) ||
+            (typeof title !== "string" || !title.trim() || title.includes("\0") || title.length > 120)) ||
         (content !== undefined &&
-            (typeof content !== "string" || !content.trim()))) {
+            (typeof content !== "string" || !content.trim() || content.includes("\0")))) {
         return res.status(400).json({
             error: "Invalid title or content"
         });

@@ -437,5 +437,6 @@
   "termsAvailability2": "Dans la mesure permise par la loi, LearnHub n’est pas responsable des pertes résultant d’une utilisation non autorisée du compte, d’interruptions ou du recours à des contenus ou intégrations de tiers.",
   "termsAvailability3": "Les fonctionnalités, limites et conditions peuvent changer. La date ci-dessus indique la dernière révision. En continuant à utiliser le service après une mise à jour, vous acceptez les conditions révisées.",
   "faqSignIn": "Comment me connecter ?",
-  "faqSignInAnswer": "Inscrivez-vous avec votre adresse e-mail et un mot de passe. Vous pourrez ensuite vous connecter avec votre nom d’utilisateur ou votre adresse e-mail."
+  "faqSignInAnswer": "Inscrivez-vous avec votre adresse e-mail et un mot de passe. Vous pourrez ensuite vous connecter avec votre nom d’utilisateur ou votre adresse e-mail.",
+  "avatarUploadLabel": "Téléverser un avatar (PNG / JPG)"
 }

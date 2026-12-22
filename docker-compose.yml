@@ -12,6 +12,8 @@ services:
     build: ./backend
     restart: on-failure
     env_file: .env
+    volumes:
+      - uploads_data:/app/uploads
     networks:
       - app
     depends_on:
@@ -38,6 +40,7 @@ volumes:
   postgres_data:
   caddy_data:
   caddy_config:
+  uploads_data:
 
 networks:
   app:

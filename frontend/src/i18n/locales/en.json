@@ -437,5 +437,6 @@
   "termsAvailability2": "To the extent permitted by law, LearnHub is not responsible for losses resulting from unauthorised account use, interruptions or reliance on third-party content or integrations.",
   "termsAvailability3": "Features, limits and these terms may change. The date above identifies the latest revision. Continued use after an update means you accept the revised terms.",
   "faqSignIn": "How do I sign in?",
-  "faqSignInAnswer": "Register with your email and a password. You can then sign in with either your username or email."
+  "faqSignInAnswer": "Register with your email and a password. You can then sign in with either your username or email.",
+  "avatarUploadLabel": "Upload avatar (PNG / JPG)"
 }

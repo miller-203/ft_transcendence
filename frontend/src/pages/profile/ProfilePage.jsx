@@ -101,13 +101,17 @@ export default function ProfilePage({ user, profileId })
 		try
 		{
 			const updated = await uploadAvatar(file);
-			setProfile({...profile, ...updated });
+			setProfile((current) => ({ ...current, ...updated }));
 			saveAuthSession({ ...user, ...updated });
 			setMessage(t("profileUpdated"));
 		}
 		catch (err)
 		{
 			setError(err.message);
+		}
+		finally
+		{
+			event.target.value = "";
 		}
 	}
 
@@ -232,7 +236,7 @@ export default function ProfilePage({ user, profileId })
 					<form className="profile-card" onSubmit={saveProfile}>
 						<h2>{t("editProfile")}</h2>
 						<label className="profile-field">
-							Avatar (PNG / JPG)
+							{t("avatarUploadLabel")}
 							<input type="file" accept="image/png,image/jpeg" onChange={onUploadAvatar} />
 						</label>
 						<div className="profile-row">

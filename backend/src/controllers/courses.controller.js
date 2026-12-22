@@ -17,6 +17,10 @@ async function getCourses(req, res){
         limit
     } = req.query;
 
+    if ([level, search, sort, order].some((value) => typeof value === "string" && value.includes("\0"))) {
+        return res.status(400).json({ error: "bad request" });
+    }
+
     const teacherId = req.user.id;
     const result = await validateGetCourse(
         teacherId,
@@ -61,7 +65,7 @@ async function getCoursebyId(req, res) {
 }
 
 async function postCourse(req, res, next) {
-    const { title, level } = req.body;
+    const { title, level } = req.body ?? {};
 
     if (!title || !level) {
         return res.status(400).json({
@@ -73,6 +77,8 @@ async function postCourse(req, res, next) {
         typeof title !== "string" ||
         typeof level !== "string" ||
         !title.trim() ||
+        title.trim().length > 120 ||
+        title.includes("\0") || level.includes("\0") ||
         !allowLevels.includes(level)
     ) {
         return res.status(400).json({
@@ -102,7 +108,7 @@ async function patchCourse(req, res) {
                 error: "bad request"
             });
     // Validate title if it was provided
-    const { title, level } = req.body;
+    const { title, level } = req.body ?? {};
     if (title === undefined && level === undefined) {
         return res.status(400).json({
             error: "At least one field is required"
@@ -112,7 +118,7 @@ async function patchCourse(req, res) {
     if (title !== undefined) {
         if (typeof title !== "string" ||
              title.length === 0 ||
-                !title.trim()) {
+                !title.trim() || title.trim().length > 120 || title.includes("\0")) {
             return res.status(400).json({
                 error: "bad request"
             });
@@ -122,7 +128,7 @@ async function patchCourse(req, res) {
     if (level !== undefined) {
         if (typeof level !== "string" ||
              level.length === 0 || 
-                !level.trim()) {
+                !level.trim() || level.includes("\0")) {
             return res.status(400).json({
                 error: "bad request"
             });
