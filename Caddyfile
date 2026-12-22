@@ -6,10 +6,8 @@
 	}
 
 	handle {
-		root * /srv
-		try_files {path} /index.html
-		@assets path /assets/*
-		header @assets Cache-Control "public, max-age=604800, immutable"
-		file_server
+    	root * /srv
+    	try_files {path} /index.html
+    	file_server
 	}
 }

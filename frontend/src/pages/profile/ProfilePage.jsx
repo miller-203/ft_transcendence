@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
-import { adminRequest } from "../../api/admin";
 import {
 	fetchProfile,
 	updateProfile,
@@ -35,7 +34,7 @@ export default function ProfilePage({ user, profileId }) {
 		setError("");
 		try {
 			if (profileId) {
-				setProfile(await adminRequest("/users/" + profileId));
+				setProfile(await fetchProfile(profileId));
 				return;
 			}
 
@@ -133,7 +132,7 @@ export default function ProfilePage({ user, profileId }) {
 		return (
 			<main className="profile-shell">
 				<div className="profile-page">
-					<Link className="profile-back" to="/admin" state={{ adminTab: "Users" }}>
+					<Link className="profile-back" to={user.role === "ADMIN" ? "/admin" : "/dashboard"} state={{ adminTab: "Users" }}>
 						{language === "ar" ? "→" : "←"} {t("backToUsers")}
 					</Link>
 					<h1>{t("userProfile")}</h1>
@@ -143,7 +142,6 @@ export default function ProfilePage({ user, profileId }) {
 							<div>
 								<h2>{profile.firstName} {profile.lastName}</h2>
 								<p className="profile-muted">@{profile.username} • {t(profile.type || profile.role)}</p>
-								<p className="profile-muted">{profile.email}</p>
 							</div>
 						</div>
 						<p className="profile-bio">{profile.bio || t("noBio")}</p>

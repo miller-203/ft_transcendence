@@ -1,5 +1,6 @@
 import { useLanguage } from '../../../context/LanguageContext'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { fetchFriends } from '../../../api/profileApi'
 
 
@@ -114,11 +115,14 @@ function FriendsSection({ friends, loading, error }) {
 
               <div className="min-w-0">
 
-                <p className="truncate text-sm font-semibold text-slate-900">
+                <Link
+                  className="block truncate text-sm font-semibold text-slate-900 hover:text-violet-700 hover:underline"
+                  to={`/profile/${friend.id}`}
+                >
                   {[friend.firstName, friend.lastName]
                     .filter(Boolean)
                     .join(' ') || friend.username}
-                </p>
+                </Link>
 
                 <p className="truncate text-xs text-slate-500">
                   @{friend.username}

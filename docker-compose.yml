@@ -1,39 +1,28 @@
 services:
   postgres:
     image: postgres:17
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+    restart: on-failure
+    env_file: .env
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+    networks:
+      - app
 
   backend:
     build: ./backend
-    restart: unless-stopped
+    restart: on-failure
     env_file: .env
-    environment:
-      NODE_ENV: production
-      PORT: 8000
-      FRONTEND_URL: https://${SITE_ADDRESS:-localhost:8443}
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+    networks:
+      - app
     depends_on:
-      postgres:
-        condition: service_healthy
+      - postgres
 
   caddy:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    restart: unless-stopped
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    restart: on-failure
+    env_file: .env
     ports:
       - "8443:443"
     volumes:
@@ -42,8 +31,13 @@ services:
       - caddy_config:/config
     depends_on:
       - backend
+    networks:
+      - app
 
 volumes:
   postgres_data:
   caddy_data:
   caddy_config:
+
+networks:
+  app:
