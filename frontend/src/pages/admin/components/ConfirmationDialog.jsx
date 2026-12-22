@@ -1,7 +1,7 @@
 import { useLanguage } from '../../../context/LanguageContext'
 import { useState } from 'react'
-import Modal from '../../ui/Modal'
-import Button from '../../ui/Button'
+import Modal from '../../../components/ui/Modal'
+import Button from '../../../components/ui/Button'
 export default function ConfirmationDialog({ title, message, confirmLabel = 'Confirm', onClose, onConfirm }) {
   const { t, tr } = useLanguage()
   const [busy, setBusy] = useState(false)

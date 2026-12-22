@@ -1,6 +1,6 @@
 import { useLanguage } from '../../../context/LanguageContext'
 import LoginChart from './LoginChart'
-import Card from '../../ui/Card'
+import Card from '../../../components/ui/Card'
 
 const panelClass =
   'min-w-0 rounded-[11px] border border-admin-line bg-white p-[21px] transition shadow-sm hover:shadow-md max-[700px]:p-4'

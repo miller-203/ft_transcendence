@@ -1,7 +1,7 @@
-import { RequestError } from '../utils/notifications'
+import { RequestError } from '../../../utils/notifications'
 import { useState } from 'react'
-import { saveAuthSession } from '../config/authStorage'
-import { firstSchemaError } from '../utils/schemas/auth'
+import { saveAuthSession } from '../../../config/authStorage'
+import { firstSchemaError } from '../../../utils/schemas/auth'
 
 export default function useAuthForm(initialValues, schema, request, onSuccess) {
   const [form, setForm] = useState(initialValues)

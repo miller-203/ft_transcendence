@@ -1,7 +1,7 @@
-import { notify, reportError } from '../utils/notifications'
+import { notify, reportError } from '../../../utils/notifications'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { adminRequest } from '../api/admin'
+import { adminRequest } from '../../../api/admin'
 const pageSize = 10
 
 export default function useAdminData(allowed) {
