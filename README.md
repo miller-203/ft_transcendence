@@ -23,7 +23,7 @@ LearnHub is a web-based learning platform where teachers create courses and less
 ### Prerequisites
 
 - Docker Engine and Docker Compose v2 plugin.
-- Ports 80, 443, and 5173 available on the host for the default local setup.
+- Ports 8080 and 8443 available on the host for the default local setup.
 
 ### Run with Docker Compose
 
@@ -41,7 +41,7 @@ LearnHub is a web-based learning platform where teachers create courses and less
    docker compose up --build -d
    ```
 
-3. Open `https://localhost`. Caddy creates a local development certificate. Browsers may require trusting Caddy's local root certificate. Export it with:
+3. Open `https://localhost:8443`. Caddy creates a local development certificate. Browsers may require trusting Caddy's local root certificate. Export it with:
 
    ```sh
    docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt /tmp/learnhub-caddy-root.crt
@@ -59,7 +59,7 @@ LearnHub is a web-based learning platform where teachers create courses and less
    For a disposable local smoke-check profile, Chrome can also be launched with certificate checks disabled:
 
    ```sh
-   google-chrome --ignore-certificate-errors --user-data-dir=/tmp/chrome-pwa-test https://localhost
+   google-chrome --ignore-certificate-errors --user-data-dir=/tmp/chrome-pwa-test https://localhost:8443
    ```
 
    This is a local testing shortcut for the Caddy development certificate. The isolated profile is stored under `/tmp/chrome-pwa-test`; the application itself still redirects HTTP traffic to HTTPS. Use a trusted certificate for normal/public browsing.
@@ -88,7 +88,7 @@ The supported full-stack setup is Docker Compose. The frontend and backend direc
 4. Users edit profile details, choose a built-in avatar or upload a PNG/JPEG profile photo, and add/remove friends. Presence heartbeats update online status.
 5. Administrators and moderators use role-protected management pages. API consumers can create an API key and use the documented public course endpoints.
 
-The service is accessed at `https://localhost` in local Docker Compose mode. The API is same-origin under `/api`; Caddy proxies it internally to Express. PostgreSQL is not exposed to the public network and is bound to loopback for local database tools.
+The service is accessed at `https://localhost:8443` in local Docker Compose mode. The API is same-origin under `/api`; Caddy proxies it internally to Express. PostgreSQL is not exposed to the public network and is bound to loopback for local database tools.
 
 ## Resources
 

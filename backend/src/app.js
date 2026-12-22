@@ -17,7 +17,7 @@ const helmet = require("helmet");
 app.set("trust proxy", 1);
 app.use(helmet());
 
-const allowedOrigins = (process.env.FRONTEND_URL || "https://localhost")
+const allowedOrigins = (process.env.FRONTEND_URL || "https://localhost:8443")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);

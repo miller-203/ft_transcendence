@@ -1,72 +1,57 @@
-import LegalPage from './LegalPage'
-
-const sections = [
-  {
-    id: 'account',
-    heading: 'Account information',
-    paragraphs: [
-      'When you register, LearnHub collects your first and last name, username, email address and account type. You can also choose an avatar and write a short bio. We use these details to create your profile and identify you across the platform.',
-      'We store a hash of your password to verify sign-in attempts.',
-    ],
-  },
-  {
-    id: 'visibility',
-    heading: 'Who can see your data',
-    paragraphs: [
-      'Other signed-in members can access your name, username, email address, avatar, bio, online status, account type, role and account status through the member directory and profile services. You do not have to be friends for them to see these details.',
-      'Administrators and moderators can review account information to manage access and investigate reports. LearnHub records the time of your last sign-in and uses it to show recent login activity in the administration dashboard.',
-    ],
-  },
-  {
-    id: 'activity',
-    heading: 'Learning and activity',
-    paragraphs: [
-      'We store courses and lessons so teachers can organise learning materials. Lesson uploads include the file itself, its original name, file type, size and associated lesson.',
-      'We record the people you add to your friends list, your account type, online presence and recent sign-in time.',
-      'Course information can also be available through the public API. Avoid putting personal or confidential information in course titles, descriptions and lesson materials.',
-    ],
-  },
-  {
-    id: 'sessions',
-    heading: 'Cookies and sessions',
-    paragraphs: [
-      'LearnHub sets an HTTP-only cookie when you sign in. It expires after one hour. The server checks it to confirm your identity and permissions. Blocking this cookie can prevent sign-in and access to protected pages.',
-      'Your browser also keeps a copy of your profile in session storage for the current tab. Signing out clears that copy and the sign-in cookie. On a shared device, sign out before leaving.',
-    ],
-  },
-  {
-    id: 'keys',
-    heading: 'API keys',
-    paragraphs: [
-      'When you create an API key, we show the full key once. We store its hash, name, prefix, account association and timestamps for creation, use and revocation. These records let us authenticate requests and disable revoked keys.',
-      'You can revoke a key from the Public API page. Revoking a key stops future access with that key. Its record can remain in the database.',
-    ],
-  },
-  {
-    id: 'retention',
-    heading: 'Storage and deletion',
-    paragraphs: [
-      'Account, course and lesson records remain in the LearnHub database between sessions. Signing out does not delete your account.',
-      'When an administrator deletes an account, LearnHub removes the profile, linked sign-in records, friendships and API keys. Deleting a teacher’s account also removes their courses, lessons and attached files.',
-    ],
-  },
-  {
-    id: 'choices',
-    heading: 'Your choices',
-    paragraphs: [
-      'Open Profile settings to change your name, username or bio and to add or remove friends.',
-      'For account deletion or corrections you cannot make in your profile, contact the administrator of your LearnHub instance. Never send a password or API key with your request.',
-      'We update this page when our data practices change. The date above shows the latest revision.',
-    ],
-  },
-]
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function PrivacyPolicyPage() {
+  const { t, language } = useLanguage()
+
+
   return (
-    <LegalPage
-      privacy
-      summary="What LearnHub stores about you, who can see it and how to manage your information."
-      sections={sections}
-    />
+    <main className="min-h-screen bg-admin-canvas text-admin-navy">
+      <header className="border-b border-admin-line bg-white">
+        <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
+          <h1 className="text-3xl font-bold">{t('privacyPolicy')}</h1>
+          <p className="mt-4 leading-7 text-admin-muted">{t('privacySummary')}</p>
+        </div>
+      </header>
+
+      <article className="mx-auto max-w-4xl divide-y divide-admin-line px-5 sm:px-8">
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('privacyAccount')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('privacyAccount1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacyAccount2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('privacyVisibility')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('privacyVisibility1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacyVisibility2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('privacyActivity')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('privacyActivity1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacyActivity2')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacyActivity3')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('privacySessions')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('privacySessions1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacySessions2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('privacyKeys')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('privacyKeys1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacyKeys2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('privacyRetention')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('privacyRetention1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacyRetention2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('privacyChoices')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('privacyChoices1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacyChoices2')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('privacyChoices3')}</p>
+        </section>
+      </article>
+    </main>
   )
 }
