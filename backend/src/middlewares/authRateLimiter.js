@@ -14,6 +14,7 @@ const registerLimiter = rateLimit({
     limit: 10,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    skipFailedRequests: true,
     message: { error: "Too many registration attempts" },
 });
 
