@@ -130,68 +130,86 @@ function FeatureList() {
   )
 }
 
-export default function HomePage() {
+// Explain the three steps from account creation to learning with others.
+function HowItWorksSection() {
   const { t, tr, language } = useLanguage()
+  return (
+    <section id="how-it-works" className="scroll-mt-[72px] bg-admin-navy py-16 text-white">
+      <div className={container}>
+        <h2 className="text-3xl font-bold tracking-tight">{t('howItWorks')}</h2>
+        <ol className="my-9 grid gap-8 md:grid-cols-3">
+          {steps.map(([title, text], index) => (
+            <li key={title} className="border-t border-white/20 pt-5">
+              <span className="text-sm font-bold text-admin-sky">0{index + 1}</span>
+              <h3 className="mt-3 text-xl font-semibold">{tr(title)}</h3>
+              <p className="mt-2 max-w-sm leading-relaxed text-blue-100">{tr(text)}</p>
+            </li>
+          ))}
+        </ol>
+        <Link className={primary} to="/register">
+          {t('createYourAccount')} {language === 'ar' ? '←' : '→'}
+        </Link>
+      </div>
+    </section>
+  )
+}
 
-  // This page is static marketing content; the section text is translated here.
+// Give short answers to common questions before a visitor registers.
+function FrequentlyAskedQuestions() {
+  const { t, tr } = useLanguage()
+  return (
+    <section id="faq" className={`${container} grid scroll-mt-[72px] gap-8 py-16 md:grid-cols-[1fr_1.6fr]`}>
+      <div>
+        <p className={eyebrow}>{t('faq')}</p>
+        <h2 className="mt-3 text-3xl font-bold tracking-tight">{t('commonQuestions')}</h2>
+      </div>
+      <div className="divide-y divide-admin-line">
+        {questions.map(([question, answer]) => (
+          <details key={question} className="group py-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
+              {tr(question)}
+              <span aria-hidden="true" className="text-xl text-admin-blue group-open:rotate-45">
+                +
+              </span>
+            </summary>
+            <p className="mt-3 leading-relaxed text-admin-muted">{tr(answer)}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// Keep the two legal pages easy to reach from the landing page.
+function HomeFooter() {
+  const { t } = useLanguage()
+  return (
+    <footer className="border-t border-admin-line bg-admin-canvas text-sm text-admin-muted">
+      <div className={`${container} flex flex-wrap items-center justify-between gap-5 py-7`}>
+        <span className="font-bold text-admin-navy">© LearnHub</span>
+        <div className="flex gap-5">
+          <Link className="hover:underline" to="/privacy-policy">
+            {t('privacyPolicy')}
+          </Link>
+          <Link className="hover:underline" to="/terms-of-service">
+            {t('termsOfService')}
+          </Link>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+export default function HomePage() {
   return (
     <>
       <main className="bg-white text-admin-navy">
         <HeroSection />
         <FeatureList />
-        <section id="how-it-works" className="scroll-mt-[72px] bg-admin-navy py-16 text-white">
-          <div className={container}>
-            <h2 className="text-3xl font-bold tracking-tight">{t('howItWorks')}</h2>
-            <ol className="my-9 grid gap-8 md:grid-cols-3">
-              {steps.map(([title, text], index) => (
-                <li key={title} className="border-t border-white/20 pt-5">
-                  <span className="text-sm font-bold text-admin-sky">0{index + 1}</span>
-                  <h3 className="mt-3 text-xl font-semibold">{tr(title)}</h3>
-                  <p className="mt-2 max-w-sm leading-relaxed text-blue-100">{tr(text)}</p>
-                </li>
-              ))}
-            </ol>
-            <Link className={primary} to="/register">
-              {t('createYourAccount')} {language === 'ar' ? '←' : '→'}
-            </Link>
-          </div>
-        </section>
-        <section
-          id="faq"
-          className={`${container} grid scroll-mt-[72px] gap-8 py-16 md:grid-cols-[1fr_1.6fr]`}
-        >
-          <div>
-            <p className={eyebrow}>{t('faq')}</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight">{t('commonQuestions')}</h2>
-          </div>
-          <div className="divide-y divide-admin-line">
-            {questions.map(([question, answer]) => (
-              <details key={question} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
-                  {tr(question)}
-                  <span aria-hidden="true" className="text-xl text-admin-blue group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 leading-relaxed text-admin-muted">{tr(answer)}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <HowItWorksSection />
+        <FrequentlyAskedQuestions />
       </main>
-      <footer className="border-t border-admin-line bg-admin-canvas text-sm text-admin-muted">
-        <div className={`${container} flex flex-wrap items-center justify-between gap-5 py-7`}>
-          <span className="font-bold text-admin-navy">© LearnHub</span>
-          <div className="flex gap-5">
-            <Link className="hover:underline" to="/privacy-policy">
-              {t('privacyPolicy')}
-            </Link>
-            <Link className="hover:underline" to="/terms-of-service">
-              {t('termsOfService')}
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <HomeFooter />
     </>
   )
 }

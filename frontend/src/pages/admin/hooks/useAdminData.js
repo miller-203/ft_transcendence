@@ -6,6 +6,20 @@ import { notify, reportError } from '../../../utils/notifications'
 const USERS_PER_PAGE = 10
 const REFRESH_INTERVAL_MS = 30_000
 
+// Fetch the summary cards and recent sign-ins shown on the overview tab.
+async function fetchOverviewData(signal) {
+  const [overview, logins] = await Promise.all([
+    adminRequest('/overview', { signal }),
+    adminRequest('/logins', { signal }),
+  ])
+  return { overview, logins }
+}
+
+// Fetch one page of users for the table.
+function fetchUserPage(page, signal) {
+  return adminRequest(`/users?page=${page}&pageSize=${USERS_PER_PAGE}&pagination=true`, { signal })
+}
+
 export default function useAdminData(canViewAdminPage) {
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -32,7 +46,30 @@ export default function useAdminData(canViewAdminPage) {
     const { signal } = controller
     let requestInProgress = false
 
-    // Load one tab. Silent loads happen in the background and keep the current view visible.
+    // Load the overview values and update only the overview state.
+    async function loadOverviewTab() {
+      const overviewData = await fetchOverviewData(signal)
+      if (signal.aborted) return
+
+      setOverview(overviewData.overview)
+      setLogins(overviewData.logins)
+    }
+
+    // Load users for the selected page and step back if that page became empty.
+    async function loadUsersTab() {
+      const userPage = await fetchUserPage(page, signal)
+      if (signal.aborted) return
+
+      if (userPage.rows.length === 0 && page > 1) {
+        setPage(page - 1)
+        return
+      }
+
+      setRows(userPage.rows)
+      setHasNext(userPage.hasNext)
+    }
+
+    // Manage loading/error state while delegating tab-specific work above.
     async function loadTab(silent = false) {
       if (requestInProgress) return
       requestInProgress = true
@@ -45,32 +82,8 @@ export default function useAdminData(canViewAdminPage) {
       }
 
       try {
-        if (tab === 'Overview') {
-          const [summary, recentLogins] = await Promise.all([
-            adminRequest('/overview', { signal }),
-            adminRequest('/logins', { signal }),
-          ])
-          if (signal.aborted) return
-
-          setOverview(summary)
-          setLogins(recentLogins)
-        } else {
-          const result = await adminRequest(
-            `/users?page=${page}&pageSize=${USERS_PER_PAGE}&pagination=true`,
-            { signal },
-          )
-          if (signal.aborted) return
-
-          // If a deletion emptied this page, go back to the last page with users.
-          if (result.rows.length === 0 && page > 1) {
-            setPage(page - 1)
-            return
-          }
-
-          setRows(result.rows)
-          setHasNext(result.hasNext)
-        }
-
+        if (tab === 'Overview') await loadOverviewTab()
+        else await loadUsersTab()
         setError('')
       } catch (requestError) {
         if (!signal.aborted && !silent) setError(reportError(requestError))

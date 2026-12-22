@@ -89,16 +89,19 @@ function LegalArtwork({ privacy }) {
 }
 
 export default function LegalPage({ privacy = false, summary, sections }) {
-  const { t, tr, language } = useLanguage()
+  const { tr } = useLanguage()
   const title = privacy ? 'Privacy Policy' : 'Terms of Service'
   const related = privacy ? 'Terms of Service' : 'Privacy Policy'
   const localizedTitle = tr(title)
   const [active, setActive] = useState(sections[0].id)
 
+  // Keep the browser tab title aligned with the selected legal page and language.
   useEffect(() => {
     const previousTitle = document.title
     document.title = localizedTitle + ' · LearnHub'
-    return () => { document.title = previousTitle }
+    return () => {
+      document.title = previousTitle
+    }
   }, [localizedTitle])
 
   // Scroll to a linked section and keep the side navigation in sync with scrolling.
@@ -124,93 +127,114 @@ export default function LegalPage({ privacy = false, summary, sections }) {
 
   return (
     <main className="min-h-screen bg-admin-canvas text-admin-navy">
-      <header
-        id="top"
-        className="scroll-mt-[72px] border-b border-admin-line bg-linear-to-br from-white via-admin-canvas to-admin-tint"
-      >
-        <div className={`${container} flex items-center justify-between gap-8 py-10 sm:py-12`}>
-          <div>
-            <nav
-              aria-label={t('breadcrumb')}
-              className="mb-6 flex items-center gap-3 text-sm font-semibold text-admin-muted"
-            >
-              <Link to="/" className="text-admin-blue hover:underline">
-                {t('home')}
-              </Link>
-              <span aria-hidden="true">/</span>
-              {localizedTitle}
-            </nav>
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{localizedTitle}</h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-admin-muted sm:text-lg">{tr(summary)}</p>
-            <p className="mt-5 flex items-center gap-2 text-sm text-admin-muted">
-              <svg
-                aria-hidden="true"
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              >
-                <rect x="3" y="5" width="18" height="16" rx="3" />
-                <path d="M7 3v4m10-4v4M3 10h18" />
-              </svg>
-              {t('lastUpdated')} <time dateTime="2026-12-17">{new Date('2026-12-17T00:00:00Z').toLocaleDateString(language, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>
-            </p>
-          </div>
-          <LegalArtwork privacy={privacy} />
-        </div>
-      </header>
+      <LegalHeader privacy={privacy} title={localizedTitle} summary={summary} />
       <div className={`${container} grid items-start gap-6 py-8 lg:grid-cols-[275px_1fr] lg:gap-9 lg:py-12`}>
-        <nav
-          aria-label={t('onThisPage')}
-          className="rounded-2xl border border-admin-line bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto"
-        >
-          <h2 className="px-3 py-2 text-xs font-bold uppercase tracking-[.14em] text-admin-muted">
-            {t('onThisPage')}
-          </h2>
-          <ol className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
-            {sections.map(({ id, heading }, index) => (
-              <li key={id}>
-                <a
-                  href={'#' + id}
-                  aria-current={active === id ? 'location' : undefined}
-                  className="flex gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-admin-muted transition hover:bg-admin-canvas aria-[current=location]:bg-admin-tint aria-[current=location]:font-semibold aria-[current=location]:text-admin-blue"
-                >
-                  <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
-                  {tr(heading)}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <article className="divide-y divide-admin-line rounded-2xl border border-admin-line bg-white px-5 shadow-sm sm:px-10">
-          {sections.map(({ id, heading, paragraphs }, index) => (
-            <section key={id} id={id} tabIndex={-1} className="scroll-mt-24 py-8">
-              <h2 className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-admin-tint text-sm font-bold text-admin-blue">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                {tr(heading)}
-              </h2>
-              {paragraphs.map((text, i) => (
-                <p key={i} className="mt-3 leading-7 text-admin-ink">
-                  {typeof text === 'string' ? tr(text) : text}
-                </p>
-              ))}
-            </section>
-          ))}
-          <footer className="flex flex-wrap justify-between gap-5 py-7 text-sm font-semibold text-admin-blue">
-            <a className="hover:underline" href="#top">
-              ↑ {t('backToTop')}
-            </a>
-            <Link className="hover:underline" to={privacy ? '/terms-of-service' : '/privacy-policy'}>
-              {tr(related)} {language === 'ar' ? '←' : '→'}
-            </Link>
-          </footer>
-        </article>
+        <SectionNavigation sections={sections} activeSectionId={active} />
+        <LegalArticle sections={sections} relatedPage={related} privacy={privacy} />
       </div>
     </main>
+  )
+}
+
+// Show the page title, short summary, update date and matching illustration.
+function LegalHeader({ privacy, title, summary }) {
+  const { t, tr, language } = useLanguage()
+  const updatedDate = new Date('2026-12-17T00:00:00Z').toLocaleDateString(language, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+
+  return (
+    <header
+      id="top"
+      className="scroll-mt-[72px] border-b border-admin-line bg-linear-to-br from-white via-admin-canvas to-admin-tint"
+    >
+      <div className={`${container} flex items-center justify-between gap-8 py-10 sm:py-12`}>
+        <div>
+          <nav aria-label={t('breadcrumb')} className="mb-6 flex items-center gap-3 text-sm font-semibold text-admin-muted">
+            <Link to="/" className="text-admin-blue hover:underline">
+              {t('home')}
+            </Link>
+            <span aria-hidden="true">/</span>
+            {title}
+          </nav>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
+          <p className="mt-4 max-w-xl text-base leading-7 text-admin-muted sm:text-lg">{tr(summary)}</p>
+          <p className="mt-5 flex items-center gap-2 text-sm text-admin-muted">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <rect x="3" y="5" width="18" height="16" rx="3" />
+              <path d="M7 3v4m10-4v4M3 10h18" />
+            </svg>
+            {t('lastUpdated')} <time dateTime="2026-12-17">{updatedDate}</time>
+          </p>
+        </div>
+        <LegalArtwork privacy={privacy} />
+      </div>
+    </header>
+  )
+}
+
+// List section links and highlight the section currently in view.
+function SectionNavigation({ sections, activeSectionId }) {
+  const { t, tr } = useLanguage()
+  return (
+    <nav
+      aria-label={t('onThisPage')}
+      className="rounded-2xl border border-admin-line bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto"
+    >
+      <h2 className="px-3 py-2 text-xs font-bold uppercase tracking-[.14em] text-admin-muted">
+        {t('onThisPage')}
+      </h2>
+      <ol className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
+        {sections.map(({ id, heading }, index) => (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              aria-current={activeSectionId === id ? 'location' : undefined}
+              className="flex gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-admin-muted transition hover:bg-admin-canvas aria-[current=location]:bg-admin-tint aria-[current=location]:font-semibold aria-[current=location]:text-admin-blue"
+            >
+              <span className="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+              {tr(heading)}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+// Render the legal text and the link to its companion page.
+function LegalArticle({ sections, relatedPage, privacy }) {
+  const { t, tr, language } = useLanguage()
+  const relatedPagePath = privacy ? '/terms-of-service' : '/privacy-policy'
+
+  return (
+    <article className="divide-y divide-admin-line rounded-2xl border border-admin-line bg-white px-5 shadow-sm sm:px-10">
+      {sections.map(({ id, heading, paragraphs }, index) => (
+        <section key={id} id={id} tabIndex={-1} className="scroll-mt-24 py-8">
+          <h2 className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-admin-tint text-sm font-bold text-admin-blue">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {tr(heading)}
+          </h2>
+          {paragraphs.map((paragraph, paragraphIndex) => (
+            <p key={`${id}-${paragraphIndex}`} className="mt-3 leading-7 text-admin-ink">
+              {typeof paragraph === 'string' ? tr(paragraph) : paragraph}
+            </p>
+          ))}
+        </section>
+      ))}
+      <footer className="flex flex-wrap justify-between gap-5 py-7 text-sm font-semibold text-admin-blue">
+        <a className="hover:underline" href="#top">
+          ↑ {t('backToTop')}
+        </a>
+        <Link className="hover:underline" to={relatedPagePath}>
+          {tr(relatedPage)} {language === 'ar' ? '←' : '→'}
+        </Link>
+      </footer>
+    </article>
   )
 }
