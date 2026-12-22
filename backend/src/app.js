@@ -12,18 +12,8 @@ const fileRouter = require("./routes/files.routes.js");
 const avatarRouter = require("./routes/avatars.routes");
 
 const app = express();
-const cors = require("cors");
-const helmet = require("helmet");
 
 app.set("trust proxy", 1);
-app.use(helmet());
-
-const allowedOrigins = (process.env.FRONTEND_URL || "https://localhost")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-
-app.use(cors({ origin: allowedOrigins, credentials: true }));
 
 // Parse JSON requests
 app.post("/api/lessons/:courseId/lessons",

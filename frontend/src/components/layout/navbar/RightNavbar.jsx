@@ -1,5 +1,6 @@
 import { reportError } from '../../../utils/notifications'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { fetchFriends } from '../../../api/profileApi'
 
 export default function RightNavbar({ user }) {
@@ -52,7 +53,12 @@ export default function RightNavbar({ user }) {
                   className="h-9 w-9 rounded-full bg-slate-100 object-cover"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{friend.name || friend.username}</p>
+                  <Link
+                    className="block truncate text-sm font-semibold hover:text-violet-700 hover:underline"
+                    to={`/profile/${friend.id}`}
+                  >
+                    {friend.name || friend.username}
+                  </Link>
                   <p className="text-xs text-slate-400">@{friend.username}</p>
                 </div>
                 <span

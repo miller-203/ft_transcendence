@@ -213,6 +213,12 @@ export default function RegisterForm({ onSuccess }) {
           {busy ? t('creatingAccount') : t('createAccount')}
         </button>
       </div>
+      <p className="mt-4 text-center text-xs text-admin-muted">
+        {t('alreadyAccount')}{' '}
+        <Link className="font-bold text-admin-blue hover:underline" to="/login">
+          {t('login')}
+        </Link>
+      </p>
     </form>
   )
 }

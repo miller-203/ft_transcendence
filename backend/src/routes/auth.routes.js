@@ -9,9 +9,6 @@ const { validateRegister } = require("../validators/validateRegistration");
 const { validateLogin } = require("../validators/validateLogin");
 const { loginLimiter, registerLimiter, logoutLimiter } = require("../middlewares/authRateLimiter");
 const { requireAuth } = require("../middlewares/requireAuth");
-const { requireTrustedOrigin } = require("../lib/authCookie");
-
-authRouter.use(requireTrustedOrigin);
 authRouter.post("/register", registerLimiter, validateRegister, register);
 authRouter.post("/login", loginLimiter, validateLogin, login);
 authRouter.get("/verify", requireAuth, (req, res) => res.status(200).json({ valid: true, user: req.user }));

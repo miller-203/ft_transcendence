@@ -1,6 +1,6 @@
 const { prisma } = require("../config/prisma");
 const { verifyToken } = require("../lib/jwt");
-const { readAuthCookie, isTrustedOrigin } = require("../lib/authCookie");
+const { readAuthCookie } = require("../lib/authCookie");
 
 function getBearerToken(req) {
     const [scheme, token, ...extra] = (req.get("Authorization") || "").split(" ");
@@ -11,11 +11,6 @@ async function requireAuth(req, res, next) {
     const bearer = getBearerToken(req);
     const token = bearer || readAuthCookie(req);
     if (!token) return res.status(401).json({ error: "Unauthorized" });
-
-    const origin = req.get("Origin");
-    if (!bearer && origin && !["GET", "HEAD", "OPTIONS"].includes(req.method) && !isTrustedOrigin(req)) {
-        return res.status(403).json({ error: "Request origin is not allowed" });
-    }
 
     let userId;
     try {

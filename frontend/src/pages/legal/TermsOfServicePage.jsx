@@ -1,92 +1,64 @@
 import { useLanguage } from '../../context/LanguageContext'
 import { Link } from 'react-router-dom'
-import LegalPage from './LegalPage'
-
-function TermsIntro() {
-  const { t } = useLanguage()
-  return (
-    <>
-      {t('termsIntroBefore')}{' '}
-      <Link to="/privacy-policy" className="font-semibold text-admin-blue underline underline-offset-4">{t('privacyPolicy')}</Link>{' '}
-      {t('termsIntroAfter')}
-    </>
-  )
-}
-
-const sections = [
-  {
-    id: 'agreement',
-    heading: 'Using LearnHub',
-    paragraphs: [
-      <TermsIntro />,
-      'These terms cover the LearnHub website, course materials, community features and public API.',
-    ],
-  },
-  {
-    id: 'account',
-    heading: 'Your account',
-    paragraphs: [
-      'Provide accurate details when you register. Sign in with your email address or username and password.',
-      'Keep your credentials private and sign out on shared devices. You are responsible for activity through your account. Tell your LearnHub administrator if you suspect someone else has access.',
-    ],
-  },
-  {
-    id: 'roles',
-    heading: 'Roles and permissions',
-    paragraphs: [
-      'Students can use learning materials they have access to. Teachers can create courses and manage their own lessons and files.',
-      'Administrators can manage user accounts and roles. Users can edit their own profile details and manage their friends.',
-      'Only use the permissions assigned to you. Finding a link to a restricted page or file does not give you permission to access it.',
-    ],
-  },
-  {
-    id: 'content',
-    heading: 'Courses and content',
-    paragraphs: [
-      'You retain ownership of the materials you create. You give LearnHub permission to store, process and display them as needed to provide the service.',
-      'Only upload materials you have the right to share. Respect the permissions attached to other people’s lessons and files. Keep a copy of important work, especially before removing a course or account.',
-    ],
-  },
-  {
-    id: 'conduct',
-    heading: 'Community rules',
-    paragraphs: [
-      'Treat other members with respect. Do not impersonate someone, harass classmates, send spam or share another person’s information without permission.',
-      'Do not upload harmful files, interfere with the platform, misuse member information or try to bypass sign-in, role checks, file restrictions or request limits.',
-    ],
-  },
-  {
-    id: 'api',
-    heading: 'Public API',
-    paragraphs: [
-      'Use API keys only for operations your account is allowed to perform. Follow the documented request limits and access rules. Keep keys out of public repositories, shared screenshots and browser code.',
-      'You are responsible for requests made with your keys. Revoke a key immediately if it is exposed or no longer needed.',
-    ],
-  },
-  {
-    id: 'moderation',
-    heading: 'Moderation and removal',
-    paragraphs: [
-      'Administrators may restrict accounts to protect the community and may remove accounts or content that violate these terms.',
-      'You may stop using LearnHub at any time. You can delete your account from Profile settings. Removing a teacher’s account also removes their courses, lessons and attached files.',
-    ],
-  },
-  {
-    id: 'availability',
-    heading: 'Availability and changes',
-    paragraphs: [
-      'LearnHub is provided as available. Maintenance, technical issues or updates may interrupt access. We cannot guarantee uninterrupted service or the accuracy of material supplied by members.',
-      'To the extent permitted by law, LearnHub is not responsible for losses resulting from unauthorised account use, interruptions or reliance on third-party content or integrations.',
-      'Features, limits and these terms may change. The date above identifies the latest revision. Continued use after an update means you accept the revised terms.',
-    ],
-  },
-]
 
 export default function TermsOfServicePage() {
+  const { t, language } = useLanguage()
+
   return (
-    <LegalPage
-      summary="The rules for learning, teaching, sharing materials and connecting with other members on LearnHub."
-      sections={sections}
-    />
+    <main className="min-h-screen bg-admin-canvas text-admin-navy">
+      <header className="border-b border-admin-line bg-white">
+        <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
+          <h1 className="text-3xl font-bold">{t('termsOfService')}</h1>
+          <p className="mt-4 leading-7 text-admin-muted">{t('termsSummary')}</p>
+        </div>
+      </header>
+
+      <article className="mx-auto max-w-4xl divide-y divide-admin-line px-5 sm:px-8">
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('termsAgreement')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">
+            {t('termsIntroBefore')} <Link className="font-semibold text-admin-blue underline" to="/privacy-policy">{t('privacyPolicy')}</Link> {t('termsIntroAfter')}
+          </p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsAgreement2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('termsAccount')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('termsAccount1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsAccount2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('termsRoles')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('termsRoles1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsRoles2')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsRoles3')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('termsContent')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('termsContent1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsContent2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('termsConduct')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('termsConduct1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsConduct2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('publicApi')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('termsApi1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsApi2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('termsModeration')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('termsModeration1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsModeration2')}</p>
+        </section>
+        <section className="py-8">
+          <h2 className="text-2xl font-semibold">{t('termsAvailability')}</h2>
+          <p className="mt-4 leading-7 text-admin-ink">{t('termsAvailability1')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsAvailability2')}</p>
+          <p className="mt-3 leading-7 text-admin-ink">{t('termsAvailability3')}</p>
+        </section>
+      </article>
+    </main>
   )
 }
