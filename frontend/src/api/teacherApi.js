@@ -221,22 +221,51 @@ export async function deleteLesson(courseId, lessonId) {
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024
 
 // Client-side checks mirror the upload middleware; the server validates again.
+// export function validateLessonAttachment(file) {
+//   if (!(file instanceof File)) {
+//     throw new Error('Choose an image to upload.')
+//   }
+
+//   const name = file.name.toLowerCase()
+//   const isPng = file.type === 'image/png' && name.endsWith('.png')
+//   const isJpeg = file.type === 'image/jpeg' &&
+//     (name.endsWith('.jpg') || name.endsWith('.jpeg'))
+
+//   if (!isPng && !isJpeg) {
+//     throw new Error('Only PNG and JPG/JPEG images are supported.')
+//   }
+
+//   if (file.size === 0 || file.size > MAX_ATTACHMENT_SIZE) {
+//     throw new Error('Choose a non-empty image up to 10 MiB.')
+//   }
+// }
+
+
 export function validateLessonAttachment(file) {
   if (!(file instanceof File)) {
-    throw new Error('Choose an image to upload.')
+    throw new Error('Choose a file to upload.')
   }
 
   const name = file.name.toLowerCase()
-  const isPng = file.type === 'image/png' && name.endsWith('.png')
-  const isJpeg = file.type === 'image/jpeg' &&
+
+  const isPng =
+    file.type === 'image/png' &&
+    name.endsWith('.png')
+
+  const isJpeg =
+    file.type === 'image/jpeg' &&
     (name.endsWith('.jpg') || name.endsWith('.jpeg'))
 
-  if (!isPng && !isJpeg) {
-    throw new Error('Only PNG and JPG/JPEG images are supported.')
+  const isPdf =
+    file.type === 'application/pdf' &&
+    name.endsWith('.pdf')
+
+  if (!isPng && !isJpeg && !isPdf) {
+    throw new Error('Only PDF, PNG and JPG/JPEG files are supported.')
   }
 
   if (file.size === 0 || file.size > MAX_ATTACHMENT_SIZE) {
-    throw new Error('Choose a non-empty image up to 10 MiB.')
+    throw new Error('Choose a non-empty file up to 10 MiB.')
   }
 }
 
@@ -316,9 +345,17 @@ export async function fetchAttachmentPreview(lessonId, fileId, signal) {
 
   const blob = await response.blob()
 
+  // if (response.status !== 200 || blob.size === 0 ||
+  //     !['image/png', 'image/jpeg'].includes(blob.type)) {
+  //   throw new Error('Invalid image preview response.')
+  // }
   if (response.status !== 200 || blob.size === 0 ||
-      !['image/png', 'image/jpeg'].includes(blob.type)) {
-    throw new Error('Invalid image preview response.')
+      ![
+        'image/png',
+        'image/jpeg',
+        'application/pdf'
+      ].includes(blob.type)) {
+    throw new Error('Invalid file preview response.')
   }
 
   return blob

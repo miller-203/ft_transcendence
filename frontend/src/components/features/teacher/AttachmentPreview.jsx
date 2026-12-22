@@ -52,14 +52,26 @@ export default function AttachmentPreview({ lessonId, file, onClose, disabled })
       {error ? (
         <p className="teacher-form-error" role="alert">{tError(error, 'imageError')}</p>
       ) : imageUrl ? (
-        <img
-          src={imageUrl}
-          alt={file.originalName}
-          onError={() => setError('This image could not be displayed.')}
-        />
-      ) : (
-        <p className="teacher-lessons-message" role="status">{t('loadingImage')}</p>
-      )}
+        file.mimetype === 'application/pdf' ? (
+          <a
+            href={imageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('preview')} PDF
+          </a>
+        ) : (
+          <img
+            src={imageUrl}
+            alt={file.originalName}
+            onError={() =>
+              setError('This image could not be displayed.')
+            }
+          />
+        )
+        ) : (
+          <p className="teacher-lessons-message" role="status">{t('loadingImage')}</p>
+        )}
     </section>
   )
 }
