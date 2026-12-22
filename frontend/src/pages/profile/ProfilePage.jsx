@@ -9,114 +9,164 @@ import {
 	fetchAllUsers,
 	addFriend,
 	removeFriend,
+	uploadAvatar,
 } from "../../api/profileApi";
 import { saveAuthSession } from "../../config/authStorage";
-import AvatarPicker from "../../components/features/auth/AvatarPicker";
 import "./ProfilePage.css";
 
-export default function ProfilePage({ user, profileId }) {
+export default function ProfilePage({ user, profileId })
+{
 	const { language, t, tError } = useLanguage();
+
 	const [profile, setProfile] = useState(null);
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
 	const [username, setUsername] = useState("");
 	const [bio, setBio] = useState("");
-	const [avatar, setAvatar] = useState("/avatars/avatar-1.svg");
 	const [friends, setFriends] = useState([]);
 	const [users, setUsers] = useState([]);
 	const [message, setMessage] = useState("");
 	const [error, setError] = useState("");
 	const [showEdit, setShowEdit] = useState(false);
-	const [changingType, setChangingType] = useState(false);
 	const [savingProfile, setSavingProfile] = useState(false);
+	const [changingType, setChangingType] = useState(false);
 
-	async function loadPage() {
-		setError("");
-		try {
-			if (profileId) {
-				setProfile(await fetchProfile(profileId));
+	async function loadPage()
+	{
+		try
+		{
+			if (profileId)
+			{
+				const otherProfile = await fetchProfile(profileId);
+				setProfile(otherProfile);
+				setError("");
 				return;
 			}
-
-			const [myProfile, myFriends, allUsers] = await Promise.all([
-				fetchProfile(user.id),
-				fetchFriends(),
-				fetchAllUsers(),
-			]);
+			const myProfile = await fetchProfile(user.id);
+			const myFriends = await fetchFriends();
+			const allUsers = await fetchAllUsers();
 			setProfile(myProfile);
 			setFirstName(myProfile.firstName || "");
 			setLastName(myProfile.lastName || "");
 			setUsername(myProfile.username || "");
 			setBio(myProfile.bio || "");
-			setAvatar(myProfile.avatar || "/avatars/avatar-1.svg");
 			setFriends(myFriends);
 			setUsers(allUsers);
-		} catch (err) {
+			setError("");
+		}
+		catch (err)
+		{
 			setError(err.message);
 		}
 	}
 
-	useEffect(() => {
+	useEffect(function ()
+	{
+		// eslint-disable-next-line react-hooks/set-state-in-effect
 		loadPage();
-		// loadPage uses the current profile id and session user id.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [profileId, user.id]);
 
-	async function saveProfile(event) {
+	async function saveProfile(event)
+	{
 		event.preventDefault();
 		setError("");
 		setMessage("");
 		setSavingProfile(true);
-		try {
-			const updated = await updateProfile({ firstName, lastName, username, bio, avatar });
+		try
+		{
+			const updated = await updateProfile({ firstName, lastName, username, bio });
 			setProfile(updated);
+			saveAuthSession({ ...user, ...updated });
 			setMessage(t("profileUpdated"));
 			setShowEdit(false);
-		} catch (err) {
+		}
+		catch (err)
+		{
 			setError(err.message);
-		} finally {
+		}
+		finally
+		{
 			setSavingProfile(false);
 		}
 	}
 
-	async function changeAccountType() {
+	async function onUploadAvatar(event)
+	{
+		const file = event.target.files[0];
+		if (!file)
+			return;
+		setError("");
+		setMessage("");
+		try
+		{
+			const updated = await uploadAvatar(file);
+			setProfile(updated);
+			saveAuthSession({ ...user, ...updated });
+			setMessage(t("profileUpdated"));
+		}
+		catch (err)
+		{
+			setError(err.message);
+		}
+	}
+
+	async function changeAccountType()
+	{
 		setError("");
 		setMessage("");
 		setChangingType(true);
-		try {
+		try
+		{
 			const nextType = profile.type === "TEACHER" ? "STUDENT" : "TEACHER";
 			const updated = await updateProfileType(nextType);
 			setProfile(updated);
 			saveAuthSession({ ...user, ...updated });
 		} catch (err) {
 			setError(err.message);
-		} finally {
+		}
+		finally
+		{
 			setChangingType(false);
 		}
 	}
 
-	async function onAddFriend(friendId) {
-		try {
+	async function onAddFriend(friendId)
+	{
+		try
+		{
 			await addFriend(friendId);
 			await loadPage();
-		} catch (err) {
+		}
+		catch (err)
+		{
 			setError(err.message);
 		}
 	}
 
-	async function onRemoveFriend(friendId) {
-		try {
+	async function onRemoveFriend(friendId)
+	{
+		try
+		{
 			await removeFriend(friendId);
 			await loadPage();
-		} catch (err) {
+		}
+		catch (err)
+		{
 			setError(err.message);
 		}
 	}
 
-	const friendIds = new Set(friends.map((friend) => friend.id));
-	const notFriendsYet = users.filter((otherUser) => otherUser.id !== user.id && !friendIds.has(otherUser.id));
+	function isFriend(id)
+	{
+		return friends.some((friend) => friend.id === id);
+	}
 
-	if (!profile) {
+	const notFriendsYet = users.filter((other) => other.id !== user.id && !isFriend(other.id));
+	const avatarSrc = (profile && profile.avatar) || "/avatars/avatar-1.svg";
+
+	if (!profile)
+	{
 		return (
 			<main className="profile-shell">
 				<div className="profile-page">
@@ -127,7 +177,8 @@ export default function ProfilePage({ user, profileId }) {
 		);
 	}
 
-	if (profileId) {
+	if (profileId)
+	{
 		return (
 			<main className="profile-shell">
 				<div className="profile-page">
@@ -137,7 +188,7 @@ export default function ProfilePage({ user, profileId }) {
 					<h1>{t("userProfile")}</h1>
 					<section className="profile-card">
 						<div className="profile-row">
-							<img className="profile-avatar" src={profile.avatar || "/avatars/avatar-1.svg"} alt={profile.username} />
+							<img className="profile-avatar" src={avatarSrc} alt={profile.username} />
 							<div>
 								<h2>{profile.firstName} {profile.lastName}</h2>
 								<p className="profile-muted">@{profile.username} • {t(profile.type || profile.role)}</p>
@@ -159,11 +210,11 @@ export default function ProfilePage({ user, profileId }) {
 
 				<section className="profile-card">
 					<div className="profile-row">
-						<img className="profile-avatar" src={profile.avatar || "/avatars/avatar-1.svg"} alt={profile.username} />
+						<img className="profile-avatar" src={avatarSrc} alt={profile.username} />
 						<div>
 							<h2>{profile.firstName} {profile.lastName}</h2>
 							<p className="profile-muted">@{profile.username} • {t(profile.type || profile.role)}</p>
-							<p className="profile-muted">{profile.email}</p>
+							<p className="profile-muted">{profile.email || user.email}</p>
 						</div>
 					</div>
 					<p className="profile-bio">{profile.bio || t("noBio")}</p>
@@ -180,21 +231,28 @@ export default function ProfilePage({ user, profileId }) {
 				{showEdit && (
 					<form className="profile-card" onSubmit={saveProfile}>
 						<h2>{t("editProfile")}</h2>
-						<AvatarPicker value={avatar} onChange={setAvatar} />
+						<label className="profile-field">
+							Avatar (PNG / JPG)
+							<input type="file" accept="image/png,image/jpeg" onChange={onUploadAvatar} />
+						</label>
 						<div className="profile-row">
-							<label className="profile-field">{t("firstName")}
-								<input className="profile-input" value={firstName} onChange={(event) => setFirstName(event.target.value)} required />
+							<label className="profile-field">
+								{t("firstName")}
+								<input className="profile-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
 							</label>
-							<label className="profile-field">{t("lastName")}
-								<input className="profile-input" value={lastName} onChange={(event) => setLastName(event.target.value)} required />
+							<label className="profile-field">
+								{t("lastName")}
+								<input className="profile-input" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
 							</label>
-							<label className="profile-field">{t("username")}
-								<input className="profile-input" value={username} onChange={(event) => setUsername(event.target.value)} required />
+							<label className="profile-field">
+								{t("username")}
+								<input className="profile-input" value={username} onChange={(e) => setUsername(e.target.value)} required />
 							</label>
 						</div>
 						<div className="profile-row">
-							<label className="profile-field profile-grow">{t("bio")}
-								<textarea className="profile-input" value={bio} onChange={(event) => setBio(event.target.value)} rows={3} />
+							<label className="profile-field profile-grow">
+								{t("bio")}
+								<textarea className="profile-input" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} />
 							</label>
 							<button className="profile-btn" type="submit" disabled={savingProfile}>
 								{savingProfile ? t("updating") : t("saveChangesTitle")}
@@ -212,7 +270,9 @@ export default function ProfilePage({ user, profileId }) {
 								<span className={friend.isOnline ? "dot dot-on" : "dot dot-off"} />
 								{friend.firstName} {friend.lastName} (@{friend.username}) — {friend.isOnline ? t("online") : t("offline")}
 							</span>
-							<button className="profile-btn profile-btn-light" type="button" onClick={() => onRemoveFriend(friend.id)}>{t("remove")}</button>
+							<button className="profile-btn profile-btn-light" type="button" onClick={() => onRemoveFriend(friend.id)}>
+								{t("remove")}
+							</button>
 						</div>
 					))}
 				</section>
@@ -220,10 +280,12 @@ export default function ProfilePage({ user, profileId }) {
 				<section className="profile-card">
 					<h2>{t("addFriends")}</h2>
 					{notFriendsYet.length === 0 && <p className="profile-muted">{t("noOtherUsers")}</p>}
-					{notFriendsYet.map((otherUser) => (
-						<div key={otherUser.id} className="profile-item">
-							<span>{otherUser.firstName} {otherUser.lastName} (@{otherUser.username})</span>
-							<button className="profile-btn" type="button" onClick={() => onAddFriend(otherUser.id)}>{t("addFriend")}</button>
+					{notFriendsYet.map((other) => (
+						<div key={other.id} className="profile-item">
+							<span>{other.firstName} {other.lastName} (@{other.username})</span>
+							<button className="profile-btn" type="button" onClick={() => onAddFriend(other.id)}>
+								{t("addFriend")}
+							</button>
 						</div>
 					))}
 				</section>
