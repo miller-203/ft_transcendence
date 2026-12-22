@@ -1,7 +1,7 @@
 
 const AUTH_COOKIE_NAME = "auth_token";
 const sameSite = process.env.AUTH_COOKIE_SAME_SITE || "lax";
-const secureCookie = process.env.NODE_ENV === "production" || sameSite === "none";
+const secureCookie = sameSite === "none";
 const cookieOptions = { httpOnly: true, secure: secureCookie, sameSite, path: "/", maxAge: 60 * 60 * 1000 };
 function setAuthCookie(res, token) {
     res.set("Cache-Control", "no-store");
