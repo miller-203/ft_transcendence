@@ -55,11 +55,13 @@ function validateFileContent(req, res, next)
 
 const storage = multer.diskStorage({
 
+
     destination: (req, file, cb)=>{
         cb(null, avatarPath);
     },
     filename: (req, file, cb)=>{
-        cb(null, crypto.randomUUID());
+        const extension = path.extname(file.originalname).toLowerCase();
+        cb(null, `${crypto.randomUUID()}${extension}`);
     }
 })
 
@@ -73,18 +75,18 @@ const upload = multer({
     fileFilter: (req, file, cb) => {
 
         const extension = path.extname(file.originalname).toLowerCase();
-        if ((file.mimetype === "image/png" &&  extension === ".png")|| 
-            (file.mimetype === "image/jpeg" && ( extension === ".jpeg" || extension === ".jpg")))
-            cb(null, true);
-        else
-        {
-            const error = new Error("Invalid file format");
-            error.status = 400;
-            return cb(error);
-        }
+    if ((file.mimetype === "image/png" && extension === ".png") ||
+        (file.mimetype === "image/jpeg" &&
+            (extension === ".jpeg" || extension === ".jpg")))
+        cb(null, true);
+    else {
+        const error = new Error("Invalid file format");
+        error.status = 400;
+        return cb(error);
+    }
     }
 })
 
 module.exports = {
-    upload, avatarPath, validateFileContent 
+    upload, avatarPath, validateFileContent
 }

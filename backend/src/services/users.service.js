@@ -175,7 +175,6 @@ async function uploadUserAvatar(userId, file)
 {
     let user;
     let updatedUser;
-
     const newAvatar = `/api/avatars/${file.filename}`;
 
     try {
@@ -204,7 +203,7 @@ async function uploadUserAvatar(userId, file)
 
     const oldAvatar = user.avatar;
 
-    const avatarPattern = /^\/api\/avatars\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i;
+    const avatarPattern = /^\/api\/avatars\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\.(?:png|jpg|jpeg))?)$/i;
 
     const match = oldAvatar?.match(avatarPattern);
 
