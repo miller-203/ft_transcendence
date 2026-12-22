@@ -11,14 +11,14 @@ const ALLOWED_LEVELS = ["beginner", "intermediate", "advanced"];
 function parseId(value)
 {
     const id = Number(value);
-    return Number.isInteger(id) && id > 0 ? id : null;
+    return Number.isInteger(id) && id > 0 && id <= 2147483647 ? id : null;
 }
 
 function validateCourseInput(body)
 {
     const title = body?.title;
     const level = body?.level;
-    if (typeof title !== "string" || !title.trim() || title.trim().length > 120)
+    if (typeof title !== "string" || !title.trim() || title.trim().length > 120 || title.includes("\0"))
     {
         return { error: "Title must be 1-120 characters" };
     }

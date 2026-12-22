@@ -33,9 +33,18 @@ async function findActiveApiKeyByHash(keyHash)
     });
 }
 
+async function touchApiKeyLastUsed(id)
+{
+    return prisma.apiKey.updateMany({
+        where: { id },
+        data: { lastUsedAt: new Date() }
+    })
+}
+
 module.exports = {
     createApiKeyRecord,
     findApiKeysByUser,
     revokeApiKeyById,
-    findActiveApiKeyByHash
+    findActiveApiKeyByHash,
+    touchApiKeyLastUsed
 };

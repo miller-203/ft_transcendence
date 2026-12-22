@@ -1,5 +1,5 @@
 const { hashApiKey } = require("../lib/apiKey");
-const { findActiveApiKeyByHash } = require("../repositories/apiKeys.repository");
+const { findActiveApiKeyByHash, touchApiKeyLastUsed } = require("../repositories/apiKeys.repository");
 
 async function requireApiKey(req, res, next)
 {
@@ -20,6 +20,7 @@ async function requireApiKey(req, res, next)
         {
             return res.status(403).json({ error: "Forbidden" });
         }
+        await touchApiKeyLastUsed(record.id);
         req.user = record.user;
         req.apiKeyId = record.id;
         return next();

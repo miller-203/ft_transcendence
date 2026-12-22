@@ -14,8 +14,8 @@ const publicRouter = express.Router();
 
 publicRouter.get("/docs", getDocs);
 
-publicRouter.use(requireApiKey);
 publicRouter.use(publicApiLimiter);
+publicRouter.use(requireApiKey);
 
 publicRouter.get("/courses", listCourses);
 publicRouter.get("/courses/:id", getCourse);
