@@ -1,6 +1,6 @@
 import { useLanguage } from '../../context/LanguageContext'
 import { Link } from 'react-router-dom'
-import learningArt from './learning.svg'
+import learningArt from './components/learning.svg'
 
 const features = [
   {

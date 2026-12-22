@@ -1,5 +1,5 @@
 import { useLanguage } from '../../../context/LanguageContext'
-import useAuthForm from '../../../hooks/useAuthForm'
+import useAuthForm from '../hooks/useAuthForm'
 import { login } from '../../../api/client'
 import { loginSchema } from '../../../utils/schemas/auth'
 

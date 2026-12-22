@@ -1,10 +1,10 @@
 import { useLanguage } from '../../../context/LanguageContext'
 import { Link } from 'react-router-dom'
-import useAuthForm from '../../../hooks/useAuthForm'
+import useAuthForm from '../hooks/useAuthForm'
 import { register } from '../../../api/client'
 import { registerSchema } from '../../../utils/schemas/auth'
 import { useState } from 'react'
-import AvatarPicker from './AvatarPicker'
+import AvatarPicker from '../../../components/features/auth/AvatarPicker'
 const inputClass =
   'min-w-0 h-9 rounded-lg border border-slate-300 px-3 text-xs outline-none placeholder:text-admin-muted focus:border-admin-blue focus:ring-2 focus:ring-admin-tint'
 const labelClass = 'text-[11px] font-bold text-admin-ink'

@@ -1,10 +1,10 @@
 import { useLanguage } from '../../../context/LanguageContext'
-import Modal from '../../ui/Modal'
+import Modal from '../../../components/ui/Modal'
 import { notify, reportError } from '../../../utils/notifications'
 import { useState } from 'react'
 
 import UserFields from './UserFields'
-import AvatarPicker from '../auth/AvatarPicker'
+import AvatarPicker from '../../../components/features/auth/AvatarPicker'
 import { firstSchemaError, registerSchema, editUserSchema } from '../../../utils/schemas/auth'
 
 const initialForm = {

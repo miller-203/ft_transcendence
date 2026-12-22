@@ -1,4 +1,4 @@
-import Badge from '../../ui/Badge'
+import Badge from '../../../components/ui/Badge'
 
 import { useLanguage } from '../../../context/LanguageContext'
 const badgeTones = {
