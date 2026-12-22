@@ -57,7 +57,7 @@ async function updateLesson(teacherId, courseId, lessonId, title, content)
             id: lessonId
         },
         data:{
-            title: titleretrieve,
+            title: title,
             content: content,
         }
     });
