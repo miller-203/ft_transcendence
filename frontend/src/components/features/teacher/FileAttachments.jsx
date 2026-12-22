@@ -13,6 +13,19 @@ function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`
 }
 
+function getAttachmentType(mimetype) {
+  if (mimetype === 'application/pdf')
+    return 'PDF'
+
+  if (mimetype === 'image/png')
+    return 'PNG'
+
+  if (mimetype === 'image/jpeg')
+    return 'JPG'
+
+  return 'FILE'
+}
+
 export default function FileAttachments({
   lessonId, disabled, onBusyChange,
 }) {
@@ -81,7 +94,6 @@ export default function FileAttachments({
 
   function handleInputChange(event) {
     selectFile(event.target.files)
-    // Allow the same file to be selected again.
     event.target.value = ''
   }
 
@@ -183,7 +195,7 @@ export default function FileAttachments({
         <input
           ref={fileInputRef}
           type="file"
-          accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+          accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
           aria-label={t('chooseImage')}
           onChange={handleInputChange}
           disabled={busy}
@@ -194,7 +206,7 @@ export default function FileAttachments({
       {selectedFile && (
         <div className="teacher-attachment-row">
           <span className="teacher-attachment-type">
-            {selectedFile.type === 'image/png' ? 'PNG' : 'JPG'}
+            {getAttachmentType(selectedFile.type)}
           </span>
           <div className="teacher-attachment-info">
             <span>{selectedFile.name}</span>
@@ -244,7 +256,7 @@ export default function FileAttachments({
           {attachments.map(file => (
             <li className="teacher-attachment-row" key={file.id}>
               <span className="teacher-attachment-type">
-                {file.mimetype === 'image/png' ? 'PNG' : 'JPG'}
+                {getAttachmentType(file.mimetype)}
               </span>
               <div className="teacher-attachment-info">
                 <span>{file.originalName}</span>

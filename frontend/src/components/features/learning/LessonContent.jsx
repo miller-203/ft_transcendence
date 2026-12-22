@@ -26,11 +26,37 @@ function LessonImage({ lessonId, file }) {
     }
   }, [lessonId, file.id])
 
+
   return (
     <figure>
-      {error ? <p role="alert">{tError(error, 'imageError')}</p> : image ? (
-        <img src={image} alt={file.originalName} onError={() => setError('Could not display image.')} />
-      ) : <p role="status">{t('loadingImage')}</p>}
+      {error ? (
+        <p role="alert">
+          {tError(error, 'imageError')}
+        </p>
+      ) : image ? (
+        file.mimetype === 'application/pdf' ? (
+          <a
+            href={image}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('preview')} PDF
+          </a>
+        ) : (
+          <img
+            src={image}
+            alt={file.originalName}
+            onError={() =>
+              setError('Could not display image.')
+            }
+          />
+        )
+      ) : (
+        <p role="status">
+          {t('loadingImage')}
+        </p>
+      )}
+
       <figcaption>{file.originalName}</figcaption>
     </figure>
   )
