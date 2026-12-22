@@ -4,12 +4,10 @@ import { notify, reportError } from '../../../utils/notifications'
 import { useState } from 'react'
 
 import UserFields from './UserFields'
-import AvatarPicker from '../../../components/features/auth/AvatarPicker'
 import { firstSchemaError, registerSchema, editUserSchema } from '../../../utils/schemas/auth'
 
 const initialForm = {
   bio: '',
-  avatar: '/avatars/avatar-1.svg',
   firstName: '',
   lastName: '',
   username: '',
@@ -27,7 +25,6 @@ export default function UserDialog({ canChangeType, user, onClose, onSave }) {
         username: user.username,
         bio: user.bio ?? '',
         type: user.type,
-        avatar: user.avatar,
       }
     : initialForm
   const [form, setForm] = useState(initial)
@@ -43,14 +40,12 @@ export default function UserDialog({ canChangeType, user, onClose, onSave }) {
   async function saveUser(event) {
     event.preventDefault()
     setError('')
-    const { avatar, ...fields } = form
     const changes = editing
-      ? Object.fromEntries(Object.entries(fields).filter(([key, value]) => value !== initial[key]))
-      : fields
+      ? Object.fromEntries(Object.entries(form).filter(([key, value]) => value !== initial[key]))
+      : form
     const parsed = (editing ? editUserSchema : registerSchema).safeParse(changes)
     if (!parsed.success) return notify(firstSchemaError(parsed.error))
     const payload = parsed.data
-    if (!editing || avatar !== initial.avatar) payload.avatar = avatar
     if (!Object.keys(payload).length) return notify('No changes detected.')
     setBusy(true)
     try {
@@ -92,10 +87,6 @@ export default function UserDialog({ canChangeType, user, onClose, onSave }) {
         </button>
       </div>
       <form noValidate onSubmit={saveUser} className="mt-[23px]">
-        <AvatarPicker
-          value={form.avatar}
-          onChange={(avatar) => setForm((current) => ({ ...current, avatar }))}
-        />
         <UserFields user={user} canChangeType={canChangeType} form={form} update={updateUserField} />
         {error && (
           <p role="alert" className="mt-[14px] rounded-lg bg-red-100 px-3 py-2.5 text-[11px] text-red-800">

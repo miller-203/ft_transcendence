@@ -37,10 +37,13 @@ export default function AdminPage({ user }) {
     const userId = userDialog.id
     const endpoint = userId ? `/users/${userId}` : '/users'
     const method = userId ? 'PATCH' : 'POST'
+    const payload = userId
+      ? userChanges
+      : { ...userChanges, avatar: '/avatars/avatar-1.svg' }
 
     await adminRequest(endpoint, {
       method,
-      body: JSON.stringify(userChanges),
+      body: JSON.stringify(payload),
     })
 
     setUserDialog(null)

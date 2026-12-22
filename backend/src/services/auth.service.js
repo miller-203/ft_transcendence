@@ -22,9 +22,9 @@ function toPublicUser(user) {
     };
 }
 
-async function registerUser({ firstName, lastName, username, bio = null, avatar = "/avatars/avatar-1.svg", email, password, type }, signedIn = false) {
+async function registerUser({ firstName, lastName, username, bio = null, email, password, type }, signedIn = false) {
     const passwordHash = await bcrypt.hash(password, 12);
-    const defaultAvatar = avatar || "/avatars/avatar-1.svg";
+    const avatar = "/avatars/avatar-1.svg";
     const user = await prisma.user.create({
         data: { firstName, lastName, username, bio, avatar: defaultAvatar, email, password: passwordHash, isOnline: signedIn, lastSeenAt: signedIn ? new Date() : null, status: "ACTIVE", role: "USER", type },
         select: publicUserSelect,

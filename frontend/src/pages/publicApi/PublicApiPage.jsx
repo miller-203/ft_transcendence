@@ -1,5 +1,5 @@
-import { useLanguage } from '../../context/LanguageContext'
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
+import { useLanguage } from "../../context/LanguageContext";
 import { getDocs, getKeys, createKey, revokeKey } from "../../api/publicApi";
 import { login } from "../../api/client";
 import { saveAuthSession } from "../../config/authStorage";
@@ -11,7 +11,8 @@ import "./PublicApiPage.css";
 
 export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
 {
-  const { t, tError } = useLanguage()
+	const { t, tError } = useLanguage();
+
 	const [docs, setDocs] = useState(null);
 	const [identifier, setIdentifier] = useState("");
 	const [password, setPassword] = useState("");
@@ -46,26 +47,24 @@ export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
 		}
 	}
 
-	const loadDocsFromEffect = useEffectEvent(() => { void loadDocs(); });
-	const loadKeysFromEffect = useEffectEvent(() => { if (isAuthenticated) void loadKeys(); });
-
 	useEffect(function ()
 	{
-		// This effect starts an async fetch; state changes happen only after the response settles.
 		// eslint-disable-next-line react-hooks/set-state-in-effect
-		loadDocsFromEffect();
+		loadDocs();
 	}, []);
 
 	useEffect(function ()
 	{
-		// This effect starts an async fetch; state changes happen only after the response settles.
-		// eslint-disable-next-line react-hooks/set-state-in-effect
-		loadKeysFromEffect();
+		if (isAuthenticated)
+		{
+			// eslint-disable-next-line react-hooks/set-state-in-effect
+			loadKeys();
+		}
 	}, [isAuthenticated]);
 
-	async function handleLogin(e)
+	async function handleLogin(event)
 	{
-		e.preventDefault();
+		event.preventDefault();
 		setError("");
 
 		const parsed = loginSchema.safeParse({ identifier, password });
@@ -88,9 +87,9 @@ export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
 		}
 	}
 
-	async function handleCreateKey(e)
+	async function handleCreateKey(event)
 	{
-		e.preventDefault();
+		event.preventDefault();
 		setError("");
 		setNewKey("");
 
@@ -110,6 +109,7 @@ export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
 	async function handleRevokeKey(id)
 	{
 		setError("");
+		setNewKey("");
 
 		try
 		{
@@ -124,17 +124,20 @@ export default function PublicApiPage({ isAuthenticated, signOut, onLogin })
 
 	function handleLogout()
 	{
+		setKeys([]);
+		setNewKey("");
+		setError("");
 		signOut(false);
 	}
 
 	return (
 		<div className="api-shell">
 			<div className="public-api-page">
-				<h1>{t('apiKeys')}</h1>
+				<h1>{t("apiKeys")}</h1>
 
 				{error && (
 					<p className="api-error" role="alert">
-						{tError(error, 'apiError')}
+						{tError(error, "apiError")}
 					</p>
 				)}
 
