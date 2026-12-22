@@ -9,7 +9,7 @@ function validateRegister(req, res, next) {
     req.body = {
         ...result.data,
         bio: result.data.bio || null,
-        avatar: result.data.avatar || "/avatars/avatar-1.svg",
+        avatar: "/avatars/avatar-1.svg",
     };
     return next();
 }
