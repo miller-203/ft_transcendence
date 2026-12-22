@@ -12,8 +12,7 @@ async function readResponse(response) {
   return data
 }
 
-// The application catalog is separate from the external API-key interface.
-// The current catalog endpoint returns an array, so filter and paginate locally.
+
 export async function fetchPublicCourses({ signal } = {}) {
   const response = await sessionRequest(`${API_URL}/api/courses/catalog`, { signal })
   const data = await readResponse(response)

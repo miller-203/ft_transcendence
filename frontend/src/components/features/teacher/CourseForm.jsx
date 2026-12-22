@@ -1,5 +1,7 @@
 import { useLanguage } from '../../../context/LanguageContext'
 import { useState } from 'react'
+import SelectField from '../../ui/SelectField'
+import TextField from '../../ui/TextField'
 
 const levels = [
   { value: 'beginner' },
@@ -48,35 +50,33 @@ export default function CourseForm({ course = null, onSave, onCancel }) {
       aria-busy={saving}
       onSubmit={handleSubmit}
     >
-      <div className="teacher-form-field">
-        <label htmlFor="course-title">{t('courseTitle')}</label>
-        <input
-          id="course-title"
-          type="text"
-          placeholder={t('enterCourseTitle')}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          required
-          disabled={saving}
-        />
-      </div>
+      <TextField
+        id="course-title"
+        label={t('courseTitle')}
+        wrapperClassName="teacher-form-field"
+        type="text"
+        placeholder={t('enterCourseTitle')}
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+        required
+        disabled={saving}
+      />
 
-      <div className="teacher-form-field">
-        <label htmlFor="course-level">{t('level')}</label>
-        <select
-          id="course-level"
-          value={level}
-          onChange={(event) => setLevel(event.target.value)}
-          required
-          disabled={saving}
-        >
-          {levels.map(item => (
-            <option key={item.value} value={item.value}>
-              {t(item.value)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <SelectField
+        id="course-level"
+        label={t('level')}
+        wrapperClassName="teacher-form-field"
+        value={level}
+        onChange={(event) => setLevel(event.target.value)}
+        required
+        disabled={saving}
+      >
+        {levels.map(item => (
+          <option key={item.value} value={item.value}>
+            {t(item.value)}
+          </option>
+        ))}
+      </SelectField>
 
       {error && <p className="teacher-form-error" role="alert">{tError(error, 'saveCourseError')}</p>}
 
