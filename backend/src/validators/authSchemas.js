@@ -15,7 +15,7 @@ const registerSchema = z.object({
     password: z.string().min(8, "Password must be at least 8 characters").refine(passwordBytes, "Password must be at most 72 bytes"),
     type: z.enum(["STUDENT", "TEACHER"], { error: "Type must be STUDENT or TEACHER" }),
     bio: bioSchema.nullable().optional(),
-    avatar: z.enum(presetAvatars).nullable().optional(),
+    avatar: z.literal("/avatars/avatar-1.svg").nullable().optional(),
     role: z.never({ error: "Role is assigned by the server" }).optional(),
     status: z.never({ error: "Status is assigned by the server" }).optional(),
 }).strip();
@@ -29,10 +29,11 @@ const profileUpdateSchema = z.object({
 }).strict().refine((data) => Object.keys(data).length > 0, "Provide at least one profile field");
 
 const adminUpdateSchema = registerSchema
-    .omit({ password: true, email: true, role: true, status: true })
+    .omit({ password: true, email: true, role: true, status: true, avatar: true })
     .extend({
         status: z.enum(["ACTIVE", "BANNED"]),
         role: z.enum(["MODERATOR", "USER"]),
+        avatar: z.enum(presetAvatars).nullable().optional(),
     })
     .partial()
     .strict()

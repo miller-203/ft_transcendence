@@ -4,7 +4,6 @@ import useAuthForm from '../hooks/useAuthForm'
 import { register } from '../../../api/client'
 import { registerSchema } from '../../../utils/schemas/auth'
 import { useState } from 'react'
-import AvatarPicker from '../../../components/features/auth/AvatarPicker'
 
 const inputClass =
   'min-w-0 h-9 rounded-lg border border-slate-300 px-3 text-xs outline-none placeholder:text-admin-muted focus:border-admin-blue focus:ring-2 focus:ring-admin-tint'
@@ -164,11 +163,10 @@ export default function RegisterForm({ onSuccess }) {
   const { t, tError } = useLanguage()
   const [accepted, setAccepted] = useState(false)
   const [showPrivacyError, setShowPrivacyError] = useState(false)
-  const [avatar, setAvatar] = useState('/avatars/avatar-1.svg')
   const { form, updateField, submitForm, busy, error } = useAuthForm(
     { firstName: '', lastName: '', username: '', email: '', bio: '', password: '', type: 'STUDENT' },
     registerSchema,
-    (fields) => register({ ...fields, privacyAccepted: accepted }, avatar),
+    (fields) => register({ ...fields, privacyAccepted: accepted }),
     onSuccess,
   )
 
@@ -191,7 +189,6 @@ export default function RegisterForm({ onSuccess }) {
 
   return (
     <form noValidate onSubmit={handleRegisterSubmit}>
-      <AvatarPicker value={avatar} onChange={setAvatar} />
       <div className="grid grid-cols-2 gap-x-3 gap-y-4.5">
         <PersonalDetailsFields form={form} updateField={updateField} />
         <AccountTypeField value={form.type} onChange={updateField} />
