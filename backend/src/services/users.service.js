@@ -165,4 +165,62 @@ async function updateUserPassword(userId, oldPassword, newPassword) {
     return true;
 }
 
-module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword};
+
+const { getUserAvatar, updateUserAvatar } = require("../repositories/users.repository");
+const { avatarPath } = require("../middlewares/uploadAvatar.middleware");
+const fs = require("fs/promises");
+const path = require("path");
+
+async function uploadUserAvatar(userId, file)
+{
+    let user;
+    let updatedUser;
+
+    const newAvatar = `/api/avatars/${file.filename}`;
+
+    try {
+
+        user = await getUserAvatar(userId);
+
+        if (user)
+            updatedUser = await updateUserAvatar(userId, newAvatar);
+
+    } catch (error) {
+
+        try {
+            await fs.unlink(file.path);
+        } catch (unlinkError) {
+            if (unlinkError.code !== "ENOENT")
+                console.error("File cleanup failed:", unlinkError);
+        }
+        throw error;
+    }
+
+    if (!user)
+    {
+        await fs.unlink(file.path);
+        return null;
+    }
+
+    const oldAvatar = user.avatar;
+
+    const avatarPattern = /^\/api\/avatars\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i;
+
+    const match = oldAvatar?.match(avatarPattern);
+
+    if (match)
+    {
+        const oldFilePath = path.join(avatarPath, match[1]);
+
+        try {
+            await fs.unlink(oldFilePath);
+        } catch (error) {
+            if (error.code !== "ENOENT")
+                console.error("Avatar cleanup failed:", error);
+        }
+    }
+
+    return updatedUser;
+}
+
+module.exports = {getUserProfile, getUserFriend, addFriend, removeFriend, getAllUsersService, changeType, deleteAccount, editProfile, updateUserPassword, uploadUserAvatar};
