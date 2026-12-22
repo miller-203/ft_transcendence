@@ -7,7 +7,7 @@ const avatarPath = path.join(__dirname, "../../uploads/avatar");
 fs.mkdirSync(avatarPath, {recursive: true});
 
 function validateFile(data, mimetype){
-    
+
     if (!data)
         return false;
     const pngSignature = data.subarray(0, 8).toString("hex");
@@ -25,7 +25,7 @@ function validateFileContent(req, res, next)
 {
     if (!req.file)
         return res.status(400).json({
-            error: "File is required"     
+            error: "File is required"
         });
     fs.readFile(req.file.path, (err, data) => {
         if (err)
@@ -33,16 +33,16 @@ function validateFileContent(req, res, next)
             fs.unlink(req.file.path, (deleteErr) => {
                 if (deleteErr)
                     return next(deleteErr);
-                return next(err); 
+                return next(err);
             });
             return;
         }
 
-        if (validateFile(data, req.file.mimetype)) 
+        if (validateFile(data, req.file.mimetype))
             return next();
 
         fs.unlink(req.file.path, (err) => {
-            if (err) 
+            if (err)
                 return next(err);
 
             return res.status(400).json({

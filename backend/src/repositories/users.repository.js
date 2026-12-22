@@ -17,7 +17,7 @@ async function getUserAvatar(userId)
 
 
 
-async function  updateUserAvatar(userId,  avatar) 
+async function  updateUserAvatar(userId,  avatar)
 {
     const updatedAvatar = await prisma.user.update({
         where:{
@@ -30,7 +30,7 @@ async function  updateUserAvatar(userId,  avatar)
             id: true,
             avatar: true
         }
-    }); 
+    });
     return updatedAvatar;
 }
 
