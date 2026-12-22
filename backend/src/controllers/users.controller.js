@@ -310,4 +310,35 @@ async function uploadAvatarController(req, res, next)
     }
 }
 
-module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword, heartbeatById, uploadAvatarController};
+const path = require("path");
+const {avatarPath} = require("../middlewares/uploadAvatar.middleware");
+
+async function getAvatarController(req, res, next)
+{
+    const fileName = req.params.filename;
+
+    const filenamePattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(png|jpg|jpeg)$/i;
+const test = filenamePattern.test(fileName);
+
+    if (!test)
+    {
+        return res.status(400).json({
+            error: "Invalid file format"
+        });
+    }
+    const filePath = path.join(avatarPath, fileName);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.sendFile(filePath, (error) => {
+        if (error)
+        {
+            if (!res.headersSent && error.status === 404)
+                return res.status(404).json({
+                    error: "Avatar not found"
+                });
+
+            return next(error);
+        }
+    });
+}
+
+module.exports = {getProfileById, getFriendById, addFriendById, removeFriendById, getAllUsers, changeTypeById, deleteAccountById, editProfileById, updatePassword, heartbeatById, uploadAvatarController, getAvatarController};
