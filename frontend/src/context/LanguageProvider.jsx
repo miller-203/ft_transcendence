@@ -25,7 +25,6 @@ export default function LanguageProvider({ children }) {
     try {
       localStorage.setItem('language', language)
     } catch {
-      // Switching still works when browser storage is unavailable.
     }
   }, [language])
 
@@ -44,7 +43,6 @@ export default function LanguageProvider({ children }) {
   }
 
   function tError(message, fallback) {
-    // Translate known UI/API errors, including important retry warnings.
     const key = sourceKeys.get(message)
     return key ? t(key) : language === 'en' && message ? message : t(fallback)
   }

@@ -16,7 +16,6 @@ export async function fetchMyCourses() {
   return data
 }
 
-// v1 exposes the lesson list directly. Keep all teacher API calls in this module.
 export async function fetchCourseLessons(courseId) {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     throw new Error('Invalid course ID.')
@@ -44,7 +43,6 @@ export async function fetchMyCoursesWithLessonCounts() {
   const courses = await fetchMyCourses()
   const result = []
 
-  // Limit concurrent lesson-count requests to six.
   for (let i = 0; i < courses.length; i += 6) {
     const batch = courses.slice(i, i + 6)
 
@@ -59,7 +57,6 @@ export async function fetchMyCoursesWithLessonCounts() {
 
           return { ...course, lessonCount: lessons.length }
         } catch {
-          // An unknown count is not the same as zero lessons.
           return { ...course, lessonCount: null }
         }
       })
@@ -71,7 +68,6 @@ export async function fetchMyCoursesWithLessonCounts() {
   return result
 }
 
-// Create a course owned by the authenticated teacher.
 export async function createCourse({ title, level }) {
   const response = await sessionRequest(`${API_URL}/api/courses`, {
     method: 'POST',
@@ -94,7 +90,6 @@ export async function createCourse({ title, level }) {
   return data
 }
 
-// Update a course owned by the authenticated teacher.
 export async function updateCourse(courseId, { title, level }) {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     throw new Error('Invalid course ID.')
@@ -121,7 +116,6 @@ export async function updateCourse(courseId, { title, level }) {
   return data
 }
 
-// Delete a course owned by the authenticated teacher.
 export async function deleteCourse(courseId) {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     throw new Error('Invalid course ID.')
@@ -141,7 +135,6 @@ export async function deleteCourse(courseId) {
   }
 }
 
-// Create a lesson inside a course owned by the authenticated teacher.
 export async function createLesson(courseId, { title, content }) {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     throw new Error('Invalid course ID.')
@@ -169,7 +162,6 @@ export async function createLesson(courseId, { title, content }) {
   return data
 }
 
-// Update a lesson inside a course owned by the authenticated teacher.
 export async function updateLesson(courseId, lessonId, { title, content }) {
   if (!Number.isInteger(courseId) || courseId <= 0 ||
       !Number.isInteger(lessonId) || lessonId <= 0) {
@@ -197,7 +189,6 @@ export async function updateLesson(courseId, lessonId, { title, content }) {
   return data
 }
 
-// Delete a lesson inside a course owned by the authenticated teacher.
 export async function deleteLesson(courseId, lessonId) {
   if (!Number.isInteger(courseId) || courseId <= 0 ||
       !Number.isInteger(lessonId) || lessonId <= 0) {
@@ -219,27 +210,6 @@ export async function deleteLesson(courseId, lessonId) {
 }
 
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024
-
-// Client-side checks mirror the upload middleware; the server validates again.
-// export function validateLessonAttachment(file) {
-//   if (!(file instanceof File)) {
-//     throw new Error('Choose an image to upload.')
-//   }
-
-//   const name = file.name.toLowerCase()
-//   const isPng = file.type === 'image/png' && name.endsWith('.png')
-//   const isJpeg = file.type === 'image/jpeg' &&
-//     (name.endsWith('.jpg') || name.endsWith('.jpeg'))
-
-//   if (!isPng && !isJpeg) {
-//     throw new Error('Only PNG and JPG/JPEG images are supported.')
-//   }
-
-//   if (file.size === 0 || file.size > MAX_ATTACHMENT_SIZE) {
-//     throw new Error('Choose a non-empty image up to 10 MiB.')
-//   }
-// }
-
 
 export function validateLessonAttachment(file) {
   if (!(file instanceof File)) {
@@ -269,7 +239,6 @@ export function validateLessonAttachment(file) {
   }
 }
 
-// The upload route accepts one file named "attachment", for an existing lesson.
 export async function uploadLessonAttachment(lessonId, file) {
   if (!Number.isInteger(lessonId) || lessonId <= 0) {
     throw new Error('Invalid lesson ID.')
@@ -301,7 +270,6 @@ export async function uploadLessonAttachment(lessonId, file) {
   return data
 }
 
-// Read the saved attachments of a lesson using the authenticated session.
 export async function fetchLessonAttachments(lessonId) {
   if (!Number.isInteger(lessonId) || lessonId <= 0) {
     throw new Error('Invalid lesson ID.')
@@ -326,7 +294,6 @@ export async function fetchLessonAttachments(lessonId) {
   return data
 }
 
-// Retrieve the actual image bytes, using the lesson access checks on the server.
 export async function fetchAttachmentPreview(lessonId, fileId, signal) {
   if (!Number.isInteger(lessonId) || lessonId <= 0 ||
       !Number.isInteger(fileId) || fileId <= 0) {
@@ -345,10 +312,6 @@ export async function fetchAttachmentPreview(lessonId, fileId, signal) {
 
   const blob = await response.blob()
 
-  // if (response.status !== 200 || blob.size === 0 ||
-  //     !['image/png', 'image/jpeg'].includes(blob.type)) {
-  //   throw new Error('Invalid image preview response.')
-  // }
   if (response.status !== 200 || blob.size === 0 ||
       ![
         'image/png',
@@ -361,7 +324,6 @@ export async function fetchAttachmentPreview(lessonId, fileId, signal) {
   return blob
 }
 
-// Delete an attachment; this endpoint returns 200 with a JSON message.
 export async function deleteLessonAttachment(lessonId, fileId) {
   if (!Number.isInteger(lessonId) || lessonId <= 0 ||
       !Number.isInteger(fileId) || fileId <= 0) {

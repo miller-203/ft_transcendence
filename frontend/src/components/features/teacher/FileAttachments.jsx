@@ -94,7 +94,6 @@ export default function FileAttachments({
 
   function handleInputChange(event) {
     selectFile(event.target.files)
-    // Allow the same file to be selected again.
     event.target.value = ''
   }
 
@@ -196,7 +195,6 @@ export default function FileAttachments({
         <input
           ref={fileInputRef}
           type="file"
-          // accept=".png,.jpg,.jpeg,image/png,image/jpeg"
           accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
           aria-label={t('chooseImage')}
           onChange={handleInputChange}
@@ -209,7 +207,6 @@ export default function FileAttachments({
         <div className="teacher-attachment-row">
           <span className="teacher-attachment-type">
             {getAttachmentType(selectedFile.type)}
-            {/* {selectedFile.type === 'image/png' ? 'PNG' : 'JPG'} */}
           </span>
           <div className="teacher-attachment-info">
             <span>{selectedFile.name}</span>
@@ -260,7 +257,6 @@ export default function FileAttachments({
             <li className="teacher-attachment-row" key={file.id}>
               <span className="teacher-attachment-type">
                 {getAttachmentType(file.mimetype)}
-                {/* {file.mimetype === 'image/png' ? 'PNG' : 'JPG'} */}
               </span>
               <div className="teacher-attachment-info">
                 <span>{file.originalName}</span>

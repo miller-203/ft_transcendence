@@ -1,4 +1,3 @@
-// A small, intentionally limited text format. No raw HTML is executed.
 export function parseLessonContent(content) {
   const lines = content.replace(/\r\n?/g, '\n').split('\n')
   const blocks = []
@@ -44,7 +43,6 @@ export function parseLessonContent(content) {
   }
 
   flushText()
-  // Even an unfinished fence retains the teacher's actual lines.
   if (code) blocks.push({ type: 'code', language: code.language, text: code.lines.join('\n') })
   return blocks
 }

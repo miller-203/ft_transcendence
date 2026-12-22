@@ -1,4 +1,3 @@
-// Device-only progress, scoped to the signed-in user AND course.
 function progressKey(userId, courseId) {
   return `learnhub:completed:${userId}:${courseId}`
 }

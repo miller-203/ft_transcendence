@@ -56,18 +56,10 @@ function LessonImage({ lessonId, file }) {
           {t('loadingImage')}
         </p>
       )}
-  
+
       <figcaption>{file.originalName}</figcaption>
     </figure>
   )
-  // return (
-  //   <figure>
-  //     {error ? <p role="alert">{tError(error, 'imageError')}</p> : image ? (
-  //       <img src={image} alt={file.originalName} onError={() => setError('Could not display image.')} />
-  //     ) : <p role="status">{t('loadingImage')}</p>}
-  //     <figcaption>{file.originalName}</figcaption>
-  //   </figure>
-  // )
 }
 
 function LessonAttachments({ lessonId }) {
