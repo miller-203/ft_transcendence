@@ -26,7 +26,7 @@ async function registerUser({ firstName, lastName, username, bio = null, email, 
     const passwordHash = await bcrypt.hash(password, 12);
     const avatar = "/avatars/avatar-1.svg";
     const user = await prisma.user.create({
-        data: { firstName, lastName, username, bio, avatar, email, password: passwordHash, isOnline: signedIn, lastSeenAt: signedIn ? new Date() : null, status: "ACTIVE", role: "USER", type },
+        data: { firstName, lastName, username, bio, avatar: defaultAvatar, email, password: passwordHash, isOnline: signedIn, lastSeenAt: signedIn ? new Date() : null, status: "ACTIVE", role: "USER", type },
         select: publicUserSelect,
     });
 

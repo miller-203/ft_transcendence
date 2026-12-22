@@ -1,9 +1,10 @@
 const {getLessonsOfCourse, postLessonLogic, patchLessonLogic, deleteLessonLogic, getLessonLogic} = require("../services/lessons.service");
+const { isValidId } = require("../validators/validateId");
 
 async function getLessons(req, res){
     const courseId = Number(req.params.courseId);
 
-    if (!Number.isInteger(courseId) || courseId <= 0)
+    if (!isValidId(courseId))
         return res.status(400).json({
             error: "Bad Request"
         });
@@ -26,8 +27,8 @@ async function getLesson(req, res) {
     const lessonId = Number(req.params.lessonId);
 
     if (
-        !Number.isInteger(courseId) || courseId <= 0 ||
-        !Number.isInteger(lessonId) || lessonId <= 0
+        !isValidId(courseId) ||
+        !isValidId(lessonId)
     ) {
         return res.status(400).json({ error: "Invalid ID" });
     }
@@ -56,7 +57,7 @@ async function postLesson(req, res, next) {
     const courseId = Number(req.params.courseId);
     const { title, content } = req.body;
 
-    if (!Number.isInteger(courseId) || courseId <= 0) {
+    if (!isValidId(courseId)) {
         return res.status(400).json({
             error: "Bad Request"
         });
@@ -98,8 +99,7 @@ async function patchLesson(req, res, next){
     const courseId = Number(req.params.courseId);
     const lessonId = Number(req.params.lessonId);
 
-    if (!Number.isInteger(courseId) || !Number.isInteger(lessonId)
-        || courseId <= 0 || lessonId <= 0){
+    if (!isValidId(courseId) || !isValidId(lessonId)){
         return res.status(400).json({ error: "Invalid ID" });
     }
 
@@ -141,8 +141,7 @@ async function removeLesson(req, res, next) {
     const lessonId = Number(req.params.lessonId);
 
     if (
-        !Number.isInteger(courseId) || courseId <= 0 ||
-        !Number.isInteger(lessonId) || lessonId <= 0
+        !isValidId(courseId) || !isValidId(lessonId)
     ) {
         return res.status(400).json({ error: "Invalid ID" });
     }

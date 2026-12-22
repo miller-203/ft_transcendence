@@ -1,4 +1,5 @@
 const { findCourseById, createCourse, updateCourse, deleteCourseById, validateGetCourse, getAllCoursesService} = require("../services/courses.services");
+const { isValidId } = require("../validators/validateId");
 
 const allowLevels = [
     "beginner",
@@ -39,7 +40,7 @@ async function getCourses(req, res){
 async function getCoursebyId(req, res) {
     const id = Number(req.params.id);
 
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!isValidId(id)) {
         return res.status(400).json({
             error: "Bad request"
         });
@@ -96,7 +97,7 @@ async function patchCourse(req, res) {
     const id = Number(req.params.id);
     const teacherId = req.user.id;
 
-    if (!Number.isInteger(id) || id <= 0)
+    if (!isValidId(id))
             return res.status(400).json({
                 error: "bad request"
             });
@@ -148,7 +149,7 @@ async function patchCourse(req, res) {
 async function deleteCourse(req, res, next) {
 
     const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0)
+    if (!isValidId(id))
             return res.status(400).json({
                 error: "bad request"
             });

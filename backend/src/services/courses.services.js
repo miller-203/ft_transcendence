@@ -5,6 +5,7 @@ const {uploadPath} = require("../middlewares/upload.middleware");
 const { getCourseById, addCourseToCourses, UpdateCourseByTeacherId, getAllCoursesByTeacherId, deleteCourseByTeacherId, getFilesByCourseId, getAllCourses} = require("../repositories/courses.repository");
 const { isValidCourse } = require("../repositories/lessons.repository");
 
+const { isValidId } = require("../validators/validateId");
 
 
 async function findCourseById(id) {
@@ -60,43 +61,50 @@ async function validateGetCourse(
     order,
     page,
     limit
-){
-
-     
-    // Level
+) {
+    // Level validation
     if (level !== undefined && !allowedLevels.includes(level))
-            return undefined;
+        return undefined;
 
     let limitNumber = 10;
     let pageNumber = 1;
     let skip;
     let take;
+
+    // Pagination validation
     if (page !== undefined) {
+
         pageNumber = Number(page);
 
-        if (!Number.isInteger(pageNumber) || pageNumber <= 0)
+        if (!isValidId(pageNumber))
             return undefined;
-
 
         if (limit !== undefined) {
             limitNumber = Number(limit);
 
-            if (!Number.isInteger(limitNumber) || limitNumber <= 0)
+            if (!isValidId(limitNumber) || limitNumber > 50)
                 return undefined;
         }
+
         skip = (pageNumber - 1) * limitNumber;
+
+        if (skip > 2147483647)
+            return undefined;
+
         take = limitNumber;
     }
     else if (limit !== undefined)
         return undefined;
 
+    // Sorting validation
     if (sort !== undefined) {
+
         if (sort !== "title")
             return undefined;
 
         if (order === undefined)
             order = "asc";
-        else  {
+        else {
             if (order !== "asc" && order !== "desc")
                 return undefined;
         }
@@ -104,10 +112,17 @@ async function validateGetCourse(
     else if (order !== undefined)
         return undefined;
 
-    let result = await getAllCoursesByTeacherId(teacherId, level, search, order,skip, take);
+    const result = await getAllCoursesByTeacherId(
+        teacherId,
+        level,
+        search,
+        order,
+        skip,
+        take
+    );
 
     return result;
-};
+}
 
 async function getAllCoursesService()
 {

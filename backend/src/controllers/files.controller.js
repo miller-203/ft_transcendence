@@ -1,35 +1,20 @@
 const {uploadFile, getLessonFiles, removeFile, getFile} = require("../services/files.service");
 const path = require("path");
 const {uploadPath} = require("../middlewares/upload.middleware");
+const { isValidId } = require("../validators/validateId");
 
 
-async function uploadFileController(req, res, next){
-
-    
+async function getLessonFilesController(req, res, next) {
     try {
-
-        const file = req.file;
         const lessonId = Number(req.params?.lessonId);
-        const uploadfile = await uploadFile(file, lessonId);
 
-        return res.status(201).json(uploadfile);
-    } catch (error) {
-
-       return next(error); 
-    }
-}
-
-async function getLessonFilesController(req, res, next){
-
-    
-    try {
-        
-        const lessonId = Number(req.params?.lessonId);
-        if (!Number.isInteger(lessonId) || lessonId <= 0)    
+        if (!isValidId(lessonId))
             return res.status(400).json({
                 error: "Bad request"
             });
-        const files = await getLessonFiles(lessonId); 
+
+        const files = await getLessonFiles(lessonId);
+
         if (!files)
             return res.status(404).json({
                 error: "Lesson not found"
@@ -37,9 +22,22 @@ async function getLessonFilesController(req, res, next){
 
         return res.status(200).json(files);
     } catch (error) {
-        next(error); 
+        return next(error);
     }
 }
+
+async function uploadFileController(req, res, next) {
+    try {
+        const file = req.file;
+        const lessonId = Number(req.params?.lessonId);
+        const uploadfile = await uploadFile(file, lessonId);
+
+        return res.status(201).json(uploadfile);
+    } catch (error) {
+        return next(error);
+    }
+}
+
 
 
 async function deleteFileController(req, res, next){
