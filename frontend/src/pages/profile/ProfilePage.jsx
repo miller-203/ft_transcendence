@@ -88,7 +88,6 @@ export default function ProfilePage({ user, profileId }) {
 			const updated = await updateProfileType(nextType);
 			setProfile(updated);
 			saveAuthSession({ ...user, ...updated });
-			window.location.reload();
 		} catch (err) {
 			setError(err.message);
 		} finally {
