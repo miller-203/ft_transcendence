@@ -69,8 +69,6 @@ The values in `.env.example` are public development examples. Replace the JWT se
 | `adminEmail`, `adminPassword` | Credentials of the first administrator, created at startup if no administrator exists. |
 | `SITE_ADDRESS` | Host name served by Caddy. Use `localhost` locally. |
 
-`NODE_ENV` is optional and not listed in `.env.example`. Setting `NODE_ENV=production` adds the `Secure` attribute to the session cookie.
-
 `.env` files are ignored by Git. Compose reads only the root `.env`.
 
 ### 2. Start the application
