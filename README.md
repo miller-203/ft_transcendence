@@ -415,12 +415,13 @@ Major modules are worth 2 points and minor modules 1 point.
 | Advanced permissions | Major | 2 | A learning community needs moderation. | User CRUD, three roles, role checks in the API, and role-specific screens. | Youness |
 | ORM | Minor | 1 | Safe queries and versioned schema changes. | Prisma schema, client, and migrations. | Yahya, Youness, Loukmane |
 | Progressive Web App | Minor | 1 | Learners can install the application and open it offline. | Web manifest, icons, and a service worker that precaches the app shell and build assets. API data is not cached. | Youness |
+| Custom design system | Minor | 1 | Consistent screens across all roles. | Ten shared UI components, with seven reused across authentication, profile, teacher, admin, and API screens; documented in [`DESIGN_SYSTEM.md`](frontend/DESIGN_SYSTEM.md). | Youness |
 | Multiple languages | Minor | 1 | The platform targets a multilingual audience. | Three complete dictionaries and a language switcher. | Zakariya, Youness |
 | Right-to-left support | Minor | 1 | Arabic readers need a mirrored layout. | Document direction, logical CSS properties, and RTL-specific rules. | Zakariya, Youness |
-| Additional browsers | Minor | 1 | Learners use different browsers. | Checked in Firefox and Edge; see [the results](#testing-and-browser-compatibility). | Youness |
-| User activity dashboard | Minor | 1 | Staff need to see how the community is used. | Account and role totals and a 24-hour sign-in chart, refreshed every 30 seconds. | Youness |
+| Additional browsers | Minor | 1 | Learners use different browsers. | Checked in Firefox and WebKit; Edge is unverified. See [the results](#testing-and-browser-compatibility). | Youness |
+| User activity dashboard | Minor | 1 | Staff need to see how the community is used. | Account and role totals plus an hourly chart of each account’s latest sign-in within the last 24 hours, refreshed every 30 seconds. | Youness |
 | Standard user management | Major | 2 | Members need to manage profiles and connect. | Profile editing, avatar upload, friends, and online status. | Loukmane, Youness |
-| **Total** | | **14** | | | |
+| **Total** | | **15** | | | |
 
 ### Partially implemented modules (not counted)
 
@@ -429,9 +430,7 @@ Major modules are worth 2 points and minor modules 1 point.
 | File upload and management | Minor | Validation on both sides, preview, and deletion. The API also accepts PDF. | Document upload in the interface, a progress indicator, and persistent storage. |
 | Advanced search | Minor | Level filter and pagination in the catalogue. The teacher course API supports search and sorting. | Search and sorting in the interface. |
 
-The custom design system is documented and its shared components are available, but reuse is too limited to count it as a completed subject module.
-
-The subject requires 14 points. The implemented modules total 14.
+The subject requires 14 points. The implemented modules total 15.
 
 ## Testing and Browser Compatibility
 
@@ -449,7 +448,6 @@ npm run lint
 | --- | --- | --- | --- |
 | Google Chrome | 159 | 20 December 2026 | Public pages, sign-in, and protected routes. |
 | Google Chrome | 154 | 20 December 2026 | Profile, friends, courses, lessons, attachments, API keys, and administration. |
-| Microsoft Edge | 159 | 20 December 2026 | Same feature checks as Chrome. |
 | Firefox | 162 | 20 December 2026 | Same feature checks as Chrome. |
 | Playwright WebKit | 27.2 | 20 December 2026 | Same feature checks as Chrome. |
 

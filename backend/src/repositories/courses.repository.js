@@ -12,7 +12,11 @@ async function getCourseById(courseId)
 
 async function getAllCourses()
 {
-    const courses = await prisma.course.findMany();
+    const courses = await prisma.course.findMany({
+        include: {
+            teacher: { select: { username: true, firstName: true, lastName: true } }
+        }
+    });
     return courses;
 } 
 

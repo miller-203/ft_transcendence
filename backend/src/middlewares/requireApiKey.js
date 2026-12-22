@@ -1,5 +1,5 @@
 const { hashApiKey } = require("../lib/apiKey");
-const { findActiveApiKeyByHash } = require("../repositories/apiKeys.repository");
+const { findActiveApiKeyByHash, markApiKeyUsed } = require("../repositories/apiKeys.repository");
 
 async function requireApiKey(req, res, next)
 {
@@ -19,6 +19,10 @@ async function requireApiKey(req, res, next)
         if (record.user.status === "BANNED")
         {
             return res.status(403).json({ error: "Forbidden" });
+        }
+        const usage = await markApiKeyUsed(record.id);
+        if (usage.count === 0) {
+            return res.status(401).json({ error: "Invalid or revoked API Key" });
         }
         req.user = record.user;
         req.apiKeyId = record.id;

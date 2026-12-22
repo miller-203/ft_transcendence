@@ -12,6 +12,7 @@ import {
 	uploadAvatar,
 } from "../../api/profileApi";
 import { saveAuthSession } from "../../config/authStorage";
+import { Button, Card } from "../../components/ui";
 import "./ProfilePage.css";
 
 export default function ProfilePage({ user, profileId })
@@ -190,7 +191,7 @@ export default function ProfilePage({ user, profileId })
 						{language === "ar" ? "→" : "←"} {t("backToUsers")}
 					</Link>
 					<h1>{t("userProfile")}</h1>
-					<section className="profile-card">
+					<Card className="profile-card">
 						<div className="profile-row">
 							<img className="profile-avatar" src={avatarSrc} alt={profile.username} />
 							<div>
@@ -199,7 +200,7 @@ export default function ProfilePage({ user, profileId })
 							</div>
 						</div>
 						<p className="profile-bio">{profile.bio || t("noBio")}</p>
-					</section>
+					</Card>
 				</div>
 			</main>
 		);
@@ -212,7 +213,7 @@ export default function ProfilePage({ user, profileId })
 				{error && <p className="profile-error">{tError(error, "profileError")}</p>}
 				{message && <p className="profile-success">{message}</p>}
 
-				<section className="profile-card">
+				<Card className="profile-card">
 					<div className="profile-row">
 						<img className="profile-avatar" src={avatarSrc} alt={profile.username} />
 						<div>
@@ -223,17 +224,17 @@ export default function ProfilePage({ user, profileId })
 					</div>
 					<p className="profile-bio">{profile.bio || t("noBio")}</p>
 					<div className="profile-row">
-						<button className="profile-btn" type="button" onClick={() => setShowEdit(!showEdit)}>
+						<Button className="profile-btn" type="button" onClick={() => setShowEdit(!showEdit)}>
 							{showEdit ? t("cancel") : t("editProfile")}
-						</button>
-						<button className="profile-btn profile-btn-light" type="button" onClick={changeAccountType} disabled={changingType}>
+						</Button>
+						<Button variant="secondary" className="profile-btn profile-btn-light" type="button" onClick={changeAccountType} disabled={changingType}>
 							{changingType ? t("updating") : profile.type === "TEACHER" ? t("switchStudent") : t("becomeTeacher")}
-						</button>
+						</Button>
 					</div>
-				</section>
+				</Card>
 
 				{showEdit && (
-					<form className="profile-card" onSubmit={saveProfile}>
+					<Card as="form" className="profile-card" onSubmit={saveProfile}>
 						<h2>{t("editProfile")}</h2>
 						<label className="profile-field">
 							{t("avatarUploadLabel")}
@@ -258,14 +259,14 @@ export default function ProfilePage({ user, profileId })
 								{t("bio")}
 								<textarea className="profile-input" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} />
 							</label>
-							<button className="profile-btn" type="submit" disabled={savingProfile}>
+							<Button className="profile-btn" type="submit" disabled={savingProfile}>
 								{savingProfile ? t("updating") : t("saveChangesTitle")}
-							</button>
+							</Button>
 						</div>
-					</form>
+					</Card>
 				)}
 
-				<section className="profile-card">
+				<Card className="profile-card">
 					<h2>{t("friends")} ({friends.length})</h2>
 					{friends.length === 0 && <p className="profile-muted">{t("noFriendsYet")}</p>}
 					{friends.map((friend) => (
@@ -274,25 +275,25 @@ export default function ProfilePage({ user, profileId })
 								<span className={friend.isOnline ? "dot dot-on" : "dot dot-off"} />
 								{friend.firstName} {friend.lastName} (@{friend.username}) — {friend.isOnline ? t("online") : t("offline")}
 							</span>
-							<button className="profile-btn profile-btn-light" type="button" onClick={() => onRemoveFriend(friend.id)}>
+							<Button variant="secondary" className="profile-btn profile-btn-light" type="button" onClick={() => onRemoveFriend(friend.id)}>
 								{t("remove")}
-							</button>
+							</Button>
 						</div>
 					))}
-				</section>
+				</Card>
 
-				<section className="profile-card">
+				<Card className="profile-card">
 					<h2>{t("addFriends")}</h2>
 					{notFriendsYet.length === 0 && <p className="profile-muted">{t("noOtherUsers")}</p>}
 					{notFriendsYet.map((other) => (
 						<div key={other.id} className="profile-item">
 							<span>{other.firstName} {other.lastName} (@{other.username})</span>
-							<button className="profile-btn" type="button" onClick={() => onAddFriend(other.id)}>
+							<Button className="profile-btn" type="button" onClick={() => onAddFriend(other.id)}>
 								{t("addFriend")}
-							</button>
+							</Button>
 						</div>
 					))}
-				</section>
+				</Card>
 			</div>
 		</main>
 	);

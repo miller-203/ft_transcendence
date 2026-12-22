@@ -4,7 +4,9 @@ import { fetchPublicCourses } from '../../../api/learningApi'
 
 function CourseCard({ course, onInspectLessons }) {
   const { t } = useLanguage()
-  const teacherName = course.teacher?.username || t('unknownInstructor')
+  const teacherName = course.teacher
+    ? `${course.teacher.firstName} ${course.teacher.lastName}`.trim() || course.teacher.username
+    : t('unknownInstructor')
   return (
     <article className="course-card">
       <div className="course-cover bg-indigo-50">

@@ -2,6 +2,7 @@ import { useLanguage } from '../../../context/LanguageContext'
 import { useState } from 'react'
 import SelectField from '../../ui/SelectField'
 import TextField from '../../ui/TextField'
+import { Button, Card } from '../../ui'
 
 const levels = [
   { value: 'beginner' },
@@ -44,7 +45,7 @@ export default function CourseForm({ course = null, onSave, onCancel }) {
   }
 
   return (
-    <form
+    <Card as="form" padding="comfortable"
       className="teacher-form-card"
       aria-label={isEditing ? t('editCourse') : t('newCourse')}
       aria-busy={saving}
@@ -81,22 +82,23 @@ export default function CourseForm({ course = null, onSave, onCancel }) {
       {error && <p className="teacher-form-error" role="alert">{tError(error, 'saveCourseError')}</p>}
 
       <div className="teacher-form-actions">
-        <button
+        <Button
+          variant="secondary"
           type="button"
           className="teacher-secondary-button"
           onClick={onCancel}
           disabled={saving}
         >
           {t('cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           className="teacher-primary-button"
           disabled={saving}
         >
           {saving ? savingLabel : submitLabel}
-        </button>
+        </Button>
       </div>
-    </form>
+    </Card>
   )
 }

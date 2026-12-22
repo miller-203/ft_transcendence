@@ -4,20 +4,15 @@ import useAuthForm from '../hooks/useAuthForm'
 import { register } from '../../../api/client'
 import { registerSchema } from '../../../utils/schemas/auth'
 import { useState } from 'react'
+import { Button, SelectField, TextField } from '../../../components/ui'
 
 const inputClass =
   'min-w-0 h-9 rounded-lg border border-slate-300 px-3 text-xs outline-none placeholder:text-admin-muted focus:border-admin-blue focus:ring-2 focus:ring-admin-tint'
-const labelClass = 'text-[11px] font-bold text-admin-ink'
 
 // One small component keeps every registration field labelled and styled the same way.
 function RegisterField({ label, id, ...props }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label className={labelClass} htmlFor={id}>
-        {label}
-      </label>
-      <input className={inputClass} id={id} {...props} />
-    </div>
+    <TextField label={label} id={id} wrapperClassName="gap-1" className={inputClass} {...props} />
   )
 }
 
@@ -104,10 +99,9 @@ function AccountTypeField({ value, onChange }) {
   const { t } = useLanguage()
   return (
     <div className="col-span-2 flex flex-col gap-1">
-      <label className={labelClass} htmlFor="type">
-        {t('iWantTo')}
-      </label>
-      <select
+      <SelectField
+        label={t('iWantTo')}
+        wrapperClassName="gap-1"
         className={`${inputClass} bg-white`}
         id="type"
         name="type"
@@ -116,7 +110,7 @@ function AccountTypeField({ value, onChange }) {
       >
         <option value="STUDENT">{t('learnAsStudent')}</option>
         <option value="TEACHER">{t('teachAsInstructor')}</option>
-      </select>
+      </SelectField>
     </div>
   )
 }
@@ -202,13 +196,14 @@ export default function RegisterForm({ onSuccess }) {
             {tError(error, 'genericError')}
           </p>
         )}
-        <button
+        <Button
+          variant="primary"
           className="col-span-2 mt-1 h-10 rounded-lg bg-admin-blue text-sm font-bold text-white shadow-lg shadow-admin-blue/20 transition hover:bg-admin-accent disabled:cursor-wait disabled:opacity-70"
           type="submit"
           disabled={busy}
         >
           {busy ? t('creatingAccount') : t('createAccount')}
-        </button>
+        </Button>
       </div>
       <p className="mt-4 text-center text-xs text-admin-muted">
         {t('alreadyAccount')}{' '}

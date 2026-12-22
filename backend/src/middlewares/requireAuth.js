@@ -13,16 +13,18 @@ async function requireAuth(req, res, next) {
     if (!token) return res.status(401).json({ error: "Unauthorized" });
 
     let userId;
+    let tokenVersion;
     try {
-        ({ userId } = verifyToken(token));
+        ({ userId, tokenVersion } = verifyToken(token));
     } catch {
         return res.status(401).json({ error: "Unauthorized" });
     }
     try {
-        const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, status: true, role: true, type: true } });
+        const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, status: true, role: true, type: true, tokenVersion: true } });
         if (!user) return res.status(401).json({ error: "Unauthorized" });
+        if (user.tokenVersion !== tokenVersion) return res.status(401).json({ error: "Unauthorized" });
         if (user.status === "BANNED") return res.status(403).json({ error: "Forbidden" });
-        req.user = user;
+        req.user = { id: user.id, status: user.status, role: user.role, type: user.type };
         return next();
     } catch (error) {
         return next(error);

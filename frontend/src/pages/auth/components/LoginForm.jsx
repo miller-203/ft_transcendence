@@ -2,6 +2,7 @@ import { useLanguage } from '../../../context/LanguageContext'
 import useAuthForm from '../hooks/useAuthForm'
 import { login } from '../../../api/client'
 import { loginSchema } from '../../../utils/schemas/auth'
+import { Button, TextField } from '../../../components/ui'
 
 export default function LoginForm({ onSuccess }) {
   const { t, tError } = useLanguage()
@@ -13,11 +14,10 @@ export default function LoginForm({ onSuccess }) {
   )
   return (
     <form noValidate onSubmit={submitForm} className="flex flex-col gap-1.5">
-      <label className="mt-1 text-xs font-bold text-admin-ink" htmlFor="identifier">
-        {t('emailOrUsername')}
-      </label>
-      <input
+      <TextField
+        wrapperClassName="mt-1"
         className="h-12 rounded-lg border border-slate-300 px-3.5 text-sm outline-none placeholder:text-admin-muted focus:border-admin-blue focus:ring-4 focus:ring-admin-tint"
+        label={t('emailOrUsername')}
         id="identifier"
         name="identifier"
         autoComplete="username"
@@ -26,11 +26,10 @@ export default function LoginForm({ onSuccess }) {
         onChange={updateField}
         placeholder="you@example.com"
       />
-      <label className="mt-1 text-xs font-bold text-admin-ink" htmlFor="password">
-        {t('password')}
-      </label>
-      <input
+      <TextField
+        wrapperClassName="mt-1"
         className="h-12 rounded-lg border border-slate-300 px-3.5 text-sm outline-none placeholder:text-admin-muted focus:border-admin-blue focus:ring-4 focus:ring-admin-tint"
+        label={t('password')}
         id="password"
         name="password"
         type="password"
@@ -46,13 +45,13 @@ export default function LoginForm({ onSuccess }) {
           {tError(error, 'genericError')}
         </p>
       )}
-      <button
+      <Button
         className="mt-3 h-12 rounded-lg bg-admin-blue text-sm font-bold text-white shadow-lg shadow-admin-blue/20 transition hover:-translate-y-px hover:bg-admin-accent disabled:cursor-wait disabled:opacity-70"
         type="submit"
         disabled={busy}
       >
         {busy ? t('signingIn') : t('signIn')}
-      </button>
+      </Button>
     </form>
   )
 }

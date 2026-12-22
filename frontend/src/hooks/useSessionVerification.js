@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { verifySession } from '../api/client'
 import { readStoredUser } from '../config/authStorage'
 import { showLoginError } from '../utils/loginError'
-import { RequestError } from '../utils/notifications'
+import { notify, RequestError } from '../utils/notifications'
 
 export default function useSessionVerification() {
   const [cached] = useState(readStoredUser)
@@ -25,9 +25,12 @@ export default function useSessionVerification() {
       })
       .catch((err) => {
         if (controller.signal.aborted) return
-        showLoginError(
-          err instanceof RequestError ? err.message : 'Could not verify your session. Please try again.',
-        )
+        if (err instanceof RequestError) {
+          showLoginError(err.message)
+          return
+        }
+        setUser(cached)
+        notify('Could not verify your session. Please try again.')
       })
     return () => controller.abort()
   }, [cached])
