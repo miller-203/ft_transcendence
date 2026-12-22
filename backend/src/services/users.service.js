@@ -165,7 +165,7 @@ async function updateUserPassword(userId, oldPassword, newPassword) {
     return true;
 }
 
-
+const { deleteUploadedAvatar } = require("./user.avatar.service");
 const { getUserAvatar, updateUserAvatar } = require("../repositories/users.repository");
 const { avatarPath } = require("../middlewares/uploadAvatar.middleware");
 const fs = require("fs/promises");
@@ -203,21 +203,7 @@ async function uploadUserAvatar(userId, file)
 
     const oldAvatar = user.avatar;
 
-    const avatarPattern = /^\/api\/avatars\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\.(?:png|jpg|jpeg))?)$/i;
-
-    const match = oldAvatar?.match(avatarPattern);
-
-    if (match)
-    {
-        const oldFilePath = path.join(avatarPath, match[1]);
-
-        try {
-            await fs.unlink(oldFilePath);
-        } catch (error) {
-            if (error.code !== "ENOENT")
-                console.error("Avatar cleanup failed:", error);
-        }
-    }
+    await deleteUploadedAvatar(user.avatar);
 
     return updatedUser;
 }
