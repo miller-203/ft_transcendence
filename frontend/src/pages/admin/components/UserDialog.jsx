@@ -34,11 +34,13 @@ export default function UserDialog({ canChangeType, user, onClose, onSave }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  function update(event) {
+  // Keep the dialog form in sync with the field that changed.
+  function updateUserField(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
   }
 
-  async function submit(event) {
+  // Build only the changed fields when editing; send all required fields when creating.
+  async function saveUser(event) {
     event.preventDefault()
     setError('')
     const { avatar, ...fields } = form
@@ -89,12 +91,12 @@ export default function UserDialog({ canChangeType, user, onClose, onSave }) {
           ×
         </button>
       </div>
-      <form noValidate onSubmit={submit} className="mt-[23px]">
+      <form noValidate onSubmit={saveUser} className="mt-[23px]">
         <AvatarPicker
           value={form.avatar}
           onChange={(avatar) => setForm((current) => ({ ...current, avatar }))}
         />
-        <UserFields user={user} canChangeType={canChangeType} form={form} update={update} />
+        <UserFields user={user} canChangeType={canChangeType} form={form} update={updateUserField} />
         {error && (
           <p role="alert" className="mt-[14px] rounded-lg bg-red-100 px-3 py-2.5 text-[11px] text-red-800">
             {tError(error, 'genericError')}

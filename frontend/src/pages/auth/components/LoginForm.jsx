@@ -5,14 +5,14 @@ import { loginSchema } from '../../../utils/schemas/auth'
 
 export default function LoginForm({ onSuccess }) {
   const { t, tError } = useLanguage()
-  const { form, update, submit, busy, error } = useAuthForm(
+  const { form, updateField, submitForm, busy, error } = useAuthForm(
     { identifier: '', password: '' },
     loginSchema,
     login,
     onSuccess,
   )
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-1.5">
+    <form noValidate onSubmit={submitForm} className="flex flex-col gap-1.5">
       <label className="mt-1 text-xs font-bold text-admin-ink" htmlFor="identifier">
         {t('emailOrUsername')}
       </label>
@@ -23,7 +23,7 @@ export default function LoginForm({ onSuccess }) {
         autoComplete="username"
         required
         value={form.identifier}
-        onChange={update}
+        onChange={updateField}
         placeholder="you@example.com"
       />
       <label className="mt-1 text-xs font-bold text-admin-ink" htmlFor="password">
@@ -37,7 +37,7 @@ export default function LoginForm({ onSuccess }) {
         autoComplete="current-password"
         required
         value={form.password}
-        onChange={update}
+        onChange={updateField}
         placeholder={t('enterPassword')}
       />
 

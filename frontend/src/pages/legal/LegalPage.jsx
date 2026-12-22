@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 
 const container = 'mx-auto w-full max-w-6xl px-5 sm:px-8'
 
+// Draw the cover illustration that changes to match the current legal page.
 function LegalArtwork({ privacy }) {
   return (
     <svg
@@ -100,23 +101,24 @@ export default function LegalPage({ privacy = false, summary, sections }) {
     return () => { document.title = previousTitle }
   }, [localizedTitle])
 
+  // Scroll to a linked section and keep the side navigation in sync with scrolling.
   useEffect(() => {
     const items = sections.map((section) => document.getElementById(section.id))
     const target = document.getElementById(window.location.hash.slice(1))
     if (target) target.scrollIntoView()
     else window.scrollTo(0, 0)
 
-    function updateSection() {
+    function findVisibleSection() {
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
       const current = atBottom
         ? items.at(-1)
         : items.findLast((item) => item.getBoundingClientRect().top <= 120)
       setActive((current || items[0]).id)
     }
-    updateSection()
-    window.addEventListener('scroll', updateSection)
+    findVisibleSection()
+    window.addEventListener('scroll', findVisibleSection)
     return () => {
-      window.removeEventListener('scroll', updateSection)
+      window.removeEventListener('scroll', findVisibleSection)
     }
   }, [sections, title])
 

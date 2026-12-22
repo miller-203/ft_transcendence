@@ -3,26 +3,28 @@ import { useState } from 'react'
 import { saveAuthSession } from '../../../config/authStorage'
 import { firstSchemaError } from '../../../utils/schemas/auth'
 
-export default function useAuthForm(initialValues, schema, request, onSuccess) {
+export default function useAuthForm(initialValues, formSchema, sendRequest, onSuccess) {
   const [form, setForm] = useState(initialValues)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  function update({ target: { name, value } }) {
+  // Store the latest value for the input identified by its `name` attribute.
+  function updateField({ target: { name, value } }) {
     setForm((current) => ({ ...current, [name]: value }))
   }
 
-  async function submit(event) {
+  // Validate locally, send the request, then save the returned user session.
+  async function submitForm(event) {
     event.preventDefault()
     if (busy) return
     setError('')
-    const parsed = schema.safeParse(form)
+    const parsed = formSchema.safeParse(form)
     if (!parsed.success) {
       setError(firstSchemaError(parsed.error))
       return
     }
     setBusy(true)
     try {
-      const { user } = await request(parsed.data)
+      const { user } = await sendRequest(parsed.data)
       saveAuthSession(user)
       onSuccess?.(user)
     } catch (err) {
@@ -31,5 +33,5 @@ export default function useAuthForm(initialValues, schema, request, onSuccess) {
       setBusy(false)
     }
   }
-  return { form, update, submit, busy, error }
+  return { form, updateField, submitForm, busy, error }
 }
