@@ -511,7 +511,7 @@ This summary is based on the Git history and does not capture pair programming.
 
 ### Youness Laidi
 
-- **Work:** authentication and sessions, session revocation, administration area, presence, validation, design system, PWA, legal pages, Docker and Caddy setup, avatar upload on the profile page, and integration of the team's branches.
+- **Work:** authentication and sessions, session revocation, administration area, presence, validation, PWA, legal pages, Docker and Caddy setup, and integration of the team's branches.
 - **Challenge:** sessions moved to an HTTP-only cookie, with the account checked on every request so that a ban takes effect immediately. A token version was then added so that signing out revokes the token on the server.
 
 ### Yahya Aboumeil
