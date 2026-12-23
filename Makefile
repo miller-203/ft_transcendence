@@ -19,5 +19,3 @@ logs:
 
 clean:
 	docker compose down --remove-orphans
-re:
-	clean && up
