@@ -36,9 +36,8 @@ async function login(req, res, next)
             return res.status(403).json({
                 error: "This account is not allowed to sign in"
             });
-        const { tokenVersion, ...publicUser } = user;
-        setAuthCookie(res, signToken(user.id, tokenVersion));
-        return res.status(200).json({ user: publicUser });
+        setAuthCookie(res, signToken(user.id));
+        return res.status(200).json({ user });
     }
     catch (error){
         return next(error);
@@ -56,7 +55,7 @@ async function logout(req, res, next) {
 
         const user = await prisma.user.update({
             where: { id: userId },
-            data: { isOnline: false, lastSeenAt: null, tokenVersion: { increment: 1 } },
+            data: { isOnline: false, lastSeenAt: null },
         });
 
         if (!user) {
