@@ -2,7 +2,7 @@ const { rateLimit } = require("express-rate-limit");
 
 const loginLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 10,
+    limit: 40,
     standardHeaders: "draft-8",
     legacyHeaders: false,
 
@@ -10,8 +10,8 @@ const loginLimiter = rateLimit({
 });
 
 const registerLimiter = rateLimit({
-    windowMs: 60 * 60 * 1000,
-    limit: 10,
+    windowMs: 60 * 1000,
+    limit: 40,
     standardHeaders: "draft-8",
     legacyHeaders: false,
     skipFailedRequests: true,
@@ -20,7 +20,7 @@ const registerLimiter = rateLimit({
 
 const logoutLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 10,
+    limit: 40,
     standardHeaders: "draft-8",
     legacyHeaders: false,
     message: { error: "Too many logout attempts" },
