@@ -7,8 +7,8 @@ Start at `../main.jsx`, which renders `App.jsx`. `App.jsx` checks the session an
 `auth/LoginPage.jsx` and `auth/RegisterPage.jsx` use the shared shell in `auth/components/AuthPageLayout.jsx`.
 
 - `AuthPageLayout` draws the common page frame and promo panel.
-- `LoginForm` and `RegisterForm` hold each page's fields and submission.
-- Both forms use `auth/hooks/useAuthForm.js` and send requests through `../../api/client.js`.
+- Each page holds its own fields, state and `handleSubmit` function.
+- Both pages validate with `../../utils/schemas/auth.js` and send their own `fetch` request to the backend.
 - `AvatarPicker` stays in `components/features/auth` because the profile page also uses it.
 
 ## Admin

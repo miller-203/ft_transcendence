@@ -191,6 +191,8 @@
   "password": "Password",
   "enterPassword": "Enter your password",
   "signingIn": "Signing in…",
+  "showPassword": "Show",
+  "hidePassword": "Hide",
   "firstName": "First name",
   "lastName": "Last name",
   "username": "Username",

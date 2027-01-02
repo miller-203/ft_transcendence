@@ -191,6 +191,8 @@
   "password": "Mot de passe",
   "enterPassword": "Saisissez votre mot de passe",
   "signingIn": "Connexion…",
+  "showPassword": "Afficher",
+  "hidePassword": "Masquer",
   "firstName": "Prénom",
   "lastName": "Nom de famille",
   "username": "Nom d’utilisateur",

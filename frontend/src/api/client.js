@@ -2,14 +2,15 @@ import { API_URL } from '../config/env'
 import { RequestError } from '../utils/notifications'
 import { bannedMessage, expiredMessage } from '../utils/loginError'
 
-async function authRequest(path, payload) {
+// Used by the public API page. The login and register pages send their own requests.
+export async function login(credentials) {
   let response
   try {
-    response = await fetch(`${API_URL}/api/auth/${path}`, {
+    response = await fetch(`${API_URL}/api/auth/login`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(credentials),
     })
   } catch (cause) {
     throw new RequestError('Could not reach the server. Check your connection and try again.', { cause })
@@ -18,18 +19,14 @@ async function authRequest(path, payload) {
     throw new RequestError('Too many attempts. Please wait a minute and try again.')
   if (response.status === 401)
     throw new RequestError('Login failed. Please check your email or username and password.')
-  if (response.status === 409) throw new RequestError('Username or email already exists.')
   if (response.status === 400) throw new RequestError('Please check the information you entered.')
   const result = await response.json()
   if (response.status === 403 && result?.error === bannedMessage) throw new RequestError(bannedMessage)
   if (!response.ok || typeof result?.user?.id !== 'string' || !result.user.id) {
-    throw new Error(`Unexpected ${path} response (${response.status})`)
+    throw new Error(`Unexpected login response (${response.status})`)
   }
   return result
 }
-
-export const login = (credentials) => authRequest('login', credentials)
-export const register = (fields) => authRequest('register', { ...fields, avatar: '/avatars/avatar-1.svg' })
 
 export async function verifySession(signal) {
   const response = await fetch(`${API_URL}/api/auth/verify`, {

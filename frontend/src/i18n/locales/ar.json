@@ -191,6 +191,8 @@
   "password": "كلمة المرور",
   "enterPassword": "أدخل كلمة المرور",
   "signingIn": "جارٍ تسجيل الدخول…",
+  "showPassword": "إظهار",
+  "hidePassword": "إخفاء",
   "firstName": "الاسم الأول",
   "lastName": "الاسم العائلي",
   "username": "اسم المستخدم",
